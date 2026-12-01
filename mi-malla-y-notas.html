@@ -3044,21 +3044,29 @@ function objetivos(r, cfg) {
   const levelLabels=['Sin empezar','Explorando','Básico','Intermedio','Avanzado'];
   let skillLevels={};
   function loadSkillLevels(){try{const raw=JSON.parse(localStorage.getItem('mimalla-skill-levels-v1')||'{}');skillLevels=raw&&typeof raw==='object'?raw:{};}catch(_){skillLevels={};}}
-  function getCourseState(){try{const raw=JSON.parse(localStorage.getItem('mimalla-udep-state-v1')||'null');return Array.isArray(raw?.courses)?raw.courses:[];}catch(_){return [];}}
-  function courseIndex(){const seed=window.UDEPMallaSeed;const current=getCourseState();const saved=new Map(current.map(c=>[c.id,c]));return new Map((seed?.courses||[]).map(c=>[c.id,{...c,...(saved.get(c.id)||{})}]));}
+  function getCourseState(){try{const raw=JSON.parse(localStorage.getItem('mimalla-udep-state-v1')||'null');return Array.isArray(raw?.courses)?raw.courses.filter(c=>c&&typeof c==='object'):[];}catch(_){return [];}}
+  function courseIndex(){const seed=window.UDEPMallaSeed;const base=Array.isArray(seed?.courses)?seed.courses:[];const current=getCourseState();const saved=new Map(current.filter(c=>c.id).map(c=>[c.id,c]));return new Map(base.filter(c=>c&&c.id).map(c=>[c.id,{...c,...(saved.get(c.id)||{})}]));}
   function safeLevel(id){const n=Number(skillLevels[id]??0);return Number.isInteger(n)&&n>=0&&n<=4?n:0;}
   function renderSkillMap(){
-    const q=($('fhSkillSearch').value||'').trim().toLocaleLowerCase('es'),filter=$('fhSkillFilter').value,courses=courseIndex();
-    const filtered=skillMap.filter(sk=>(filter==='all'||sk.area===filter)&&(!q||[sk.title,sk.subtitle,sk.project,sk.connections,sk.next,...sk.courses.map(id=>courses.get(id)?.name||'')].join(' ').toLocaleLowerCase('es').includes(q)));
-    const levels=skillMap.map(sk=>safeLevel(sk.id));const avg=levels.reduce((a,b)=>a+b,0)/(levels.length*4)*100;
-    $('fhSkillOverall').textContent=Math.round(avg)+'%';$('fhSkillActive').textContent=levels.filter(x=>x>0).length+'/'+skillMap.length;
-    $('fhSkillCourses').textContent=new Set(skillMap.flatMap(sk=>sk.courses)).size;
-    $('fhSkillCards').innerHTML=filtered.map(sk=>{
-      const level=safeLevel(sk.id),related=sk.courses.map(id=>courses.get(id)).filter(Boolean);
-      const chips=related.map(c=>{const status=c.status||'pending',st=status==='approved'?'Aprobado':status==='enrolled'?'Matriculado':'Pendiente';return '<span class="fh-course-chip '+esc(status)+'">'+esc(c.name)+' <small>· '+esc(st)+'</small></span>';}).join('');
-      return '<article class="fh-skill-card"><div class="fh-skill-card-head"><div><h3>'+esc(sk.title)+'</h3><p class="fh-skill-subtitle">'+esc(sk.subtitle)+'</p></div><div class="fh-skill-level"><label for="fhLevel-'+esc(sk.id)+'">Tu nivel actual</label><select id="fhLevel-'+esc(sk.id)+'" data-skill-level="'+esc(sk.id)+'">'+levelLabels.map((l,i)=>'<option value="'+i+'" '+(level===i?'selected':'')+'>'+l+'</option>').join('')+'</select></div></div><div class="fh-skill-progress"><span style="width:'+(level/4*100)+'%"></span></div><div class="fh-skill-block"><h4>Cursos relacionados en tu malla</h4><div class="fh-course-chips">'+chips+'</div></div><div class="fh-skill-block"><h4>Ejemplo práctico para construir</h4><div class="fh-skill-project"><strong>Reto sugerido</strong>'+esc(sk.project)+'</div></div><div class="fh-skill-block"><h4>Cómo se conectan los cursos</h4><p class="fh-skill-links">'+esc(sk.connections)+'</p></div><div class="fh-skill-block"><h4>¿Qué te permite aprender después?</h4><p class="fh-skill-links">'+esc(sk.next)+'</p></div></article>';
-    }).join('')||'<div class="fh-skill-empty">No encontramos habilidades que coincidan con tu búsqueda.</div>';
-    $('fhIntegratedProjects').innerHTML=integratedProjects.map(p=>'<article class="fh-integrated-card"><h4>'+esc(p.title)+'</h4><p>'+esc(p.description)+'</p><small><b>Cursos que se combinan:</b> '+esc(p.courses)+'</small><p class="fh-skill-links">'+esc(p.link)+'</p></article>').join('');
+    const cards=$('fhSkillCards'),projects=$('fhIntegratedProjects');
+    if(!cards||!projects)return;
+    try{
+      const q=(($('fhSkillSearch')?.value)||'').trim().toLocaleLowerCase('es'),filter=$('fhSkillFilter')?.value||'all',courses=courseIndex();
+      const filtered=skillMap.filter(sk=>(filter==='all'||sk.area===filter)&&(!q||[sk.title,sk.subtitle,sk.project,sk.connections,sk.next,...sk.courses.map(id=>courses.get(id)?.name||'')].join(' ').toLocaleLowerCase('es').includes(q)));
+      const levels=skillMap.map(sk=>safeLevel(sk.id)),avg=levels.reduce((a,b)=>a+b,0)/(levels.length*4)*100;
+      if($('fhSkillOverall'))$('fhSkillOverall').textContent=Math.round(avg)+'%';
+      if($('fhSkillActive'))$('fhSkillActive').textContent=levels.filter(x=>x>0).length+'/'+skillMap.length;
+      if($('fhSkillCourses'))$('fhSkillCourses').textContent=new Set(skillMap.flatMap(sk=>sk.courses)).size;
+      cards.innerHTML=filtered.map(sk=>{
+        const level=safeLevel(sk.id),related=sk.courses.map(id=>courses.get(id)).filter(Boolean);
+        const chips=related.map(c=>{const status=c.status||'pending',st=status==='approved'?'Aprobado':status==='enrolled'?'Matriculado':'Pendiente';return '<span class="fh-course-chip '+esc(status)+'">'+esc(c.name)+' <small>· '+esc(st)+'</small></span>';}).join('');
+        return '<article class="fh-skill-card"><div class="fh-skill-card-head"><div><h3>'+esc(sk.title)+'</h3><p class="fh-skill-subtitle">'+esc(sk.subtitle)+'</p></div><div class="fh-skill-level"><label for="fhLevel-'+esc(sk.id)+'">Tu nivel actual</label><select id="fhLevel-'+esc(sk.id)+'" data-skill-level="'+esc(sk.id)+'">'+levelLabels.map((l,i)=>'<option value="'+i+'" '+(level===i?'selected':'')+'>'+l+'</option>').join('')+'</select></div></div><div class="fh-skill-progress"><span style="width:'+(level/4*100)+'%"></span></div><div class="fh-skill-block"><h4>Cursos relacionados en tu malla</h4><div class="fh-course-chips">'+(chips||'<span class="fh-course-chip">Cursos en el plan</span>')+'</div></div><div class="fh-skill-block"><h4>Ejemplo práctico para construir</h4><div class="fh-skill-project"><strong>Reto sugerido</strong>'+esc(sk.project)+'</div></div><div class="fh-skill-block"><h4>Cómo se conectan los cursos</h4><p class="fh-skill-links">'+esc(sk.connections)+'</p></div><div class="fh-skill-block"><h4>¿Qué te permite aprender después?</h4><p class="fh-skill-links">'+esc(sk.next)+'</p></div></article>';
+      }).join('')||'<div class="fh-skill-empty">No encontramos habilidades que coincidan con tu búsqueda.</div>';
+      projects.innerHTML=integratedProjects.map(p=>'<article class="fh-integrated-card"><h4>'+esc(p.title)+'</h4><p>'+esc(p.description)+'</p><small><b>Cursos que se combinan:</b> '+esc(p.courses)+'</small><p class="fh-skill-links">'+esc(p.link)+'</p></article>').join('');
+    }catch(error){
+      cards.innerHTML='<div class="fh-skill-empty">No se pudo cargar el mapa automáticamente. Recarga la página; tus registros y notas no se han modificado.</div>';
+      console.error('Error al cargar el mapa de habilidades:',error);
+    }
   }
   window.refreshFormacionSkills=renderSkillMap;
   $('fhSkillSearch').addEventListener('input',renderSkillMap);
@@ -3067,7 +3075,9 @@ function objetivos(r, cfg) {
   window.addEventListener('storage',e=>{if(e.key==='mimalla-udep-state-v1')renderSkillMap();});
 
   loadSkillLevels();
-    load();render();renderSkillMap();
+  renderSkillMap();
+  load();render();
+  window.addEventListener('load',renderSkillMap,{once:true});
 })();
 </script>
 
