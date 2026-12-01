@@ -1273,6 +1273,7 @@ window.UDEPMallaSeed = {
     document.querySelectorAll('[data-view]').forEach(el => el.classList.toggle('active', el.dataset.view === next));
     $('breadcrumbCurrent').textContent = ({ dashboard:'Mi malla', notas:'Mis notas', areas:'Analítica por áreas', catalog:'Catálogo de cursos', horario:'Mi horario', formacion:'Mi formación', settings:'Configuración' })[next] || 'Mi malla';
     hideMobile();
+    if (next === 'formacion' && window.refreshFormacionSkills) window.refreshFormacionSkills();
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
   function render() {
@@ -3009,8 +3010,8 @@ function objetivos(r, cfg) {
     if(!record.title)return;if(old)records=records.map(x=>x.id===id?record:x);else records.push(record);
     if(save()){resetForm();render();toast(old?'Registro actualizado.':'Registro añadido a tu historia.');}
   }
-  function exportData(){const payload={app:'mi-malla-formacion',schemaVersion:1,exportedAt:new Date().toISOString(),records};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='mi-formacion-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Historial exportado. Guarda el archivo en un lugar seguro.');}
-  async function importData(file){if(!file)return;if(file.size>2*1024*1024){toast('El archivo supera el límite de 2 MB.');return;}try{const data=JSON.parse(await file.text());if(data.app!=='mi-malla-formacion'||!Array.isArray(data.records))throw new Error('El archivo no corresponde a un historial de formación válido.');const incoming=data.records.filter(r=>r&&typeof r.title==='string'&&labels[r.type]);if(!confirm('¿Reemplazar los '+records.length+' registros actuales por los '+incoming.length+' del archivo? Exporta una copia actual antes si quieres conservarlos.'))return;records=incoming;save();render();toast('Historial importado correctamente.');}catch(e){toast('No se pudo importar: '+e.message);}}
+  function exportData(){const payload={app:'mi-malla-formacion',schemaVersion:1,exportedAt:new Date().toISOString(),records,skills:skillLevels};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='mi-formacion-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Historial exportado. Guarda el archivo en un lugar seguro.');}
+  async function importData(file){if(!file)return;if(file.size>2*1024*1024){toast('El archivo supera el límite de 2 MB.');return;}try{const data=JSON.parse(await file.text());if(data.app!=='mi-malla-formacion'||!Array.isArray(data.records))throw new Error('El archivo no corresponde a un historial de formación válido.');const incoming=data.records.filter(r=>r&&typeof r.title==='string'&&labels[r.type]);if(!confirm('¿Reemplazar los '+records.length+' registros actuales por los '+incoming.length+' del archivo? Exporta una copia actual antes si quieres conservarlos.'))return;records=incoming;skillLevels=data.skills&&typeof data.skills==='object'?data.skills:{};try{localStorage.setItem('mimalla-skill-levels-v1',JSON.stringify(skillLevels));}catch(_){}save();render();renderSkillMap();toast('Historial y niveles de habilidades importados correctamente.');}catch(e){toast('No se pudo importar: '+e.message);}}
   $('fhForm').addEventListener('submit',submit);
   $('fhCancel').addEventListener('click',resetForm);
   $('fhSearch').addEventListener('input',render);
@@ -3059,6 +3060,7 @@ function objetivos(r, cfg) {
     }).join('')||'<div class="fh-skill-empty">No encontramos habilidades que coincidan con tu búsqueda.</div>';
     $('fhIntegratedProjects').innerHTML=integratedProjects.map(p=>'<article class="fh-integrated-card"><h4>'+esc(p.title)+'</h4><p>'+esc(p.description)+'</p><small><b>Cursos que se combinan:</b> '+esc(p.courses)+'</small><p class="fh-skill-links">'+esc(p.link)+'</p></article>').join('');
   }
+  window.refreshFormacionSkills=renderSkillMap;
   $('fhSkillSearch').addEventListener('input',renderSkillMap);
   $('fhSkillFilter').addEventListener('change',renderSkillMap);
   $('fhSkillCards').addEventListener('change',e=>{const sel=e.target.closest('[data-skill-level]');if(!sel)return;skillLevels[sel.dataset.skillLevel]=Number(sel.value);try{localStorage.setItem('mimalla-skill-levels-v1',JSON.stringify(skillLevels));}catch(_){toast('No se pudo guardar el nivel en este navegador.');}renderSkillMap();});
