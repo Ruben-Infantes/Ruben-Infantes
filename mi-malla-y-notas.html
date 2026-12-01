@@ -492,6 +492,55 @@ dialog.palette::backdrop { background:rgba(5,8,18,.58); backdrop-filter:blur(3px
 .board.compact .course-credit, .board.compact .course-area-tag, .board.compact .req-count,
 .board.compact .advance-indicator, .board.compact .grade-chip { display:none; }
 .board.compact .status-pill { font-size:8px; padding:2px 6px; }
+
+/* ===== Mi formación: historial personal ===== */
+.fh-layout { display:grid; grid-template-columns:minmax(290px,.78fr) minmax(0,1.22fr); gap:18px; align-items:start; }
+.fh-form-panel,.fh-timeline-panel { padding:0; overflow:hidden; }
+.fh-form-panel .table-title,.fh-timeline-panel .table-title { padding:20px 22px; margin:0; border-bottom:1px solid var(--stroke); }
+.fh-form-panel .table-title h2,.fh-timeline-panel .table-title h2 { margin:0 0 5px; font-size:16px; }
+.fh-form-panel .table-title span,.fh-timeline-panel .table-title span { color:var(--muted); font-size:11px; }
+.fh-form { display:grid; gap:13px; padding:20px 22px 22px; }
+.fh-form label { display:grid; gap:6px; color:var(--muted); font-size:11px; font-weight:650; }
+.fh-form input,.fh-form select,.fh-form textarea { width:100%; min-width:0; padding:10px 11px; border:1px solid var(--stroke); border-radius:8px; background:var(--input); color:var(--text); font:inherit; font-size:12px; outline:none; }
+.fh-form textarea { resize:vertical; line-height:1.55; }
+.fh-form input:focus,.fh-form select:focus,.fh-form textarea:focus { border-color:var(--primary); box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 14%,transparent); }
+.fh-fields-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.fh-form-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:4px; }
+.fh-private-note { color:var(--faint); font-size:10px; line-height:1.5; }
+.fh-cancel { padding:7px 10px; font-size:10px; }
+.fh-filters { display:flex; gap:10px; padding:15px 20px; border-bottom:1px solid var(--stroke); }
+.fh-filters .search-field { flex:1; min-width:100px; }
+.fh-filters .filter-select { min-width:135px; }
+.fh-timeline { padding:12px 20px 22px; }
+.fh-year { margin:14px 0 8px; color:var(--faint); font-size:10px; font-weight:800; letter-spacing:1.5px; }
+.fh-item { position:relative; display:grid; grid-template-columns:32px minmax(0,1fr); gap:12px; padding:12px 0 16px; }
+.fh-item:not(:last-child):before { content:""; position:absolute; left:15px; top:42px; bottom:-2px; width:1px; background:var(--stroke); }
+.fh-dot { z-index:1; display:grid; place-items:center; width:31px; height:31px; border:1px solid var(--stroke); border-radius:10px; background:var(--panel-2); color:var(--primary); font-size:14px; }
+.fh-item-body { min-width:0; padding:1px 0 0; }
+.fh-item-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.fh-item-title { margin:0; color:var(--text); font-size:13px; font-weight:760; line-height:1.4; overflow-wrap:anywhere; }
+.fh-meta { display:flex; flex-wrap:wrap; gap:6px 10px; margin:5px 0 8px; color:var(--faint); font-size:10px; }
+.fh-type,.fh-status { display:inline-flex; align-items:center; border:1px solid var(--stroke); border-radius:20px; padding:3px 8px; color:var(--muted); background:var(--panel-2); font-size:9px; font-weight:700; white-space:nowrap; }
+.fh-status.done { color:var(--success); }
+.fh-status.progress { color:var(--primary); }
+.fh-status.planned { color:var(--muted); }
+.fh-description { margin:0 0 8px; color:var(--muted); font-size:11px; line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; }
+.fh-tags { display:flex; flex-wrap:wrap; gap:5px; margin:8px 0; }
+.fh-tag { padding:3px 7px; border-radius:5px; background:var(--panel-2); color:var(--muted); font-size:9px; }
+.fh-item-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.fh-item-actions button,.fh-item-actions a { border:1px solid var(--stroke); border-radius:6px; background:transparent; color:var(--muted); padding:5px 8px; font:inherit; font-size:10px; text-decoration:none; cursor:pointer; }
+.fh-item-actions button:hover,.fh-item-actions a:hover { border-color:var(--primary); color:var(--text); }
+.fh-empty { display:none; padding:38px 24px 42px; text-align:center; }
+.fh-empty.show { display:block; }
+.fh-empty>span { display:grid; place-items:center; width:46px; height:46px; margin:0 auto 13px; border-radius:14px; background:var(--panel-2); color:var(--primary); font-size:23px; }
+.fh-empty strong { display:block; color:var(--text); font-size:14px; }
+.fh-empty p { max-width:340px; margin:8px auto 16px; color:var(--muted); font-size:11px; line-height:1.7; }
+.fh-timeline-mark { color:var(--primary)!important; font-size:22px!important; }
+.fh-backup-note { margin-top:18px; padding:13px 16px; border:1px solid var(--stroke); border-radius:9px; color:var(--muted); font-size:10px; line-height:1.65; }
+.fh-backup-note strong { color:var(--text); }
+@media(max-width:1050px) { .fh-layout { grid-template-columns:1fr; } }
+@media(max-width:610px) { .fh-form-panel .table-title,.fh-timeline-panel .table-title { padding:16px; }.fh-form { padding:16px; }.fh-timeline { padding:10px 15px 18px; }.fh-filters { padding:12px 14px; flex-direction:column; }.fh-fields-2 { grid-template-columns:1fr; }.fh-item-top { flex-direction:column; gap:5px; } }
+
 </style>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -512,6 +561,7 @@ dialog.palette::backdrop { background:rgba(5,8,18,.58); backdrop-filter:blur(3px
           <button class="nav-link" type="button" data-view="areas"><span class="nav-icon">◈</span><span>Analítica por áreas</span><span class="nav-active-dot"></span></button>
           <button class="nav-link" type="button" data-view="catalog"><span class="nav-icon">☷</span><span>Catálogo de cursos</span><span class="nav-active-dot"></span></button>
           <button class="nav-link" type="button" data-view="horario"><span class="nav-icon">▦</span><span>Mi horario</span><span class="nav-active-dot"></span></button>
+          <button class="nav-link" type="button" data-view="formacion"><span class="nav-icon">✧</span><span>Mi formación</span><span class="nav-active-dot"></span></button>
           <button class="nav-link" type="button" data-view="settings"><span class="nav-icon">⚙</span><span>Configuración</span><span class="nav-active-dot"></span></button>
         </nav>
         <div class="workspace-label tools-label">HERRAMIENTAS</div>
@@ -725,6 +775,52 @@ dialog.palette::backdrop { background:rgba(5,8,18,.58); backdrop-filter:blur(3px
             <div><div class="eyebrow"><span class="eyebrow-line"></span> ORGANIZACIÓN SEMANAL</div><h1 id="horarioPageTitle">Mi horario semanal<span class="heading-period">.</span></h1><p class="page-intro">Tu horario interactivo, junto a tu malla y tus notas.</p></div>
           </div>
           <iframe title="Horario semanal interactivo" src="horario-semanal.html" loading="lazy" style="display:block;width:100%;height:calc(100vh - 190px);min-height:720px;border:1px solid var(--stroke);border-radius:14px;background:var(--panel);"></iframe>
+
+        <!-- ================= VISTA: HISTORIAL DE FORMACIÓN ================= -->
+        <section id="formacionView" class="view" aria-labelledby="formacionTitle">
+          <div class="page-head">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> TU HISTORIA MÁS ALLÁ DE LAS NOTAS</div><h1 id="formacionTitle">Mi formación<span class="heading-period">.</span></h1><p class="page-intro">Construye un registro de lo que aprendes, creas y consigues durante tu carrera.</p></div>
+            <div class="head-actions"><button class="btn btn-outline" id="formacionExport" type="button">↓ Exportar historial</button><button class="btn btn-primary" id="formacionAddTop" type="button">＋ Añadir registro</button></div>
+          </div>
+          <section class="stats-grid" aria-label="Resumen de formación">
+            <article class="stat-card spotlight"><div class="stat-top"><span>Registros guardados</span><span class="stat-icon stat-purple">✧</span></div><div class="stat-number" id="fhTotal">0</div><div class="stat-foot">Hitos de tu trayectoria</div></article>
+            <article class="stat-card spotlight"><div class="stat-top"><span>Proyectos</span><span class="stat-icon stat-blue">⌘</span></div><div class="stat-number" id="fhProjects">0</div><div class="stat-foot">Ideas y trabajos realizados</div></article>
+            <article class="stat-card spotlight"><div class="stat-top"><span>Cursos y certificados</span><span class="stat-icon stat-green">✓</span></div><div class="stat-number" id="fhLearning">0</div><div class="stat-foot">Formación complementaria</div></article>
+            <article class="stat-card spotlight"><div class="stat-top"><span>Habilidades registradas</span><span class="stat-icon stat-orange">◎</span></div><div class="stat-number" id="fhSkills">0</div><div class="stat-foot">Tecnologías y competencias</div></article>
+          </section>
+          <div class="fh-layout">
+            <section class="table-panel fh-form-panel" id="fhFormPanel">
+              <div class="table-title"><div><h2 id="fhFormTitle">Añadir a mi historia</h2><span>Registra experiencias, proyectos y aprendizajes importantes.</span></div><button type="button" class="btn btn-outline fh-cancel" id="fhCancel" hidden>Cancelar edición</button></div>
+              <form id="fhForm" class="fh-form">
+                <input id="fhId" type="hidden">
+                <label>¿Qué quieres registrar? <select id="fhType" required><option value="project">Proyecto</option><option value="course">Curso o formación</option><option value="certification">Certificación</option><option value="skill">Habilidad técnica</option><option value="experience">Experiencia</option><option value="language">Idioma</option><option value="achievement">Logro o reconocimiento</option></select></label>
+                <label>Nombre o título <input id="fhTitle" maxlength="120" placeholder="Ej. Calculadora de notas universitarias" required></label>
+                <div class="fh-fields-2">
+                  <label>Fecha <input id="fhDate" type="date" required></label>
+                  <label>Estado <select id="fhStatus"><option value="completed">Completado</option><option value="in-progress">En progreso</option><option value="planned">Planeado</option></select></label>
+                </div>
+                <div class="fh-fields-2">
+                  <label>Área / tecnología <input id="fhArea" maxlength="80" placeholder="Ej. Python, IA, desarrollo web"></label>
+                  <label>Institución / nivel / resultado <input id="fhLevel" maxlength="100" placeholder="Ej. DataCamp · Intermedio"></label>
+                </div>
+                <label>Descripción y lo que aprendiste <textarea id="fhDescription" rows="3" maxlength="1200" placeholder="¿Qué hiciste? ¿Qué aprendiste? ¿Qué mejorarías?"></textarea></label>
+                <label>Enlace de evidencia <input id="fhUrl" type="url" maxlength="500" placeholder="https://github.com/... (opcional)"></label>
+                <label>Etiquetas <input id="fhTags" maxlength="180" placeholder="Python, universidad, proyecto (separadas por comas)"></label>
+                <div class="fh-form-actions"><button class="btn btn-primary" type="submit" id="fhSave">Guardar registro</button><span class="fh-private-note">Se guarda en este navegador. Exporta copias para no perderlo.</span></div>
+              </form>
+            </section>
+            <section class="table-panel fh-timeline-panel">
+              <div class="table-title"><div><h2>Mi línea de tiempo</h2><span id="fhCount">Todavía no hay registros.</span></div><span class="fh-timeline-mark">✧</span></div>
+              <div class="fh-filters">
+                <label class="search-field"><span class="search-icon">⌕</span><input id="fhSearch" type="search" placeholder="Buscar en mi formación..." aria-label="Buscar en mi formación"></label>
+                <select id="fhFilter" class="filter-select" aria-label="Filtrar por tipo"><option value="all">Todos los tipos</option><option value="project">Proyectos</option><option value="course">Cursos</option><option value="certification">Certificaciones</option><option value="skill">Habilidades</option><option value="experience">Experiencias</option><option value="language">Idiomas</option><option value="achievement">Logros</option></select>
+              </div>
+              <div id="fhTimeline" class="fh-timeline" aria-live="polite"></div>
+              <div id="fhEmpty" class="fh-empty"><span>✧</span><strong>Tu historia empieza aquí</strong><p>Registra tu primer proyecto, curso, habilidad o logro. Con el tiempo tendrás un historial de todo lo que has construido.</p><button type="button" class="btn btn-outline" id="fhEmptyAdd">＋ Crear primer registro</button></div>
+            </section>
+          </div>
+          <div class="fh-backup-note"><strong>Privacidad y respaldo:</strong> este historial se almacena por separado de la malla y las notas en el almacenamiento local de este navegador. Usa «Exportar historial» para guardar una copia JSON; podrás importarla desde aquí cuando agreguemos esa opción.</div>
+        </section>
         </section>
 </main>
     </div>
@@ -1113,7 +1209,7 @@ window.UDEPMallaSeed = {
     view = next;
     document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === next + 'View'));
     document.querySelectorAll('[data-view]').forEach(el => el.classList.toggle('active', el.dataset.view === next));
-    $('breadcrumbCurrent').textContent = ({ dashboard:'Mi malla', notas:'Mis notas', areas:'Analítica por áreas', catalog:'Catálogo de cursos', horario:'Mi horario', settings:'Configuración' })[next] || 'Mi malla';
+    $('breadcrumbCurrent').textContent = ({ dashboard:'Mi malla', notas:'Mis notas', areas:'Analítica por áreas', catalog:'Catálogo de cursos', horario:'Mi horario', formacion:'Mi formación', settings:'Configuración' })[next] || 'Mi malla';
     hideMobile();
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
@@ -2800,5 +2896,74 @@ function objetivos(r, cfg) {
 })();
 
 </script>
+
+<script>
+/* Mi formación · módulo independiente para conservar el historial aunque evolucione la malla */
+(function(){
+  'use strict';
+  const KEY='mimalla-formacion-v1';
+  const $=id=>document.getElementById(id);
+  const labels={project:'Proyecto',course:'Curso o formación',certification:'Certificación',skill:'Habilidad técnica',experience:'Experiencia',language:'Idioma',achievement:'Logro o reconocimiento'};
+  const icons={project:'⌘',course:'▤',certification:'✓',skill:'⌁',experience:'↗',language:'文',achievement:'✧'};
+  const statusLabels={completed:'Completado','in-progress':'En progreso',planned:'Planeado'};
+  let records=[];
+  let toast=(message)=>{const n=$('toast');if(n){n.textContent=message;n.className='toast show';setTimeout(()=>n.classList.remove('show'),2600);}};
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
+  const makeId=()=> 'fh-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+  function save(){try{localStorage.setItem(KEY,JSON.stringify({schemaVersion:1,records}));return true;}catch(e){toast('No se pudo guardar. Exporta una copia y libera espacio del navegador.');return false;}}
+  function load(){try{const raw=JSON.parse(localStorage.getItem(KEY)||'{"records":[]}');records=Array.isArray(raw.records)?raw.records.filter(x=>x&&typeof x.title==='string'&&labels[x.type]):[];}catch(e){records=[];}}
+  function dateLabel(value){if(!value)return 'Fecha sin definir';const d=new Date(value+'T12:00:00');return Number.isNaN(d.getTime())?value:new Intl.DateTimeFormat('es-PE',{day:'numeric',month:'short',year:'numeric'}).format(d);}
+  function render(){
+    const q=($('fhSearch').value||'').trim().toLocaleLowerCase('es');
+    const type=$('fhFilter').value;
+    const filtered=records.filter(r=>(type==='all'||r.type===type)&&(!q||[r.title,r.area,r.level,r.description,r.tags].join(' ').toLocaleLowerCase('es').includes(q))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.updatedAt||'').localeCompare(a.updatedAt||''));
+    $('fhTotal').textContent=records.length;
+    $('fhProjects').textContent=records.filter(r=>r.type==='project').length;
+    $('fhLearning').textContent=records.filter(r=>['course','certification'].includes(r.type)).length;
+    $('fhSkills').textContent=records.filter(r=>r.type==='skill').length;
+    $('fhCount').textContent=filtered.length+' de '+records.length+' registros';
+    $('fhTimeline').innerHTML='';
+    $('fhEmpty').classList.toggle('show',filtered.length===0);
+    if(!filtered.length){$('fhEmpty').querySelector('strong').textContent=records.length?'No hay coincidencias':'Tu historia empieza aquí';$('fhEmpty').querySelector('p').textContent=records.length?'Prueba con otra búsqueda o cambia el filtro seleccionado.':'Registra tu primer proyecto, curso, habilidad o logro. Con el tiempo tendrás un historial de todo lo que has construido.';return;}
+    const groups=new Map();
+    filtered.forEach(r=>{const year=(r.date||'').slice(0,4)||'Sin fecha';if(!groups.has(year))groups.set(year,[]);groups.get(year).push(r);});
+    for(const [year,items] of groups){
+      const h=document.createElement('div');h.className='fh-year';h.textContent=year==='Sin fecha'?year: 'AÑO '+year;$('fhTimeline').appendChild(h);
+      for(const r of items){
+        const item=document.createElement('article');item.className='fh-item';
+        const statusClass=r.status==='completed'?'done':r.status==='in-progress'?'progress':'planned';
+        const tags=(r.tags||[]).map(t=>'<span class="fh-tag">'+esc(t)+'</span>').join('');
+        const link=r.url?'<a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">↗ Ver evidencia</a>':'';
+        item.innerHTML='<div class="fh-dot" aria-hidden="true">'+icons[r.type]+'</div><div class="fh-item-body"><div class="fh-item-top"><h3 class="fh-item-title">'+esc(r.title)+'</h3><span class="fh-status '+statusClass+'">'+esc(statusLabels[r.status]||'Completado')+'</span></div><div class="fh-meta"><span>'+esc(dateLabel(r.date))+'</span><span class="fh-type">'+esc(labels[r.type])+'</span>'+(r.area?'<span>'+esc(r.area)+'</span>':'')+(r.level?'<span>'+esc(r.level)+'</span>':'')+'</div>'+(r.description?'<p class="fh-description">'+esc(r.description)+'</p>':'')+(tags?'<div class="fh-tags">'+tags+'</div>':'')+'<div class="fh-item-actions">'+link+'<button type="button" data-fh-edit="'+esc(r.id)+'">Editar</button><button type="button" data-fh-delete="'+esc(r.id)+'">Eliminar</button></div></div>';
+        $('fhTimeline').appendChild(item);
+      }
+    }
+  }
+  function resetForm(){ $('fhForm').reset();$('fhId').value='';$('fhDate').value=today();$('fhStatus').value='completed';$('fhFormTitle').textContent='Añadir a mi historia';$('fhSave').textContent='Guardar registro';$('fhCancel').hidden=true; }
+  function edit(id){const r=records.find(x=>x.id===id);if(!r)return;$('fhId').value=r.id;$('fhType').value=r.type;$('fhTitle').value=r.title;$('fhDate').value=r.date||today();$('fhStatus').value=r.status||'completed';$('fhArea').value=r.area||'';$('fhLevel').value=r.level||'';$('fhDescription').value=r.description||'';$('fhUrl').value=r.url||'';$('fhTags').value=(r.tags||[]).join(', ');$('fhFormTitle').textContent='Editar registro';$('fhSave').textContent='Guardar cambios';$('fhCancel').hidden=false;$('fhFormPanel').scrollIntoView({behavior:'smooth',block:'start'});$('fhTitle').focus();}
+  function submit(e){e.preventDefault();const id=$('fhId').value;const old=records.find(x=>x.id===id);const url=$('fhUrl').value.trim();if(url){try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))throw new Error();}catch(_){toast('Introduce un enlace válido que empiece por https:// o http://');return;}}
+    const record={id:id||makeId(),type:$('fhType').value,title:$('fhTitle').value.trim(),date:$('fhDate').value,status:$('fhStatus').value,area:$('fhArea').value.trim(),level:$('fhLevel').value.trim(),description:$('fhDescription').value.trim(),url,tags:$('fhTags').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,12),createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+    if(!record.title)return;if(old)records=records.map(x=>x.id===id?record:x);else records.push(record);
+    if(save()){resetForm();render();toast(old?'Registro actualizado.':'Registro añadido a tu historia.');}
+  }
+  function exportData(){const payload={app:'mi-malla-formacion',schemaVersion:1,exportedAt:new Date().toISOString(),records};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='mi-formacion-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Historial exportado. Guarda el archivo en un lugar seguro.');}
+  async function importData(file){if(!file)return;if(file.size>2*1024*1024){toast('El archivo supera el límite de 2 MB.');return;}try{const data=JSON.parse(await file.text());if(data.app!=='mi-malla-formacion'||!Array.isArray(data.records))throw new Error('El archivo no corresponde a un historial de formación válido.');const incoming=data.records.filter(r=>r&&typeof r.title==='string'&&labels[r.type]);if(!confirm('¿Reemplazar los '+records.length+' registros actuales por los '+incoming.length+' del archivo? Exporta una copia actual antes si quieres conservarlos.'))return;records=incoming;save();render();toast('Historial importado correctamente.');}catch(e){toast('No se pudo importar: '+e.message);}}
+  $('fhForm').addEventListener('submit',submit);
+  $('fhCancel').addEventListener('click',resetForm);
+  $('fhSearch').addEventListener('input',render);
+  $('fhFilter').addEventListener('change',render);
+  $('fhTimeline').addEventListener('click',e=>{const ed=e.target.closest('[data-fh-edit]'),del=e.target.closest('[data-fh-delete]');if(ed)edit(ed.dataset.fhEdit);if(del){const r=records.find(x=>x.id===del.dataset.fhDelete);if(r&&confirm('¿Eliminar «'+r.title+'» de tu historial?')){records=records.filter(x=>x.id!==r.id);save();render();toast('Registro eliminado.');}}});
+  $('formacionAddTop').addEventListener('click',()=>{$('fhTitle').focus();$('fhFormPanel').scrollIntoView({behavior:'smooth',block:'start'});});
+  $('fhEmptyAdd').addEventListener('click',()=>$('fhTitle').focus());
+  $('formacionExport').addEventListener('click',exportData);
+  $('fhDate').value=today();
+  const importInput=document.createElement('input');importInput.type='file';importInput.accept='.json,application/json';importInput.hidden=true;document.body.appendChild(importInput);
+  const importBtn=document.createElement('button');importBtn.type='button';importBtn.className='btn btn-outline';importBtn.textContent='↑ Importar historial';importBtn.addEventListener('click',()=>importInput.click());$('formacionExport').after(importBtn);
+  importInput.addEventListener('change',()=>{const file=importInput.files?.[0];importData(file);importInput.value='';});
+  load();render();
+})();
+</script>
+
 </body>
 </html>
