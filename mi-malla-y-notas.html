@@ -511,6 +511,7 @@ dialog.palette::backdrop { background:rgba(5,8,18,.58); backdrop-filter:blur(3px
           <button class="nav-link" type="button" data-view="notas"><span class="nav-icon">✎</span><span>Mis notas</span><span class="nav-active-dot"></span></button>
           <button class="nav-link" type="button" data-view="areas"><span class="nav-icon">◈</span><span>Analítica por áreas</span><span class="nav-active-dot"></span></button>
           <button class="nav-link" type="button" data-view="catalog"><span class="nav-icon">☷</span><span>Catálogo de cursos</span><span class="nav-active-dot"></span></button>
+          <button class="nav-link" type="button" data-view="horario"><span class="nav-icon">▦</span><span>Mi horario</span><span class="nav-active-dot"></span></button>
           <button class="nav-link" type="button" data-view="settings"><span class="nav-icon">⚙</span><span>Configuración</span><span class="nav-active-dot"></span></button>
         </nav>
         <div class="workspace-label tools-label">HERRAMIENTAS</div>
@@ -717,7 +718,15 @@ dialog.palette::backdrop { background:rgba(5,8,18,.58); backdrop-filter:blur(3px
             <section class="setting-panel wide"><div class="setting-icon">▦</div><h2>Administrar ciclos</h2><p>Cambia el nombre u orden de tus ciclos. Para borrar un ciclo primero debes mover sus cursos.</p><div id="cycleManager" class="cycle-manager"></div><button class="btn btn-outline" data-add-cycle type="button">＋ Añadir ciclo</button></section>
           </div>
         </section>
-      </main>
+      
+        <!-- ================= VISTA: MI HORARIO ================= -->
+        <section id="horarioView" class="view" aria-labelledby="horarioPageTitle">
+          <div class="page-head">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span> ORGANIZACIÓN SEMANAL</div><h1 id="horarioPageTitle">Mi horario semanal<span class="heading-period">.</span></h1><p class="page-intro">Tu horario interactivo, junto a tu malla y tus notas.</p></div>
+          </div>
+          <iframe title="Horario semanal interactivo" src="horario-semanal.html" loading="lazy" style="display:block;width:100%;height:calc(100vh - 190px);min-height:720px;border:1px solid var(--stroke);border-radius:14px;background:var(--panel);"></iframe>
+        </section>
+</main>
     </div>
   </div>
 
@@ -1104,7 +1113,7 @@ window.UDEPMallaSeed = {
     view = next;
     document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === next + 'View'));
     document.querySelectorAll('[data-view]').forEach(el => el.classList.toggle('active', el.dataset.view === next));
-    $('breadcrumbCurrent').textContent = ({ dashboard:'Mi malla', notas:'Mis notas', areas:'Analítica por áreas', catalog:'Catálogo de cursos', settings:'Configuración' })[next] || 'Mi malla';
+    $('breadcrumbCurrent').textContent = ({ dashboard:'Mi malla', notas:'Mis notas', areas:'Analítica por áreas', catalog:'Catálogo de cursos', horario:'Mi horario', settings:'Configuración' })[next] || 'Mi malla';
     hideMobile();
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
