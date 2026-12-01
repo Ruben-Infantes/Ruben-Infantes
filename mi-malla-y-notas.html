@@ -541,6 +541,59 @@ dialog.palette::backdrop { background:rgba(5,8,18,.58); backdrop-filter:blur(3px
 @media(max-width:1050px) { .fh-layout { grid-template-columns:1fr; } }
 @media(max-width:610px) { .fh-form-panel .table-title,.fh-timeline-panel .table-title { padding:16px; }.fh-form { padding:16px; }.fh-timeline { padding:10px 15px 18px; }.fh-filters { padding:12px 14px; flex-direction:column; }.fh-fields-2 { grid-template-columns:1fr; }.fh-item-top { flex-direction:column; gap:5px; } }
 
+
+/* ===== Mapa de habilidades vinculado a la malla UDEP ===== */
+.fh-skill-section { margin-top:20px; padding:22px; }
+.fh-skill-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:22px; }
+.fh-skill-heading h2 { margin:8px 0 6px; font-size:21px; letter-spacing:-.6px; }
+.fh-skill-heading p { max-width:760px; margin:0; color:var(--muted); font-size:11px; line-height:1.7; }
+.fh-skill-overall { flex:0 0 auto; display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
+.fh-skill-overall strong { color:var(--primary); font-size:26px; letter-spacing:-1px; }
+.fh-skill-overall span,.fh-summary-label { color:var(--faint); font-size:9px; }
+.fh-skill-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:20px 0 16px; }
+.fh-skill-summary>div { display:flex; flex-direction:column; gap:5px; padding:12px 14px; border:1px solid var(--stroke); border-radius:9px; background:var(--panel-2); }
+.fh-skill-summary strong { color:var(--text); font-size:18px; }
+.fh-skill-toolbar { display:flex; gap:10px; margin:14px 0 16px; }
+.fh-skill-toolbar .search-field { flex:1; }
+.fh-skill-toolbar .filter-select { min-width:190px; }
+.fh-skill-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.fh-skill-card { min-width:0; border:1px solid var(--stroke); border-radius:11px; background:var(--panel-2); padding:16px; }
+.fh-skill-card-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.fh-skill-card h3 { margin:0; color:var(--text); font-size:13px; line-height:1.4; }
+.fh-skill-card .fh-skill-subtitle { margin:5px 0 0; color:var(--muted); font-size:10px; line-height:1.55; }
+.fh-skill-level { display:grid; gap:5px; flex:0 0 126px; }
+.fh-skill-level label { color:var(--faint); font-size:9px; }
+.fh-skill-level select { width:100%; border:1px solid var(--stroke); border-radius:7px; padding:7px; background:var(--input); color:var(--text); font:inherit; font-size:10px; }
+.fh-skill-progress { height:5px; margin:12px 0 14px; border-radius:10px; background:var(--stroke); overflow:hidden; }
+.fh-skill-progress span { display:block; height:100%; border-radius:10px; background:var(--primary); transition:width .2s; }
+.fh-skill-block { margin-top:12px; }
+.fh-skill-block h4 { margin:0 0 7px; color:var(--faint); font-size:9px; letter-spacing:.7px; text-transform:uppercase; }
+.fh-course-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.fh-course-chip { display:inline-flex; flex-wrap:wrap; align-items:center; gap:5px; max-width:100%; border:1px solid var(--stroke); border-radius:6px; padding:5px 7px; color:var(--muted); font-size:9px; line-height:1.35; }
+.fh-course-chip small { color:var(--faint); font-size:8px; }
+.fh-course-chip.approved { border-color:color-mix(in srgb,var(--success) 35%,var(--stroke)); }
+.fh-course-chip.enrolled { border-color:color-mix(in srgb,var(--primary) 35%,var(--stroke)); }
+.fh-course-chip.pending { opacity:.72; }
+.fh-skill-project { padding:10px 11px; border-left:2px solid var(--primary); border-radius:0 7px 7px 0; background:var(--panel); color:var(--muted); font-size:10px; line-height:1.6; }
+.fh-skill-project strong { display:block; margin-bottom:3px; color:var(--text); font-size:11px; }
+.fh-skill-links { color:var(--muted); font-size:10px; line-height:1.6; }
+.fh-skill-links b { color:var(--text); font-weight:650; }
+.fh-project-roadmap { margin-top:24px; border-top:1px solid var(--stroke); padding-top:17px; }
+.fh-project-roadmap .table-title { padding:0 0 14px; border:0; }
+.fh-project-roadmap .table-title h3 { margin:0 0 5px; font-size:14px; }
+.fh-project-roadmap .table-title span { color:var(--muted); font-size:10px; }
+.fh-project-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.fh-integrated-card { padding:13px; border:1px solid var(--stroke); border-radius:9px; background:var(--panel-2); }
+.fh-integrated-card h4 { margin:0 0 6px; color:var(--text); font-size:11px; }
+.fh-integrated-card p { margin:0 0 8px; color:var(--muted); font-size:10px; line-height:1.6; }
+.fh-integrated-card small { color:var(--faint); font-size:9px; line-height:1.55; }
+.fh-connection-guide { margin-top:15px; padding:12px 14px; border:1px dashed var(--stroke); border-radius:8px; }
+.fh-connection-guide strong { color:var(--text); font-size:10px; }
+.fh-connection-guide p { margin:5px 0 0; color:var(--muted); font-size:10px; line-height:1.65; }
+.fh-skill-empty { grid-column:1/-1; padding:25px; color:var(--muted); text-align:center; font-size:11px; }
+@media(max-width:850px) { .fh-skill-grid,.fh-project-grid { grid-template-columns:1fr; } }
+@media(max-width:610px) { .fh-skill-section { padding:15px; }.fh-skill-heading { flex-direction:column; }.fh-skill-overall { align-items:flex-start; }.fh-skill-summary { gap:7px; }.fh-skill-summary>div { padding:10px; }.fh-skill-toolbar { flex-direction:column; }.fh-skill-toolbar .filter-select { width:100%; }.fh-skill-card-head { flex-direction:column; }.fh-skill-level { width:100%; flex-basis:auto; } }
+
 </style>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -819,6 +872,15 @@ dialog.palette::backdrop { background:rgba(5,8,18,.58); backdrop-filter:blur(3px
               <div id="fhEmpty" class="fh-empty"><span>✧</span><strong>Tu historia empieza aquí</strong><p>Registra tu primer proyecto, curso, habilidad o logro. Con el tiempo tendrás un historial de todo lo que has construido.</p><button type="button" class="btn btn-outline" id="fhEmptyAdd">＋ Crear primer registro</button></div>
             </section>
           </div>
+
+          <section class="table-panel fh-skill-section" id="fhSkillSection">
+            <div class="fh-skill-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> CONECTA LO QUE ESTUDIAS CON LO QUE PUEDES CREAR</div><h2>Mapa de habilidades<span class="heading-period">.</span></h2><p>Descubre qué cursos construyen cada habilidad, qué podrías desarrollar con ella y cómo se conecta con otras áreas. Los niveles los defines tú según lo que realmente puedes hacer.</p></div><div class="fh-skill-overall"><strong id="fhSkillOverall">0%</strong><span>dominio autovalorado</span></div></div>
+            <div class="fh-skill-summary"><div><span class="fh-summary-label">Habilidades en progreso</span><strong id="fhSkillActive">0</strong></div><div><span class="fh-summary-label">Cursos relacionados</span><strong id="fhSkillCourses">0</strong></div><div><span class="fh-summary-label">Proyectos propuestos</span><strong>8</strong></div></div>
+            <div class="fh-skill-toolbar"><label class="search-field"><span class="search-icon">⌕</span><input id="fhSkillSearch" type="search" placeholder="Buscar habilidad, curso o proyecto..." aria-label="Buscar habilidad"></label><select id="fhSkillFilter" class="filter-select" aria-label="Filtrar área de habilidades"><option value="all">Todas las áreas</option><option value="software">Desarrollo de software</option><option value="data">Datos e inteligencia artificial</option><option value="systems">Sistemas y tecnología</option><option value="math">Matemáticas y fundamentos</option><option value="professional">Competencias profesionales</option></select></div>
+            <div id="fhSkillCards" class="fh-skill-grid"></div>
+            <div class="fh-project-roadmap"><div class="table-title"><div><h3>Proyectos que integran varios cursos</h3><span>Ideas para convertir conocimientos de distintas asignaturas en algo demostrable</span></div></div><div class="fh-project-grid" id="fhIntegratedProjects"></div></div>
+            <div class="fh-connection-guide"><strong>Cómo leer las conexiones</strong><p>Los cursos aportan fundamentos; las habilidades combinan esos fundamentos; y los proyectos te permiten demostrar que sabes aplicarlos. Que un curso aparezca relacionado no significa que su sílabo enseñe todas las herramientas mencionadas: son posibles aplicaciones y extensiones prácticas.</p></div>
+          </section>
           <div class="fh-backup-note"><strong>Privacidad y respaldo:</strong> este historial se almacena por separado de la malla y las notas en el almacenamiento local de este navegador. Usa «Exportar historial» para guardar una copia JSON; podrás importarla desde aquí cuando agreguemos esa opción.</div>
         </section>
         </section>
@@ -2961,7 +3023,49 @@ function objetivos(r, cfg) {
   const importInput=document.createElement('input');importInput.type='file';importInput.accept='.json,application/json';importInput.hidden=true;document.body.appendChild(importInput);
   const importBtn=document.createElement('button');importBtn.type='button';importBtn.className='btn btn-outline';importBtn.textContent='↑ Importar historial';importBtn.addEventListener('click',()=>importInput.click());$('formacionExport').after(importBtn);
   importInput.addEventListener('change',()=>{const file=importInput.files?.[0];importData(file);importInput.value='';});
-  load();render();
+
+  /* Catálogo de habilidades: cursos reales del plan UDEP + aplicaciones prácticas propuestas */
+  const skillMap=[
+    {id:'programming',area:'software',title:'Programación y pensamiento algorítmico',subtitle:'Resolver problemas, estructurar código y diseñar soluciones paso a paso.',courses:['udep_2026_04','udep_2026_05','udep_2026_10','udep_2026_11','udep_2026_16'],project:'Crea un gestor de tareas por consola que permita registrar, buscar, ordenar y priorizar actividades.',connections:'La matemática discreta aporta lógica; Programación básica te inicia en código; POO organiza programas grandes; Algorítmica ayuda a elegir soluciones eficientes.',next:'Después puedes aplicar esta base en Desarrollo Web, Móvil, Datos y proyectos de IA.'},
+    {id:'software',area:'software',title:'Ingeniería y desarrollo de software',subtitle:'Convertir una necesidad en una aplicación mantenible y probada.',courses:['udep_2026_11','udep_2026_19','udep_2026_23','udep_2026_24','udep_2026_28','udep_2026_34','udep_2026_39','udep_2026_48','udep_2026_46','udep_2026_51'],project:'Diseña un sistema de gestión académica con usuarios, cursos, notas, tareas y reportes; documenta requisitos y pruebas.',connections:'Requisitos define qué construir; Diseño estructura la solución; Bases de Datos guarda la información; Web y Móvil ofrecen interfaces; Calidad verifica que funcione.',next:'Se conecta con Cloud Computing para desplegar la aplicación y Ciberseguridad para protegerla.'},
+    {id:'data',area:'data',title:'Datos, estadística y analítica',subtitle:'Obtener datos, limpiarlos, analizarlos y convertirlos en decisiones.',courses:['udep_2026_15','udep_2026_18','udep_2026_21','udep_2026_19','udep_2026_23','udep_2026_26','udep_2026_36'],project:'Analiza datos abiertos o tus propios registros: limpia datos, calcula estadísticas y crea un dashboard con conclusiones.',connections:'Estadística enseña a interpretar variabilidad; Modelación Estadística permite estudiar relaciones; Bases de Datos organiza la información; Ciencia de Datos y Procesamiento de Datos trabajan el flujo analítico.',next:'Es una base directa para Machine Learning y para preparar datos de modelos de IA.'},
+    {id:'ai',area:'data',title:'Inteligencia artificial y aprendizaje automático',subtitle:'Entrenar modelos que detectan patrones, clasifican o generan predicciones.',courses:['udep_2026_07','udep_2026_08','udep_2026_13','udep_2026_15','udep_2026_26','udep_2026_30','udep_2026_41','udep_2026_45','udep_2026_49'],project:'Entrena un modelo que prediga una variable o clasifique textos; compara resultados y explica sus errores.',connections:'Álgebra lineal y cálculo dan fundamentos matemáticos; Estadística ayuda a evaluar incertidumbre; Ciencia de Datos prepara datos; Machine Learning introduce modelos; Deep Learning amplía redes neuronales; Visión y PLN aplican IA a imágenes y lenguaje.',next:'Combina esta habilidad con Ingeniería de Datos para crear sistemas de IA completos y reproducibles.'},
+    {id:'systems',area:'systems',title:'Sistemas, redes, nube y seguridad',subtitle:'Comprender dónde se ejecuta el software y cómo se comunica y protege.',courses:['udep_2026_20','udep_2026_25','udep_2026_29','udep_2026_35','udep_2026_40','udep_2026_44'],project:'Despliega una aplicación con API y base de datos; documenta la arquitectura, el acceso y medidas básicas de seguridad.',connections:'Arquitectura y Sistemas Operativos explican el equipo; Redes conecta sistemas; Embebidos trabaja con dispositivos; Ciberseguridad protege; Computación Paralela y Cloud amplían capacidad y despliegue.',next:'Se integra con Desarrollo Web, Datos y proyectos de IA que necesitan ejecutarse en producción.'},
+    {id:'math',area:'math',title:'Matemáticas y modelación',subtitle:'Usar razonamiento matemático para comprender algoritmos, datos y modelos.',courses:['udep_2026_01','udep_2026_02','udep_2026_04','udep_2026_07','udep_2026_08','udep_2026_10','udep_2026_13','udep_2026_15'],project:'Construye un simulador que modele un fenómeno sencillo y muestre gráficas; explica las ecuaciones y supuestos utilizados.',connections:'Discreta aporta lógica y estructuras; Álgebra Lineal es útil para representar datos y transformaciones; Cálculo describe cambios; Estadística permite inferir a partir de datos.',next:'Esta base matemática aparece de nuevo en Machine Learning, Deep Learning, Visión por Computadora y análisis de datos.'},
+    {id:'professional',area:'professional',title:'Comunicación, producto y criterio profesional',subtitle:'Explicar ideas, comprender usuarios y construir soluciones responsables.',courses:['udep_2026_03','udep_2026_09','udep_2026_14','udep_2026_24','udep_2026_31','udep_2026_46','udep_2026_50','udep_2026_51'],project:'Presenta un proyecto de software como si fuera para un cliente: problema, usuarios, requisitos, prototipo, resultados y riesgos éticos.',connections:'Comunicación permite explicar decisiones; Requisitos traduce necesidades; Emprendimiento ayuda a validar valor; Ética aporta criterios para evaluar impactos; Proyectos integra el trabajo técnico.',next:'Esta competencia acompaña cualquier ruta: desarrollo, datos, IA, ciberseguridad o investigación.'}
+  ];
+  const integratedProjects=[
+    {title:'1. Asistente académico inteligente',description:'Una aplicación que organiza cursos y tareas, responde preguntas sobre apuntes y recomienda qué repasar.',courses:'Programación + Bases de Datos + Desarrollo Web + Ciencia de Datos + Machine Learning + PLN.',link:'Software conecta la interfaz y los datos; IA permite buscar, clasificar o responder sobre materiales.'},
+    {title:'2. Plataforma de análisis de datos',description:'Un dashboard que importa datos, los limpia, calcula indicadores y presenta predicciones sencillas.',courses:'Estadística + Modelación Estadística + Bases de Datos + Ciencia de Datos + Procesamiento de Datos + Machine Learning.',link:'Los datos se almacenan, preparan, analizan y finalmente se usan para entrenar y evaluar modelos.'},
+    {title:'3. Sistema IoT de monitoreo',description:'Un dispositivo que recoge mediciones y envía información a una web para visualizar alertas y tendencias.',courses:'Física + Sistemas Embebidos 1 y 2 + Redes + Bases de Datos + Desarrollo Web + Cloud.',link:'El dispositivo mide; la red transmite; el servidor guarda; la web muestra; el análisis detecta patrones.'},
+    {title:'4. Aplicación de visión por computadora',description:'Un prototipo que detecta o clasifica objetos en imágenes y muestra resultados en una aplicación.',courses:'Álgebra Lineal + Cálculo + Estadística + Ciencia de Datos + Machine Learning + Deep Learning + Computer Vision.',link:'La matemática sustenta los modelos; los datos los entrenan; Deep Learning aprende patrones; Visión aplica el modelo a imágenes.'}
+  ];
+  const levelLabels=['Sin empezar','Explorando','Básico','Intermedio','Avanzado'];
+  let skillLevels={};
+  function loadSkillLevels(){try{const raw=JSON.parse(localStorage.getItem('mimalla-skill-levels-v1')||'{}');skillLevels=raw&&typeof raw==='object'?raw:{};}catch(_){skillLevels={};}}
+  function getCourseState(){try{const raw=JSON.parse(localStorage.getItem('mimalla-udep-state-v1')||'null');return Array.isArray(raw?.courses)?raw.courses:[];}catch(_){return [];}}
+  function courseIndex(){const seed=window.UDEPMallaSeed;const current=getCourseState();const saved=new Map(current.map(c=>[c.id,c]));return new Map((seed?.courses||[]).map(c=>[c.id,{...c,...(saved.get(c.id)||{})}]));}
+  function safeLevel(id){const n=Number(skillLevels[id]??0);return Number.isInteger(n)&&n>=0&&n<=4?n:0;}
+  function renderSkillMap(){
+    const q=($('fhSkillSearch').value||'').trim().toLocaleLowerCase('es'),filter=$('fhSkillFilter').value,courses=courseIndex();
+    const filtered=skillMap.filter(sk=>(filter==='all'||sk.area===filter)&&(!q||[sk.title,sk.subtitle,sk.project,sk.connections,sk.next,...sk.courses.map(id=>courses.get(id)?.name||'')].join(' ').toLocaleLowerCase('es').includes(q)));
+    const levels=skillMap.map(sk=>safeLevel(sk.id));const avg=levels.reduce((a,b)=>a+b,0)/(levels.length*4)*100;
+    $('fhSkillOverall').textContent=Math.round(avg)+'%';$('fhSkillActive').textContent=levels.filter(x=>x>0).length+'/'+skillMap.length;
+    $('fhSkillCourses').textContent=new Set(skillMap.flatMap(sk=>sk.courses)).size;
+    $('fhSkillCards').innerHTML=filtered.map(sk=>{
+      const level=safeLevel(sk.id),related=sk.courses.map(id=>courses.get(id)).filter(Boolean);
+      const chips=related.map(c=>{const status=c.status||'pending',st=status==='approved'?'Aprobado':status==='enrolled'?'Matriculado':'Pendiente';return '<span class="fh-course-chip '+esc(status)+'">'+esc(c.name)+' <small>· '+esc(st)+'</small></span>';}).join('');
+      return '<article class="fh-skill-card"><div class="fh-skill-card-head"><div><h3>'+esc(sk.title)+'</h3><p class="fh-skill-subtitle">'+esc(sk.subtitle)+'</p></div><div class="fh-skill-level"><label for="fhLevel-'+esc(sk.id)+'">Tu nivel actual</label><select id="fhLevel-'+esc(sk.id)+'" data-skill-level="'+esc(sk.id)+'">'+levelLabels.map((l,i)=>'<option value="'+i+'" '+(level===i?'selected':'')+'>'+l+'</option>').join('')+'</select></div></div><div class="fh-skill-progress"><span style="width:'+(level/4*100)+'%"></span></div><div class="fh-skill-block"><h4>Cursos relacionados en tu malla</h4><div class="fh-course-chips">'+chips+'</div></div><div class="fh-skill-block"><h4>Ejemplo práctico para construir</h4><div class="fh-skill-project"><strong>Reto sugerido</strong>'+esc(sk.project)+'</div></div><div class="fh-skill-block"><h4>Cómo se conectan los cursos</h4><p class="fh-skill-links">'+esc(sk.connections)+'</p></div><div class="fh-skill-block"><h4>¿Qué te permite aprender después?</h4><p class="fh-skill-links">'+esc(sk.next)+'</p></div></article>';
+    }).join('')||'<div class="fh-skill-empty">No encontramos habilidades que coincidan con tu búsqueda.</div>';
+    $('fhIntegratedProjects').innerHTML=integratedProjects.map(p=>'<article class="fh-integrated-card"><h4>'+esc(p.title)+'</h4><p>'+esc(p.description)+'</p><small><b>Cursos que se combinan:</b> '+esc(p.courses)+'</small><p class="fh-skill-links">'+esc(p.link)+'</p></article>').join('');
+  }
+  $('fhSkillSearch').addEventListener('input',renderSkillMap);
+  $('fhSkillFilter').addEventListener('change',renderSkillMap);
+  $('fhSkillCards').addEventListener('change',e=>{const sel=e.target.closest('[data-skill-level]');if(!sel)return;skillLevels[sel.dataset.skillLevel]=Number(sel.value);try{localStorage.setItem('mimalla-skill-levels-v1',JSON.stringify(skillLevels));}catch(_){toast('No se pudo guardar el nivel en este navegador.');}renderSkillMap();});
+  window.addEventListener('storage',e=>{if(e.key==='mimalla-udep-state-v1')renderSkillMap();});
+
+  loadSkillLevels();
+    load();render();
 })();
 </script>
 
