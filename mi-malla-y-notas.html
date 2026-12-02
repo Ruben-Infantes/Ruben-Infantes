@@ -692,6 +692,103 @@ body.a11y-cvd .chart-legend i.pro { border-top-style:dashed; }
 /* Reducir animaciones (por elección o porque el sistema lo pide) */
 body.a11y-sin-anim *, body.a11y-sin-anim *::before, body.a11y-sin-anim *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
+
+/* ===== Guía visual de Mi Malla ===== */
+.guide-btn { font-size:17px; display:grid; place-items:center; padding:0; }
+.guide-dialog { width:min(1120px,calc(100vw - 28px)); height:min(900px,92dvh); max-height:92dvh; overflow:hidden; display:flex; flex-direction:column; }
+.guide-header { display:flex; justify-content:space-between; align-items:center; gap:18px; padding:20px 25px; border-bottom:1px solid var(--stroke); background:var(--panel); }
+.guide-brand { display:flex; align-items:center; gap:13px; min-width:0; }
+.guide-book { display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:13px; color:#fff; font-size:22px; background:linear-gradient(145deg,#9287ff,#5147c9); box-shadow:0 7px 18px rgba(90,77,220,.28); }
+.guide-brand small { display:block; color:#9287ff; font-size:9px; font-weight:850; letter-spacing:1.7px; margin-bottom:4px; }
+.guide-brand h2 { margin:0; font-size:20px; letter-spacing:-.6px; }
+.guide-header p { color:var(--muted); font-size:11px; margin:4px 0 0; }
+.guide-close { border:1px solid var(--stroke); background:var(--panel-2); color:var(--muted); border-radius:9px; min-width:36px; height:36px; font-size:22px; }
+.guide-close:hover { background:var(--panel-hover); color:var(--text); }
+.guide-layout { display:grid; grid-template-columns:206px minmax(0,1fr); flex:1; min-height:0; overflow:hidden; }
+.guide-nav { padding:18px 12px; overflow-y:auto; border-right:1px solid var(--stroke); background:var(--panel-2); }
+.guide-nav-label { color:var(--faint); font-size:9px; font-weight:850; letter-spacing:1.5px; padding:4px 10px 10px; }
+.guide-nav button { display:flex; align-items:center; gap:9px; width:100%; border:1px solid transparent; background:transparent; color:var(--muted); border-radius:8px; text-align:left; font-size:11px; font-weight:650; padding:9px 10px; margin:2px 0; }
+.guide-nav button span { color:var(--faint); font-size:9px; font-weight:800; }
+.guide-nav button:hover,.guide-nav button.active { background:var(--primary-soft); color:var(--text); border-color:var(--stroke-bright); }
+.guide-nav button.active span { color:var(--primary); }
+.guide-content { min-width:0; padding:25px clamp(18px,3vw,38px) 36px; overflow-y:auto; scroll-behavior:smooth; }
+.guide-content section { scroll-margin-top:14px; margin:0 0 38px; }
+.guide-kicker { color:#9287ff; font-size:9px; letter-spacing:1.8px; font-weight:850; margin-bottom:9px; }
+.guide-content h2 { font-size:23px; line-height:1.2; letter-spacing:-.7px; margin:0 0 9px; }
+.guide-content h3 { font-size:14px; margin:22px 0 9px; }
+.guide-content p { color:var(--muted); font-size:12px; line-height:1.75; margin:0 0 12px; }
+.guide-lead { font-size:13px!important; max-width:760px; }
+.guide-callout { display:flex; align-items:flex-start; gap:11px; padding:13px 15px; margin:16px 0; border:1px solid var(--stroke-bright); border-radius:11px; background:var(--primary-soft); }
+.guide-callout b { color:var(--text); }
+.guide-callout p { margin:0; }
+.guide-callout-icon { font-size:18px; flex:none; }
+.guide-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; margin:15px 0; }
+.guide-card { min-width:0; padding:14px; border:1px solid var(--stroke); background:var(--panel-2); border-radius:11px; }
+.guide-card strong { display:block; color:var(--text); font-size:12px; margin:0 0 5px; }
+.guide-card p { font-size:11px; margin:0; }
+.guide-card .guide-card-icon { font-size:20px; display:block; margin-bottom:8px; }
+.guide-steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; margin:16px 0; }
+.guide-step { position:relative; padding:13px 12px; min-width:0; border:1px solid var(--stroke); border-radius:10px; background:var(--panel-2); }
+.guide-step-num { display:grid; place-items:center; width:25px; height:25px; border-radius:8px; color:#fff; background:var(--primary); font-size:11px; font-weight:850; margin-bottom:9px; }
+.guide-step strong { display:block; color:var(--text); font-size:11px; margin-bottom:5px; }
+.guide-step p { font-size:10px; margin:0; line-height:1.55; }
+.guide-state-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin:14px 0; }
+.guide-state { display:flex; align-items:flex-start; gap:10px; padding:11px 12px; border:1px solid var(--stroke); border-radius:9px; background:var(--panel-2); }
+.guide-state-icon { display:grid; place-items:center; width:25px; height:25px; border-radius:50%; flex:none; font-size:12px; font-weight:900; background:var(--panel); }
+.guide-state strong { display:block; color:var(--text); font-size:11px; margin:1px 0 3px; }
+.guide-state p { margin:0; font-size:10px; line-height:1.55; }
+.guide-state.approved .guide-state-icon { color:#43d9ae; }
+.guide-state.enrolled .guide-state-icon { color:#7bb5ff; }
+.guide-state.available .guide-state-icon { color:#b199ff; }
+.guide-state.pending .guide-state-icon { color:var(--muted); }
+.guide-diagram { display:flex; align-items:stretch; justify-content:center; gap:9px; margin:15px 0; }
+.guide-node { flex:1; min-width:0; padding:13px 10px; text-align:center; background:var(--panel-2); border:1px solid var(--stroke); border-radius:10px; }
+.guide-node strong { display:block; color:var(--text); font-size:11px; margin-bottom:4px; }
+.guide-node small { display:block; color:var(--muted); font-size:10px; line-height:1.5; }
+.guide-arrow { display:grid; place-items:center; color:var(--primary); font-size:20px; font-weight:800; flex:none; }
+.guide-table { width:100%; border-collapse:collapse; margin:13px 0 15px; font-size:11px; }
+.guide-table th,.guide-table td { border-bottom:1px solid var(--stroke); padding:9px 10px; text-align:left; vertical-align:top; line-height:1.55; }
+.guide-table th { color:var(--faint); text-transform:uppercase; letter-spacing:.8px; font-size:9px; }
+.guide-table td { color:var(--muted); }
+.guide-table td strong { color:var(--text); }
+.guide-math { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:14px 0; }
+.guide-math div { background:var(--panel-2); border:1px solid var(--stroke); border-radius:9px; padding:11px; text-align:center; }
+.guide-math b { display:block; color:var(--text); font-size:17px; }
+.guide-math small { color:var(--muted); font-size:10px; }
+.guide-equation { border:1px solid var(--stroke-bright); background:var(--primary-soft); padding:13px 15px; border-radius:10px; color:var(--text); font-size:12px; font-weight:750; text-align:center; }
+.guide-inline-action { display:inline-flex; border:1px solid var(--stroke); background:var(--panel-2); color:var(--text); border-radius:8px; padding:8px 11px; margin:5px 5px 0 0; font:inherit; font-size:10px; font-weight:750; cursor:pointer; }
+.guide-inline-action:hover { border-color:var(--primary); background:var(--primary-soft); }
+.guide-content ul { padding-left:19px; margin:9px 0 14px; }
+.guide-content li { color:var(--muted); font-size:11px; line-height:1.7; margin:4px 0; }
+.guide-divider { height:1px; background:var(--stroke); margin:25px 0; }
+.guide-shortcuts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:13px 0; }
+.guide-shortcut { display:flex; justify-content:space-between; gap:10px; align-items:center; border:1px solid var(--stroke); background:var(--panel-2); border-radius:8px; padding:9px 11px; color:var(--muted); font-size:10px; }
+.guide-shortcut kbd { color:var(--text); }
+.guide-footer { border-top:1px solid var(--stroke); padding:13px 22px; display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--panel); }
+.guide-footer small { color:var(--faint); font-size:10px; }
+@media (max-width:760px) {
+  .guide-dialog { height:92dvh; }
+  .guide-layout { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); }
+  .guide-nav { display:flex; gap:5px; overflow-x:auto; border-right:0; border-bottom:1px solid var(--stroke); padding:8px 10px; white-space:nowrap; }
+  .guide-nav-label { display:none; }
+  .guide-nav button { width:auto; flex:none; margin:0; padding:8px 10px; }
+  .guide-nav button span { display:none; }
+  .guide-content { padding:18px 16px 28px; }
+  .guide-steps { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:480px) {
+  .guide-header { padding:14px; }
+  .guide-brand h2 { font-size:16px; }
+  .guide-brand p { display:none; }
+  .guide-grid,.guide-state-grid,.guide-shortcuts { grid-template-columns:1fr; }
+  .guide-math { grid-template-columns:1fr 1fr; }
+  .guide-diagram { gap:5px; }
+  .guide-node { padding:10px 6px; }
+  .guide-node strong { font-size:10px; }
+  .guide-node small { font-size:9px; }
+  .guide-arrow { font-size:15px; }
+}
+
 </style>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -731,7 +828,7 @@ body.a11y-sin-anim *, body.a11y-sin-anim *::before, body.a11y-sin-anim *::after 
     <div class="main-shell">
       <header class="topbar">
         <div class="topbar-left"><button id="menuBtn" class="icon-btn mobile-menu" type="button" aria-label="Abrir menú">☰</button><span class="breadcrumb-first">Workspace</span><span class="breadcrumb-separator">/</span><strong id="breadcrumbCurrent">Mi malla</strong></div>
-        <div class="topbar-right"><button id="paletteBtn" class="btn btn-outline palette-btn" type="button" title="Buscar en toda la malla y las notas (Ctrl + K o /)">⌕ Buscar <kbd>Ctrl K</kbd></button><span class="local-indicator"><span class="online-dot"></span> Guardado local</span><button id="themeToggle" class="icon-btn" type="button" aria-label="Cambiar a tema claro" title="Cambiar tema">☀</button><span class="topbar-avatar" aria-label="Perfil">RI</span></div>
+        <div class="topbar-right"><button id="paletteBtn" class="btn btn-outline palette-btn" type="button" title="Buscar en toda la malla y las notas (Ctrl + K o /)">⌕ Buscar <kbd>Ctrl K</kbd></button><button id="guideBtn" class="icon-btn guide-btn" type="button" title="Abrir guía de uso" aria-label="Abrir guía de uso" aria-haspopup="dialog">📖</button><span class="local-indicator"><span class="online-dot"></span> Guardado local</span><button id="themeToggle" class="icon-btn" type="button" aria-label="Cambiar a tema claro" title="Cambiar tema">☀</button><span class="topbar-avatar" aria-label="Perfil">RI</span></div>
       </header>
 
       <main class="content">
@@ -3400,6 +3497,233 @@ function objetivos(r, cfg) {
       </div>
     </div>
   </dialog>
+
+  <dialog id="guideDialog" class="modal guide-dialog" aria-labelledby="guideTitle">
+    <div class="guide-header">
+      <div class="guide-brand"><span class="guide-book" aria-hidden="true">📖</span><div><small>MANUAL INTERACTIVO</small><h2 id="guideTitle">Cómo usar Mi Malla</h2><p>Una guía visual para aprovechar todas sus herramientas.</p></div></div>
+      <button type="button" class="guide-close" id="guideClose" aria-label="Cerrar guía">×</button>
+    </div>
+    <div class="guide-layout">
+      <nav class="guide-nav" aria-label="Capítulos de la guía">
+        <div class="guide-nav-label">CONTENIDO</div>
+        <button type="button" class="active" data-guide-target="guide-start"><span>01</span> Primeros pasos</button>
+        <button type="button" data-guide-target="guide-malla"><span>02</span> Mi malla</button>
+        <button type="button" data-guide-target="guide-notas"><span>03</span> Mis notas</button>
+        <button type="button" data-guide-target="guide-areas"><span>04</span> Analítica</button>
+        <button type="button" data-guide-target="guide-catalog"><span>05</span> Catálogo</button>
+        <button type="button" data-guide-target="guide-horario"><span>06</span> Mi horario</button>
+        <button type="button" data-guide-target="guide-formacion"><span>07</span> Mi formación</button>
+        <button type="button" data-guide-target="guide-settings"><span>08</span> Configuración</button>
+        <button type="button" data-guide-target="guide-data"><span>09</span> Tus datos y atajos</button>
+      </nav>
+      <div class="guide-content" id="guideContent">
+        <section id="guide-start">
+          <div class="guide-kicker">BIENVENIDO A TU ESPACIO ACADÉMICO</div>
+          <h2>Tu carrera, organizada en un solo lugar.</h2>
+          <p class="guide-lead">Mi Malla reúne tu plan de estudios, seguimiento de notas, horario, habilidades, proyectos y herramientas para cuidar tus datos. Esta guía te enseña qué hace cada apartado y cómo empezar.</p>
+          <div class="guide-callout"><span class="guide-callout-icon">💡</span><p><b>Consejo:</b> abre esta guía cuando tengas una duda. Puedes saltar entre capítulos desde el menú lateral o pulsar los botones de cada apartado para ir directamente a la función.</p></div>
+          <h3>El recorrido recomendado</h3>
+          <div class="guide-steps">
+            <article class="guide-step"><span class="guide-step-num">1</span><strong>Revisa tu malla</strong><p>Comprueba ciclos, cursos, créditos y prerrequisitos.</p></article>
+            <article class="guide-step"><span class="guide-step-num">2</span><strong>Actualiza estados</strong><p>Marca los cursos que llevas y los que ya aprobaste.</p></article>
+            <article class="guide-step"><span class="guide-step-num">3</span><strong>Registra tus notas</strong><p>Agrega evaluaciones, pesos, notas y fechas.</p></article>
+            <article class="guide-step"><span class="guide-step-num">4</span><strong>Cuida tu progreso</strong><p>Revisa analítica, registra logros y guarda respaldos.</p></article>
+          </div>
+          <div class="guide-diagram" aria-label="Relación entre secciones">
+            <div class="guide-node"><strong>📚 Malla</strong><small>Qué estudias</small></div><span class="guide-arrow">→</span>
+            <div class="guide-node"><strong>✏️ Notas</strong><small>Cómo avanzas</small></div><span class="guide-arrow">→</span>
+            <div class="guide-node"><strong>📊 Analítica</strong><small>Qué has logrado</small></div>
+          </div>
+          <p>La barra lateral contiene las siete secciones principales. El botón <b>Buscar</b> localiza cursos en toda la aplicación y el pequeño libro que acabas de abrir contiene este manual.</p>
+          <button class="guide-inline-action" type="button" data-guide-open-view="dashboard">Ir a Mi malla ↗</button>
+        </section>
+
+        <section id="guide-malla">
+          <div class="guide-kicker">02 · TU PLAN DE ESTUDIOS</div>
+          <h2>Mi malla: conoce tu ruta académica.</h2>
+          <p>La parte superior resume tu avance. Debajo, cada columna representa un ciclo y cada tarjeta representa un curso. El porcentaje general se calcula a partir de los créditos aprobados respecto de los créditos registrados; no es una nota.</p>
+          <div class="guide-grid">
+            <article class="guide-card"><span class="guide-card-icon">◉</span><strong>Progreso y créditos</strong><p>Consulta el porcentaje completado, créditos aprobados y por aprobar, cursos disponibles y cursos completados.</p></article>
+            <article class="guide-card"><span class="guide-card-icon">▦</span><strong>Columnas por ciclo</strong><p>Desplázate horizontalmente para recorrer todos tus ciclos. La barra pequeña de cada columna resume el avance de ese ciclo.</p></article>
+          </div>
+          <h3>Cómo interpretar los estados</h3>
+          <div class="guide-state-grid">
+            <div class="guide-state approved"><span class="guide-state-icon">✓</span><div><strong>Aprobado / convalidado</strong><p>Ya completaste el curso o la universidad te lo reconoció. Sus créditos cuentan como aprobados.</p></div></div>
+            <div class="guide-state enrolled"><span class="guide-state-icon">●</span><div><strong>Matriculado</strong><p>Lo estás llevando actualmente. Sus créditos todavía aparecen por aprobar.</p></div></div>
+            <div class="guide-state available"><span class="guide-state-icon">↗</span><div><strong>Disponible</strong><p>La aplicación detecta que los prerrequisitos verificados están aprobados. No garantiza que la UDEP lo ofrezca este ciclo.</p></div></div>
+            <div class="guide-state pending"><span class="guide-state-icon">○</span><div><strong>Pendiente</strong><p>Aún no está aprobado ni matriculado, o no se ha podido confirmar que cumpla los requisitos.</p></div></div>
+          </div>
+          <h3>Prerrequisitos: así se desbloquea un curso</h3>
+          <div class="guide-diagram">
+            <div class="guide-node"><strong>Curso A</strong><small>Prerrequisito aprobado</small></div><span class="guide-arrow">→</span>
+            <div class="guide-node"><strong>Verificación</strong><small>Lista completa confirmada</small></div><span class="guide-arrow">→</span>
+            <div class="guide-node"><strong>Curso B</strong><small>Puede aparecer disponible</small></div>
+          </div>
+          <p>Selecciona una tarjeta para abrir el detalle: allí puedes revisar sus datos, estado, prerrequisitos y cursos que dependen de él. Desde ese detalle también puedes editarlo. Las flechas entre cursos te ayudan a entender qué necesitas aprobar primero.</p>
+          <h3>Buscar, filtrar y cambiar la vista</h3>
+          <ul>
+            <li>Escribe el nombre o código en el buscador de la malla para localizar un curso.</li>
+            <li>Usa los filtros de área y estado para reducir los resultados.</li>
+            <li>Pulsa <b>Modo compacto</b> para mostrar tarjetas más pequeñas; vuelve a pulsarlo para recuperar el detalle visual.</li>
+            <li>Puedes recorrer los ciclos desplazándote horizontalmente.</li>
+          </ul>
+          <h3>Añadir o editar cursos y ciclos</h3>
+          <p>Usa <b>Nuevo curso</b> para registrar nombre, código, área, créditos, ciclo, estado, observaciones y prerrequisitos. Marca la casilla de verificación de prerrequisitos solo después de contrastar la lista completa con una fuente oficial, incluso cuando el curso no tenga ninguno. La disponibilidad depende de esa comprobación.</p>
+          <p>Con <b>Añadir ciclo</b> creas una columna. En Configuración puedes cambiar el nombre u orden de los ciclos; para eliminar uno primero debes mover sus cursos. Evita inventar datos oficiales si todavía no los has confirmado.</p>
+          <button class="guide-inline-action" type="button" data-guide-open-view="dashboard">Abrir Mi malla ↗</button>
+        </section>
+
+        <section id="guide-notas">
+          <div class="guide-kicker">03 · SEGUIMIENTO DE EVALUACIONES</div>
+          <h2>Mis notas: registra, calcula y planifica.</h2>
+          <p>Esta sección convierte tus evaluaciones en un seguimiento de cada curso. Selecciona primero un ciclo y luego el curso que quieres actualizar.</p>
+          <div class="guide-steps">
+            <article class="guide-step"><span class="guide-step-num">1</span><strong>Elige el ciclo</strong><p>Usa los botones de ciclo y la búsqueda para encontrar el curso.</p></article>
+            <article class="guide-step"><span class="guide-step-num">2</span><strong>Abre el curso</strong><p>Entra a su ficha para ver el resumen y las evaluaciones.</p></article>
+            <article class="guide-step"><span class="guide-step-num">3</span><strong>Añade evaluaciones</strong><p>Indica nombre, peso, nota cuando la tengas y fecha si corresponde.</p></article>
+            <article class="guide-step"><span class="guide-step-num">4</span><strong>Revisa el resultado</strong><p>Observa puntos, porcentaje evaluado, pendiente y nota necesaria.</p></article>
+          </div>
+          <h3>Entiende el cálculo ponderado</h3>
+          <p>Cada evaluación aporta según su peso. Por ejemplo, con tres evaluaciones de 40 %, 30 % y 30 %:</p>
+          <div class="guide-math">
+            <div><b>15</b><small>Nota × 40 % = 6</small></div>
+            <div><b>12</b><small>Nota × 30 % = 3.6</small></div>
+            <div><b>18</b><small>Nota × 30 % = 5.4</small></div>
+          </div>
+          <div class="guide-equation">Nota ponderada = 6 + 3.6 + 5.4 = 15</div>
+          <p>Los pesos deben representar el porcentaje de cada evaluación y sumar 100 % cuando la estructura esté completa. Si una nota todavía no está disponible, déjala pendiente y registra la fecha si la conoces.</p>
+          <h3>Qué significa cada indicador</h3>
+          <table class="guide-table"><thead><tr><th>Indicador</th><th>Qué te dice</th></tr></thead><tbody>
+            <tr><td><strong>Puntos acumulados</strong></td><td>Lo que ya aportan las notas que registraste.</td></tr>
+            <tr><td><strong>Evaluado</strong></td><td>Qué porcentaje del peso del curso ya tiene evaluación registrada.</td></tr>
+            <tr><td><strong>Pendiente</strong></td><td>Qué parte del peso todavía falta completar.</td></tr>
+            <tr><td><strong>Necesitas</strong></td><td>La nota requerida en lo que falta para alcanzar objetivos de nota final.</td></tr>
+          </tbody></table>
+          <p>En la ficha puedes añadir, editar o quitar evaluaciones. El bloque <b>Para subir tu promedio</b> muestra notas objetivo; también puedes marcar el curso como aprobado cuando corresponda.</p>
+          <h3>Herramientas adicionales de Mis notas</h3>
+          <div class="guide-grid">
+            <article class="guide-card"><strong>Meta y simulador del ciclo</strong><p>Define un promedio objetivo o prueba “¿Y si saco…?”. El simulador supone la misma nota en lo pendiente de los cursos con evaluaciones, pesos completos y ponderación por créditos.</p></article>
+            <article class="guide-card"><strong>Plantillas de evaluaciones</strong><p>Guarda nombres y pesos de un curso sin guardar sus notas. Después aplica esa estructura a otro curso o a los cursos vacíos del ciclo.</p></article>
+            <article class="guide-card"><strong>Próximas evaluaciones</strong><p>Aparecen evaluaciones que tienen fecha registrada y todavía no tienen nota.</p></article>
+            <article class="guide-card"><strong>Promedios y evolución</strong><p>Consulta el promedio acumulado, el promedio del ciclo y el gráfico de evolución ponderado por créditos.</p></article>
+            <article class="guide-card"><strong>Logros</strong><p>Revisa insignias por avances académicos, promedios, rachas y otros hitos. Algunas se desbloquean automáticamente.</p></article>
+            <article class="guide-card"><strong>Tarjeta para compartir</strong><p>Genera un PNG con tu progreso. Puedes incluir el PPA y las notas o desmarcar esa opción para compartir solo créditos, ciclo y logros.</p></article>
+          </div>
+          <div class="guide-callout"><span class="guide-callout-icon">⚠️</span><p><b>Importante:</b> revisa que la nota máxima, la mínima aprobatoria y los pesos coincidan con el sistema de evaluación de tu curso. La calculadora trabaja con los datos que tú introduces.</p></div>
+          <button class="guide-inline-action" type="button" data-guide-open-view="notas">Abrir Mis notas ↗</button>
+        </section>
+
+        <section id="guide-areas">
+          <div class="guide-kicker">04 · VISUALIZA TUS FORTALEZAS</div>
+          <h2>Analítica por áreas.</h2>
+          <p>Esta vista agrupa los cursos por área académica para que puedas reconocer dónde tienes más avance y cómo evoluciona tu rendimiento.</p>
+          <div class="guide-grid">
+            <article class="guide-card"><strong>Resumen por áreas</strong><p>Identifica el área más avanzada, el mejor rendimiento, las áreas con cursos en marcha y las que ya completaste.</p></article>
+            <article class="guide-card"><strong>Radar por macro-líneas</strong><p>Compara el avance de créditos y el promedio de las distintas líneas académicas.</p></article>
+            <article class="guide-card"><strong>Evolución por ciclo</strong><p>Observa cómo cambian tus promedios entre ciclos, junto con la referencia de nota mínima.</p></article>
+            <article class="guide-card"><strong>Tarjetas y matriz Área × Ciclo</strong><p>Filtra áreas, busca cursos y pulsa un código de la matriz para inspeccionar el curso.</p></article>
+          </div>
+          <p>El selector superior permite ordenar las áreas por avance, créditos, promedio o alfabéticamente. Los resultados dependen de que los cursos tengan áreas, créditos y notas registradas.</p>
+          <button class="guide-inline-action" type="button" data-guide-open-view="areas">Abrir Analítica ↗</button>
+        </section>
+
+        <section id="guide-catalog">
+          <div class="guide-kicker">05 · ADMINISTRA LOS CURSOS</div>
+          <h2>Catálogo de cursos.</h2>
+          <p>El catálogo es la tabla general de cursos registrados. Te permite revisar de un vistazo área, ciclo, créditos, estado y prerrequisitos, y acceder a las acciones de cada curso.</p>
+          <div class="guide-diagram">
+            <div class="guide-node"><strong>Crear</strong><small>Nuevo curso</small></div><span class="guide-arrow">→</span>
+            <div class="guide-node"><strong>Completar</strong><small>Datos y requisitos</small></div><span class="guide-arrow">→</span>
+            <div class="guide-node"><strong>Revisar</strong><small>Tabla de cursos</small></div>
+          </div>
+          <p>También puedes añadir cursos desde el botón de la vista principal. Si cambias el nombre, ciclo, créditos o prerrequisitos, el cambio se refleja en las vistas que utilizan ese curso. Conserva nombres y datos tal como aparecen en tu plan oficial.</p>
+          <button class="guide-inline-action" type="button" data-guide-open-view="catalog">Abrir Catálogo ↗</button>
+        </section>
+
+        <section id="guide-horario">
+          <div class="guide-kicker">06 · ORGANIZA TU SEMANA</div>
+          <h2>Mi horario semanal.</h2>
+          <p>El horario está integrado como una vista dentro de la malla, para que no tengas que abrirlo como una página distinta. Desde aquí accedes al horario semanal interactivo y trabajas con sus controles de edición.</p>
+          <div class="guide-callout"><span class="guide-callout-icon">🗓️</span><p><b>Recomendación:</b> mantén el horario actualizado cuando cambien tus clases, prácticas o actividades. Incluye tiempo realista para estudiar y descansar.</p></div>
+          <button class="guide-inline-action" type="button" data-guide-open-view="horario">Abrir Mi horario ↗</button>
+        </section>
+
+        <section id="guide-formacion">
+          <div class="guide-kicker">07 · TODO LO QUE APRENDES Y CONSTRUYES</div>
+          <h2>Mi formación: tu trayectoria más allá de las notas.</h2>
+          <p>Usa esta sección como un historial de evidencias: no solo registra cursos universitarios, también proyectos personales, formación complementaria, habilidades y logros.</p>
+          <h3>Historia y línea de tiempo</h3>
+          <p>En el formulario elige el tipo de registro: proyecto, curso o formación, certificación, habilidad técnica, experiencia, idioma o logro. Completa título, fecha, estado, área/tecnología y nivel o institución. Puedes añadir descripción, enlace de evidencia y etiquetas. Después busca o filtra la línea de tiempo por tipo. También puedes editar o eliminar registros y exportar el historial.</p>
+          <h3>Mapa de habilidades y proyectos integrados</h3>
+          <p>Explora las habilidades por área (desarrollo de software, datos e IA, sistemas, matemáticas y competencias profesionales). Busca habilidades, cursos o proyectos; cambia los niveles para reflejar lo que realmente sabes hacer. Las conexiones muestran cursos relacionados y posibles proyectos que combinan varios conocimientos.</p>
+          <div class="guide-diagram">
+            <div class="guide-node"><strong>📘 Cursos</strong><small>Adquieres fundamentos</small></div><span class="guide-arrow">→</span>
+            <div class="guide-node"><strong>🧠 Habilidades</strong><small>Combinas conocimientos</small></div><span class="guide-arrow">→</span>
+            <div class="guide-node"><strong>🛠️ Proyectos</strong><small>Demuestras lo aprendido</small></div>
+          </div>
+          <p>Los proyectos sugeridos son ideas de aplicación: que un curso aparezca relacionado no significa que su sílabo enseñe todas las herramientas propuestas.</p>
+          <h3>Desarrollo profesional</h3>
+          <div class="guide-grid">
+            <article class="guide-card"><strong>Portafolio</strong><p>Guarda proyectos, repositorios de GitHub, demos, tecnologías, funcionalidades y aprendizajes.</p></article>
+            <article class="guide-card"><strong>Cursos y certificaciones</strong><p>Registra plataforma, estado, horas, fecha, habilidades y enlace del certificado.</p></article>
+            <article class="guide-card"><strong>Inglés</strong><p>Registra el nivel general y tu práctica de vocabulario, listening, reading, writing, speaking y gramática.</p></article>
+            <article class="guide-card"><strong>Prácticas profesionales</strong><p>Organiza tu preparación y seguimiento para futuras oportunidades laborales.</p></article>
+          </div>
+          <button class="guide-inline-action" type="button" data-guide-open-view="formacion">Abrir Mi formación ↗</button>
+        </section>
+
+        <section id="guide-settings">
+          <div class="guide-kicker">08 · PERSONALIZA Y AJUSTA LA APLICACIÓN</div>
+          <h2>Configuración: adapta Mi Malla a tu forma de trabajar.</h2>
+          <div class="guide-grid">
+            <article class="guide-card"><strong>Datos académicos</strong><p>Actualiza universidad, carrera y ciclo actual. El ciclo actual ayuda a identificar cursos que podrías adelantar.</p></article>
+            <article class="guide-card"><strong>Apariencia y accesibilidad</strong><p>Elige color de acento y tamaño de letra; activa alto contraste, reducción de animaciones, indicadores azul/naranja y celebraciones.</p></article>
+            <article class="guide-card"><strong>Personalizar página principal</strong><p>Decide si quieres mostrar el resumen de progreso, las estadísticas y el tablero de ciclos.</p></article>
+            <article class="guide-card"><strong>Copias automáticas e historial</strong><p>Consulta las copias locales recientes y revisa versiones anteriores de datos para restaurar una clave cuando sea necesario.</p></article>
+            <article class="guide-card"><strong>Notificaciones</strong><p>Activa los avisos del navegador para evaluaciones fechadas y sin nota. La app debe estar abierta para revisar los avisos.</p></article>
+            <article class="guide-card"><strong>App instalable</strong><p>En un navegador compatible puedes instalar Mi Malla como aplicación. El modo sin conexión requiere que el service worker esté disponible y activo.</p></article>
+          </div>
+          <h3>Herramientas de importación y validación</h3>
+          <ul>
+            <li><b>Importación inteligente CSV:</b> descarga una plantilla de cursos o notas, completa el archivo en Excel y guárdalo como CSV UTF-8. Selecciona el archivo, revisa la vista previa y los errores, y solo después confirma la importación. En los cursos, los prerrequisitos se separan con el símbolo |.</li>
+            <li><b>Ficha de validación oficial UDEP:</b> registra para cada curso la fuente documental, URL y fecha en la que verificaste los datos. Los registros empiezan pendientes; la app no los considera oficiales por suposición.</li>
+            <li><b>Administrar ciclos:</b> cambia nombres y orden; mueve primero los cursos antes de borrar un ciclo.</li>
+            <li><b>Completar créditos / áreas y códigos:</b> usa esas acciones para rellenar datos faltantes conservando estados y cambios previos.</li>
+          </ul>
+          <div class="guide-callout"><span class="guide-callout-icon">⚠️</span><p><b>Restablecer malla UDEP:</b> esta acción vuelve a cargar la malla base de 51 cursos y 220 créditos. Puede reemplazar personalizaciones de la lista; úsala solo cuando realmente quieras recuperar esa base.</p></div>
+          <button class="guide-inline-action" type="button" data-guide-open-view="settings">Abrir Configuración ↗</button>
+        </section>
+
+        <section id="guide-data">
+          <div class="guide-kicker">09 · SEGURIDAD, RESPALDOS Y ATAJOS</div>
+          <h2>Protege tus datos y trabaja más rápido.</h2>
+          <h3>Dónde se guardan tus cambios</h3>
+          <p>Por defecto, la malla y las notas se guardan en el almacenamiento local del navegador. Esto significa que están en ese navegador y dispositivo; no se comparten automáticamente entre equipos. Evita borrar los datos del sitio sin haber descargado antes una copia.</p>
+          <div class="guide-grid">
+            <article class="guide-card"><strong>Exportar / importar JSON</strong><p>El respaldo JSON de malla y notas sirve para trasladar o recuperar esos datos. Importar reemplaza la malla y notas actuales.</p></article>
+            <article class="guide-card"><strong>Respaldo integral</strong><p>Incluye malla, notas, configuración, formación, habilidades, desarrollo profesional, informes y claves reconocibles del horario. No incluye las claves del Snake.</p></article>
+          </div>
+          <p>Además, la aplicación conserva copias automáticas locales de malla y notas (las últimas siete) y un historial de cambios. Restaurar un respaldo reemplaza los datos incluidos; descarga una copia del estado actual antes de hacerlo.</p>
+          <h3>Sincronización entre dispositivos</h3>
+          <p>En Seguridad y control de tus datos puedes crear una cuenta o iniciar sesión con el servicio conectado. Después eliges subir tus datos locales o descargar los datos de la nube. Para usar otro dispositivo, entra con la misma cuenta. Antes de descargar datos sobre un dispositivo que ya tiene información importante, crea un respaldo local.</p>
+          <h3>Atajos de teclado</h3>
+          <div class="guide-shortcuts">
+            <div class="guide-shortcut"><span>Abrir búsqueda global</span><kbd>Ctrl + K</kbd> o <kbd>/</kbd></div>
+            <div class="guide-shortcut"><span>Moverse por resultados</span><kbd>↑</kbd> <kbd>↓</kbd></div>
+            <div class="guide-shortcut"><span>Abrir resultado</span><kbd>Enter</kbd></div>
+            <div class="guide-shortcut"><span>Abrir en otra sección</span><kbd>Shift + Enter</kbd></div>
+            <div class="guide-shortcut"><span>Curso anterior / siguiente</span><kbd>←</kbd> <kbd>→</kbd></div>
+            <div class="guide-shortcut"><span>Cerrar buscador o detalle</span><kbd>Esc</kbd></div>
+          </div>
+          <div class="guide-callout"><span class="guide-callout-icon">✅</span><p><b>Una buena rutina:</b> actualiza tus estados y notas cada semana, registra proyectos y habilidades cuando termines algo y descarga un respaldo integral antes de hacer cambios grandes.</p></div>
+          <button class="guide-inline-action" type="button" data-guide-open-view="settings">Ir a respaldos y seguridad ↗</button>
+        </section>
+      </div>
+    </div>
+    <div class="guide-footer"><small>Mi Malla y Notas · Guía integrada</small><button type="button" class="btn btn-outline" id="guideFooterClose">Cerrar guía</button></div>
+  </dialog>
+
+
 <script>
 /* ===== Apariencia y accesibilidad, celebraciones, logros y tarjeta para compartir ===== */
 (function () {
@@ -3863,5 +4187,33 @@ function objetivos(r, cfg) {
   N.onChange(() => { registrarActividad(); programar(); });
 })();
 </script>
+
+<script>
+/* Guía interactiva: navegación entre capítulos y accesos directos */
+(() => {
+  const $ = id => document.getElementById(id);
+  const dialog = $('guideDialog');
+  const button = $('guideBtn');
+  if (!dialog || !button) return;
+  const openGuide = () => { if (!dialog.open) dialog.showModal(); };
+  button.addEventListener('click', openGuide);
+  $('guideClose').addEventListener('click', () => dialog.close());
+  $('guideFooterClose').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  const chapters = [...dialog.querySelectorAll('[data-guide-target]')];
+  chapters.forEach(chapter => chapter.addEventListener('click', () => {
+    const target = $(chapter.dataset.guideTarget);
+    if (!target) return;
+    chapters.forEach(item => item.classList.toggle('active', item === chapter));
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }));
+  dialog.querySelectorAll('[data-guide-open-view]').forEach(action => action.addEventListener('click', () => {
+    const view = action.dataset.guideOpenView;
+    dialog.close();
+    if (window.MallaApp && typeof window.MallaApp.switchView === 'function') window.MallaApp.switchView(view);
+  }));
+})();
+</script>
+
 </body>
 </html>
