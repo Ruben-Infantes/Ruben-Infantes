@@ -614,6 +614,84 @@ dialog.palette::backdrop { background:rgba(5,8,18,.58); backdrop-filter:blur(3px
 @media(max-width:760px){.topbar{height:62px;padding:0 14px}.topbar-right{gap:8px}.local-indicator{display:none}.content{padding:20px 14px 30px}.page-head{align-items:flex-start;flex-direction:column;gap:14px}.head-actions{width:100%;flex-wrap:wrap}.head-actions .btn{flex:1}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 28px}.stat-card{padding:14px}.stat-number{font-size:24px}.progress-hero{padding:22px 18px;min-height:0;gap:14px}.hero-progress{width:118px;height:118px;flex:0 0 118px;margin-right:0}.ring-label strong{font-size:24px}.board-actions{width:100%;gap:8px}.search-field{min-width:100%;width:100%}.filter-select{max-width:none;flex:1;min-width:0}.section-heading{align-items:flex-start}.settings-grid{grid-template-columns:1fr}.quality-grid{grid-template-columns:1fr}.quality-wide{grid-column:auto}#horarioView iframe{height:calc(100vh - 115px)!important;min-height:560px!important}.quality-history-item{align-items:flex-start}}
 @media(max-width:480px){.topbar-left{font-size:10px}.topbar-left strong{font-size:10px}.topbar-right .palette-btn{padding:8px 9px;font-size:10px}.topbar-right .palette-btn kbd{display:none}.progress-hero{align-items:flex-start;flex-direction:column}.hero-progress{align-self:center}.cycle-column{flex-basis:84vw}.board{gap:10px}.quality-actions .btn{width:100%}.quality-panel{padding:15px}}
 
+/* ===== Apariencia, accesibilidad, logros y tarjeta para compartir ===== */
+#confeti { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:300; }
+.ap-grupo { margin-top:22px; }
+.ap-etiqueta { display:block; margin-bottom:10px; font-size:calc(10px * var(--escala,1)); font-weight:800; letter-spacing:1.3px; color:var(--faint); text-transform:uppercase; }
+.ap-colores { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.ap-color { width:34px; height:34px; padding:0; border-radius:50%; border:3px solid transparent; box-shadow:0 0 0 1px var(--stroke); cursor:pointer; transition:transform .15s; }
+.ap-color:hover { transform:scale(1.1); }
+.ap-color.activo { border-color:var(--panel); box-shadow:0 0 0 3px var(--primary); }
+.ap-color-libre { width:46px; height:34px; padding:0; border:1px solid var(--stroke); border-radius:9px; background:transparent; cursor:pointer; }
+.ap-color-libre.activo { box-shadow:0 0 0 3px var(--primary); }
+.ap-seg { display:inline-flex; flex-wrap:wrap; gap:6px; }
+.ap-seg-btn { padding:8px 14px; border-radius:9px; border:1px solid var(--stroke); background:var(--input); color:var(--muted); font-size:calc(12px * var(--escala,1)); font-weight:650; }
+.ap-seg-btn:hover { color:var(--text); }
+.ap-seg-btn.activo { background:var(--primary-soft); color:var(--primary); border-color:var(--stroke-bright); }
+.ap-toggles { display:grid; gap:12px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.ap-toggle { display:flex; gap:12px; align-items:flex-start; cursor:pointer; padding:12px 14px; border:1px solid var(--stroke); border-radius:11px; background:var(--panel-2); }
+.ap-toggle input { margin-top:3px; width:16px; height:16px; accent-color:var(--primary); flex:none; }
+.ap-toggle span { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.ap-toggle strong { font-size:calc(12px * var(--escala,1)); }
+.ap-toggle small { color:var(--muted); font-size:calc(11px * var(--escala,1)); line-height:1.5; }
+@media (max-width:850px) { .ap-toggles { grid-template-columns:1fr; } }
+
+/* Logros */
+.logros-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
+.logro { display:flex; gap:14px; padding:14px; border:1px solid var(--stroke); border-radius:13px; background:var(--panel-2); opacity:.62; }
+.logro.desbloqueado { opacity:1; border-color:var(--stroke-bright); background:linear-gradient(135deg,var(--primary-soft),var(--panel-2)); }
+.logro-icono { width:46px; height:46px; flex:none; display:grid; place-items:center; border-radius:13px; background:var(--panel); border:1px solid var(--stroke); font-size:calc(23px * var(--escala,1)); filter:grayscale(1); }
+.logro.desbloqueado .logro-icono { filter:none; border-color:var(--stroke-bright); }
+.logro-info { min-width:0; flex:1; display:flex; flex-direction:column; gap:3px; }
+.logro-info strong { font-size:calc(13px * var(--escala,1)); }
+.logro-info small { color:var(--muted); font-size:calc(11px * var(--escala,1)); line-height:1.45; }
+.logro-pie { margin-top:3px; font-size:calc(10.5px * var(--escala,1)); font-weight:700; color:var(--primary); }
+.logro:not(.desbloqueado) .logro-pie { color:var(--faint); }
+.logro-barra { height:4px; margin-top:5px; border-radius:99px; background:var(--stroke); overflow:hidden; }
+.logro-barra i { display:block; height:100%; border-radius:99px; background:var(--primary); }
+
+/* Tarjeta para compartir */
+dialog.share-dialog { width:min(940px,calc(100vw - 28px)); overflow:hidden; }
+.share-head { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:20px 24px; border-bottom:1px solid var(--stroke); }
+.share-head h2 { margin:6px 0 0; font-size:calc(20px * var(--escala,1)); letter-spacing:-.4px; }
+.share-body { display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr); gap:26px; padding:24px; max-height:calc(100vh - 150px); overflow:auto; }
+.share-preview { align-self:start; border-radius:14px; overflow:hidden; border:1px solid var(--stroke); background:#0b1020; }
+.share-preview img { display:block; width:100%; height:auto; }
+.share-opts { display:flex; flex-direction:column; gap:14px; align-content:start; }
+.share-btns { display:flex; flex-wrap:wrap; gap:10px; }
+.share-nombre { display:flex; flex-direction:column; gap:6px; font-size:calc(11px * var(--escala,1)); color:var(--muted); }
+.share-nombre input { padding:11px 12px; border:1px solid var(--stroke); border-radius:9px; background:var(--input); color:var(--text); font-size:calc(13px * var(--escala,1)); outline:none; }
+.share-nombre input:focus { border-color:var(--primary); }
+@media (max-width:760px) { .share-body { grid-template-columns:1fr; } .share-preview { max-width:320px; margin:0 auto; } }
+
+/* Alto contraste */
+body.a11y-contraste[data-theme="dark"] { --muted:#d2dbee; --faint:#b4c0d8; --stroke:#4b5b7e; --text:#ffffff; }
+body.a11y-contraste[data-theme="light"] { --muted:#334058; --faint:#46536d; --stroke:#8f9bb4; --text:#060d1f; }
+
+/* Modo que no depende del rojo y el verde: azul y naranja, más íconos y formas */
+body.a11y-cvd[data-theme="dark"] { --success:#4aa3ff; }
+body.a11y-cvd[data-theme="light"] { --success:#1f6fd1; }
+body.a11y-cvd #notasView { --nt-mal:#ff9b3d !important; }
+body.a11y-cvd[data-theme="light"] #notasView { --nt-mal:#c4600a !important; }
+body.a11y-cvd .chart-box { --ch-mal:#ff9b3d !important; }
+body.a11y-cvd[data-theme="light"] .chart-box { --ch-mal:#c4600a !important; }
+body.a11y-cvd .grade-chip.mal { color:#ff9b3d; background:rgba(255,155,61,.16); }
+body.a11y-cvd[data-theme="light"] .grade-chip.mal { color:#c4600a; }
+body.a11y-cvd .grade-chip.ok::before, body.a11y-cvd .nt-n.ok::before, body.a11y-cvd .nt-obj.ya b::before { content:"✓ "; }
+body.a11y-cvd .grade-chip.mal::before, body.a11y-cvd .nt-n.mal::before { content:"✕ "; }
+body.a11y-cvd .nt-resultado.ok .nt-msg::before { content:"✓ "; color:var(--acento); }
+body.a11y-cvd .nt-resultado.mal .nt-msg::before { content:"✕ "; color:var(--acento); }
+body.a11y-cvd .nt-cursos .nt-chip.mal::before { border-radius:2px; transform:rotate(45deg); }
+body.a11y-cvd .rd-p { fill:#ffb020; stroke:#ffb020; stroke-dasharray:8 5; }
+body.a11y-cvd .rd-dot-p { fill:#ffb020; }
+body.a11y-cvd .ch-line-acu { stroke:#ffb020; }
+body.a11y-cvd .ch-dot-acu { stroke:#ffb020; }
+body.a11y-cvd .chart-legend i.pro, body.a11y-cvd .chart-legend i.acu { border-top-color:#ffb020; }
+body.a11y-cvd .chart-legend i.pro { border-top-style:dashed; }
+
+/* Reducir animaciones (por elección o porque el sistema lo pide) */
+body.a11y-sin-anim *, body.a11y-sin-anim *::before, body.a11y-sin-anim *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
 </style>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -698,7 +776,7 @@ dialog.palette::backdrop { background:rgba(5,8,18,.58); backdrop-filter:blur(3px
         <section id="notasView" class="view" aria-labelledby="notasTitle">
           <div class="page-head">
             <div><div class="eyebrow"><span class="eyebrow-line"></span> SEGUIMIENTO DE NOTAS</div><h1 id="notasTitle">Mis notas<span class="heading-period">.</span></h1><p class="page-intro">Registra tus evaluaciones por curso y calcula cuánto necesitas para aprobar y para subir tu promedio.</p></div>
-            <div class="head-actions nt-cfgs"><label class="nt-cfg">Nota máxima <input id="nMax" type="number" step="any" inputmode="decimal"></label><label class="nt-cfg">Mínima aprobatoria <input id="nMin" type="number" step="any" inputmode="decimal"></label></div>
+            <div class="head-actions nt-cfgs"><button type="button" class="btn btn-outline" id="btnTarjeta" title="Crea una imagen PNG con tu avance para compartir">▣ Tarjeta para compartir</button><label class="nt-cfg">Nota máxima <input id="nMax" type="number" step="any" inputmode="decimal"></label><label class="nt-cfg">Mínima aprobatoria <input id="nMin" type="number" step="any" inputmode="decimal"></label></div>
           </div>
 
           <section class="stats-grid" aria-label="Resumen de notas">
@@ -767,7 +845,11 @@ dialog.palette::backdrop { background:rgba(5,8,18,.58); backdrop-filter:blur(3px
             <div class="table-title"><h2>Próximas evaluaciones</h2><span>Con fecha y sin nota</span></div>
             <div id="nProximas" class="nt-body nt-proximas"></div>
           </section>
-        </section>
+        <section id="logrosSec" class="table-panel nt-panel">
+            <div class="table-title"><h2>Logros</h2><span id="logrosCuenta">0 de 0</span></div>
+            <div id="logrosGrid" class="nt-body logros-grid" role="list"></div>
+          </section>
+</section>
 
         <!-- ================= VISTA 3: ANALÍTICA POR ÁREAS (OPCIÓN F) ================= -->
         <section id="areasView" class="view" aria-labelledby="areasTitle">
@@ -839,7 +921,18 @@ dialog.palette::backdrop { background:rgba(5,8,18,.58); backdrop-filter:blur(3px
             <section class="setting-panel wide"><div class="setting-icon">⟲</div><h2>Copias automáticas</h2><p>Cada día que abres la app se guarda una copia de tu malla y tus notas dentro de este navegador (las últimas 7). Restaurar reemplaza los datos actuales, pero puedes deshacerlo.</p><div id="nCopias" class="cycle-manager"></div></section>
             <section class="setting-panel wide"><div class="setting-icon">⇩</div><h2>App instalable y atajos</h2><p>Instala Mi Malla como aplicación, con su propio ícono, y úsala también sin internet. Los atajos de teclado te ahorran clics.</p><div id="pwaEstado" class="caution-note" style="margin:0 0 16px"></div><div class="stacked-buttons"><button id="pwaInstalar" type="button" class="btn btn-primary" disabled>⇩ Instalar Mi Malla</button><button id="pwaSW" type="button" class="btn btn-outline">↓ Descargar sw.js (modo sin internet)</button></div><ul class="atajos" aria-label="Atajos de teclado"><li><span><kbd>Ctrl</kbd> <kbd>K</kbd> o <kbd>/</kbd></span> Buscar cualquier curso, de la malla o de notas</li><li><span><kbd>↑</kbd> <kbd>↓</kbd> <kbd>↵</kbd></span> Moverte por los resultados y abrir</li><li><span><kbd>⇧</kbd> <kbd>↵</kbd></span> Abrir en la otra sección (malla o notas)</li><li><span><kbd>←</kbd> <kbd>→</kbd></span> Curso anterior o siguiente (detalle y Mis notas)</li><li><span><kbd>Esc</kbd></span> Cerrar el buscador o el detalle</li></ul></section>
             <section class="setting-panel wide"><div class="setting-icon">▦</div><h2>Administrar ciclos</h2><p>Cambia el nombre u orden de tus ciclos. Para borrar un ciclo primero debes mover sus cursos.</p><div id="cycleManager" class="cycle-manager"></div><button class="btn btn-outline" data-add-cycle type="button">＋ Añadir ciclo</button></section>
-          </div>
+          <section class="setting-panel wide" id="aparienciaPanel"><div class="setting-icon">◐</div><h2>Apariencia y accesibilidad</h2><p>Elige el color de la app, el tamaño de la letra y opciones para leer mejor. Los cambios se guardan en este navegador.</p>
+              <div class="ap-grupo"><span class="ap-etiqueta">Color de acento</span><div id="apColores" class="ap-colores" role="radiogroup" aria-label="Color de acento"></div></div>
+              <div class="ap-grupo"><span class="ap-etiqueta">Tamaño de la letra</span><div id="apEscala" class="ap-seg" role="radiogroup" aria-label="Tamaño de la letra"></div></div>
+              <div class="ap-grupo ap-toggles">
+                <label class="ap-toggle"><input type="checkbox" id="apCvd"><span><strong>No depender del rojo y el verde</strong><small>Usa azul y naranja, y suma íconos (✓ / ✕) y formas a los indicadores y a los gráficos.</small></span></label>
+                <label class="ap-toggle"><input type="checkbox" id="apContraste"><span><strong>Alto contraste</strong><small>Textos y bordes más marcados para leer con menos esfuerzo.</small></span></label>
+                <label class="ap-toggle"><input type="checkbox" id="apSinAnim"><span><strong>Reducir animaciones</strong><small>Sin movimientos ni confeti. También se activa solo si tu sistema lo pide.</small></span></label>
+                <label class="ap-toggle"><input type="checkbox" id="apCelebrar"><span><strong>Celebraciones</strong><small>Confeti y avisos al aprobar un curso, cerrar un ciclo o desbloquear un logro.</small></span></label>
+              </div>
+              <div class="stacked-buttons" style="margin-top:20px"><button id="apRestablecer" type="button" class="btn btn-outline">Restablecer apariencia</button></div>
+            </section>
+</div>
 
           <section class="quality-suite" aria-labelledby="qualityTitle">
             <div class="section-heading quality-heading"><div><div class="section-kicker">MEJORAS TÉCNICAS Y CALIDAD DE VIDA</div><h2 id="qualityTitle">Seguridad y control de tus datos</h2><p>Herramientas locales para proteger, revisar e importar tu información.</p></div><span class="quality-local-tag">Sin cuenta · Sin nube</span></div>
@@ -3291,6 +3384,483 @@ function objetivos(r, cfg) {
  async function auth(mode){const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;if(!email||!password){status('Escribe tu correo y contraseña.');return;}status(mode==='signup'?'Creando tu cuenta…':'Iniciando sesión…');try{const res=mode==='signup'?await client.auth.signUp({email,password}):await client.auth.signInWithPassword({email,password});if(res.error)throw res.error;if(mode==='signup'&&!res.data.session){status('Cuenta creada. Revisa tu correo para confirmar la dirección y luego inicia sesión.');return;}await sessionChanged(res.data.session);}catch(e){status('No se pudo completar: '+(e.message||'error de autenticación'));}}
  function init(){if(!window.supabase?.createClient){status('No se pudo cargar la biblioteca de Supabase. Comprueba tu conexión.');return;}client=window.supabase.createClient(SUPABASE_URL,KEY);$('cloudSignIn').addEventListener('click',()=>auth('signin'));$('cloudSignUp').addEventListener('click',()=>auth('signup'));$('cloudSignOut').addEventListener('click',async()=>{await client.auth.signOut();localStorage.removeItem(LOCAL);await sessionChanged(null);});$('cloudUploadLocal').addEventListener('click',()=>{if(confirm('Se guardará en la nube una copia de todos los datos locales reconocidos de Mi Malla para esta cuenta. ¿Continuar?'))upload();});$('cloudDownloadRemote').addEventListener('click',downloadRemote);client.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>sessionChanged(session),0);});client.auth.getSession().then(({data})=>sessionChanged(data.session));const p=Storage.prototype;if(!p.__mimallaCloudSync){const originalSet=p.setItem,originalRemove=p.removeItem;p.setItem=function(k,v){const out=originalSet.call(this,k,v);if(this===localStorage&&isAppKey(k))schedule();return out;};p.removeItem=function(k){const out=originalRemove.call(this,k);if(this===localStorage&&isAppKey(k))schedule();return out;};Object.defineProperty(p,'__mimallaCloudSync',{value:true});}M?.onChange?.(schedule);window.NotasApp?.onChange?.(schedule);}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<canvas id="confeti" aria-hidden="true"></canvas>
+  <dialog id="shareDialog" class="modal share-dialog" aria-label="Tarjeta para compartir">
+    <div class="share-head"><div><div class="section-kicker">COMPARTIR</div><h2>Tu tarjeta de avance</h2></div><button type="button" id="shareClose" class="btn btn-outline">Cerrar</button></div>
+    <div class="share-body">
+      <div class="share-preview"><img id="sharePreview" alt="Vista previa de la tarjeta de avance"></div>
+      <div class="share-opts">
+        <label class="share-nombre">Tu nombre en la tarjeta (opcional)<input id="shareNombre" type="text" maxlength="40" placeholder="Por ejemplo, tu nombre" autocomplete="off"></label>
+        <label class="ap-toggle"><input type="checkbox" id="shareNotas" checked><span><strong>Incluir mis notas</strong><small>Muestra el PPA, su evolución y tu mejor nota. Desmárcalo para compartir solo el avance de créditos y los logros.</small></span></label>
+        <div class="share-btns"><button type="button" id="shareDescargar" class="btn btn-primary">⇩ Descargar PNG</button><button type="button" id="shareCopiar" class="btn btn-outline">Copiar imagen</button></div>
+        <p id="shareMsg" class="nt-aclara" role="status"></p>
+        <p class="nt-aclara">La imagen se crea en tu navegador: no se sube a ningún sitio.</p>
+      </div>
+    </div>
+  </dialog>
+<script>
+/* ===== Apariencia y accesibilidad, celebraciones, logros y tarjeta para compartir ===== */
+(function () {
+  'use strict';
+  const M = window.MallaApp, N = window.NotasApp;
+  if (!M || !N) return;
+  const KEY_APARIENCIA = 'mimalla-udep-apariencia-v1';
+  const KEY_LOGROS = 'mimalla-udep-logros-v1';
+  const $ = id => document.getElementById(id);
+  const el = (tag, props) => Object.assign(document.createElement(tag), props);
+  const hoy = () => new Date().toLocaleDateString('sv');
+  const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+  const f2 = n => n.toFixed(2);
+  const redondear = v => Math.round(v * 100) / 100;
+  const leer = (clave, defecto) => { try { const v = JSON.parse(localStorage.getItem(clave)); return v && typeof v === 'object' ? v : defecto; } catch (_) { return defecto; } };
+  const guardar = (clave, valor) => { try { localStorage.setItem(clave, JSON.stringify(valor)); } catch (_) { /* sin almacenamiento */ } };
+  window.Estetica = { confetis: 0 };
+  function calcularPPA() {
+    const cursos=M.getState().courses||[]; let suma=0,creditos=0,contados=0;
+    for(const c of cursos){const n=N.courseGrade(c.id).finalGrade;if(n!==null&&n!==undefined){const cr=Number(c.credits)||0;if(cr>0){suma+=n*cr;creditos+=cr;}contados++;}}
+    return {promedio:creditos?suma/creditos:null,contados};
+  }
+
+
+  /* ================= Utilidades de color ================= */
+  const hexRgb = h => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h)); const n = parseInt(m ? m[1] : '7168f8', 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const rgbHex = rgb => '#' + rgb.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+  const mezclar = (a, b, t) => { const A = hexRgb(a), B = hexRgb(b); return rgbHex(A.map((v, i) => v * (1 - t) + B[i] * t)); };   // t = 0 → a, t = 1 → b
+  function aHsl(hex) {
+    const [r, g, b] = hexRgb(hex).map(v => v / 255), max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+    if (!d) return [0, 0, l];
+    const s = d / (1 - Math.abs(2 * l - 1));
+    const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [(h * 60 + 360) % 360, s, l];
+  }
+  function desdeHsl(h, s, l) {
+    h = ((h % 360) + 360) % 360; s = Math.max(0, Math.min(1, s)); l = Math.max(0, Math.min(1, l));
+    const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2;
+    const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return rgbHex([(r + m) * 255, (g + m) * 255, (b + m) * 255]);
+  }
+
+  /* ================= Apariencia y accesibilidad ================= */
+  const COLORES = [
+    { id: 'violeta', nombre: 'Violeta', oscuro: '#7168f8', claro: '#5555e9' },
+    { id: 'azul', nombre: 'Azul', oscuro: '#4da3ff', claro: '#1d6fd6' },
+    { id: 'turquesa', nombre: 'Turquesa', oscuro: '#2ec4b6', claro: '#0c8f84' },
+    { id: 'esmeralda', nombre: 'Esmeralda', oscuro: '#34d399', claro: '#0e9f6e' },
+    { id: 'rosa', nombre: 'Rosa', oscuro: '#f472b6', claro: '#d02c82' },
+    { id: 'naranja', nombre: 'Naranja', oscuro: '#ff9f43', claro: '#d9680f' }
+  ];
+  const ESCALAS = [{ valor: 0.92, nombre: 'Pequeña' }, { valor: 1, nombre: 'Normal' }, { valor: 1.12, nombre: 'Grande' }, { valor: 1.25, nombre: 'Muy grande' }];
+  const POR_DEFECTO = { acento: 'violeta', escala: 1, cvd: false, contraste: false, sinAnim: false, celebrar: true };
+  let ajustes = { ...POR_DEFECTO, ...leer(KEY_APARIENCIA, {}) };
+  if (!(COLORES.some(c => c.id === ajustes.acento) || /^#[0-9a-f]{6}$/i.test(ajustes.acento))) ajustes.acento = 'violeta';
+  if (!ESCALAS.some(e => e.valor === ajustes.escala)) ajustes.escala = 1;
+
+  const reduceMovimiento = () => ajustes.sinAnim || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // Color base del acento para el tema actual (claro u oscuro)
+  function baseAcento() {
+    const claro = document.body.dataset.theme === 'light', preset = COLORES.find(c => c.id === ajustes.acento);
+    if (preset) return claro ? preset.claro : preset.oscuro;
+    return claro ? mezclar(ajustes.acento, '#000000', 0.2) : ajustes.acento;
+  }
+
+  const VARIABLES = ['--primary', '--primary-hover', '--primary-soft', '--ring', '--stroke-bright', '--spot', '--hero-grad', '--acc-rgb', '--acc-a', '--acc-b', '--acc-soft'];
+  // Deriva del color elegido todas las variables que usa la malla (botones, enlaces activos, panel principal…)
+  function aplicarAcento() {
+    const b = document.body, claro = b.dataset.theme === 'light';
+    if (ajustes.acento === 'violeta') { VARIABLES.forEach(v => b.style.removeProperty(v)); return; }   // vuelve al diseño original
+    const base = baseAcento(), [r, g, bl] = hexRgb(base), rgb = `${r},${g},${bl}`, [h, s] = aHsl(base), k = Math.min(1.15, s / 0.9);
+    const poner = (v, valor) => b.style.setProperty(v, valor);
+    poner('--primary', base);
+    poner('--primary-hover', mezclar(base, claro ? '#000000' : '#ffffff', 0.12));
+    poner('--primary-soft', claro ? mezclar('#ffffff', base, 0.09) : mezclar('#121a2d', base, 0.17));
+    poner('--ring', mezclar(base, '#ffffff', 0.2));
+    poner('--stroke-bright', `rgba(${rgb},${claro ? 0.32 : 0.38})`);
+    poner('--spot', `rgba(${rgb},${claro ? 0.065 : 0.11})`);
+    poner('--acc-rgb', rgb);
+    poner('--acc-a', mezclar(base, '#ffffff', 0.1));
+    poner('--acc-b', mezclar(base, '#000000', 0.22));
+    poner('--acc-soft', claro ? base : mezclar(base, '#ffffff', 0.22));
+    const tonos = claro ? [[0, 0.43, 0.42], [-17, 0.40, 0.49], [-34, 0.46, 0.39]] : [[0, 0.45, 0.26], [-17, 0.52, 0.25], [-31, 0.57, 0.22]];
+    const [c1, c2, c3] = tonos.map(([dh, sat, lum]) => desdeHsl(h + dh, Math.min(1, sat * k), lum));
+    poner('--hero-grad', `linear-gradient(115deg, ${c1} 0%, ${c2} 52%, ${c3} 100%)`);
+  }
+
+  function aplicarAjustes() {
+    aplicarAcento();
+    document.documentElement.style.setProperty('--escala', String(ajustes.escala));
+    document.body.classList.toggle('a11y-cvd', !!ajustes.cvd);
+    document.body.classList.toggle('a11y-contraste', !!ajustes.contraste);
+    document.body.classList.toggle('a11y-sin-anim', !!ajustes.sinAnim);
+  }
+
+  function renderApariencia() {
+    const colores = $('apColores');
+    const personal = /^#/.test(ajustes.acento);
+    const libre = el('input', { type: 'color', className: 'ap-color-libre' + (personal ? ' activo' : ''), value: personal ? ajustes.acento : '#7168f8', title: 'Color personalizado' });
+    libre.setAttribute('aria-label', 'Color personalizado');
+    libre.oninput = () => { ajustes.acento = libre.value; aplicarAjustes(); };           // vista previa mientras eliges
+    libre.onchange = () => { ajustes.acento = libre.value; cambioAjustes(); };
+    colores.replaceChildren(...COLORES.map(c => {
+      const b = el('button', { type: 'button', className: 'ap-color' + (ajustes.acento === c.id ? ' activo' : ''), title: c.nombre, onclick: () => { ajustes.acento = c.id; cambioAjustes(); } });
+      b.style.background = c.oscuro;
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(ajustes.acento === c.id)); b.setAttribute('aria-label', c.nombre);
+      return b;
+    }), libre);
+    $('apEscala').replaceChildren(...ESCALAS.map(e => {
+      const b = el('button', { type: 'button', className: 'ap-seg-btn' + (ajustes.escala === e.valor ? ' activo' : ''), textContent: e.nombre, onclick: () => { ajustes.escala = e.valor; cambioAjustes(); } });
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(ajustes.escala === e.valor));
+      return b;
+    }));
+    $('apCvd').checked = !!ajustes.cvd; $('apContraste').checked = !!ajustes.contraste;
+    $('apSinAnim').checked = !!ajustes.sinAnim; $('apCelebrar').checked = !!ajustes.celebrar;
+  }
+  function cambioAjustes() { guardar(KEY_APARIENCIA, ajustes); aplicarAjustes(); renderApariencia(); }
+  $('apCvd').onchange = () => { ajustes.cvd = $('apCvd').checked; cambioAjustes(); };
+  $('apContraste').onchange = () => { ajustes.contraste = $('apContraste').checked; cambioAjustes(); };
+  $('apSinAnim').onchange = () => { ajustes.sinAnim = $('apSinAnim').checked; cambioAjustes(); };
+  $('apCelebrar').onchange = () => { ajustes.celebrar = $('apCelebrar').checked; cambioAjustes(); };
+  $('apRestablecer').onclick = () => { ajustes = { ...POR_DEFECTO }; cambioAjustes(); M.toast('Apariencia restablecida.'); };
+  new MutationObserver(aplicarAcento).observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });   // el acento se adapta al cambiar de tema
+
+  /* ================= Confeti ================= */
+  let animacion = 0;
+  function confeti(cantidad = 140) {
+    if (!ajustes.celebrar || reduceMovimiento()) return false;
+    const lienzo = $('confeti'), g = lienzo && lienzo.getContext && lienzo.getContext('2d');
+    if (!g) return false;
+    lienzo.width = window.innerWidth; lienzo.height = window.innerHeight;
+    const colores = [baseAcento(), '#43d9ae', '#f6b56a', '#7bb5ff', '#f472b6', '#ffffff'];
+    const piezas = Array.from({ length: cantidad }, () => ({
+      x: lienzo.width / 2 + (Math.random() - 0.5) * lienzo.width * 0.3, y: lienzo.height * 0.38,
+      vx: (Math.random() - 0.5) * 15, vy: -Math.random() * 15 - 4, g: 0.32 + Math.random() * 0.16,
+      giro: Math.random() * 6.28, vgiro: (Math.random() - 0.5) * 0.35, w: 6 + Math.random() * 8, h: 3 + Math.random() * 5,
+      color: colores[Math.floor(Math.random() * colores.length)], edad: 0, vida: 110 + Math.random() * 70
+    }));
+    const id = ++animacion;
+    let cuadros = 0;
+    (function paso() {
+      if (id !== animacion) return;                                       // se lanzó otro confeti: este se detiene
+      g.clearRect(0, 0, lienzo.width, lienzo.height);
+      let vivas = 0;
+      for (const p of piezas) {
+        p.vy += p.g; p.vx *= 0.992; p.x += p.vx; p.y += p.vy; p.giro += p.vgiro; p.edad++;
+        const a = 1 - p.edad / p.vida;
+        if (a <= 0 || p.y > lienzo.height + 20) continue;
+        vivas++;
+        g.save(); g.globalAlpha = a; g.translate(p.x, p.y); g.rotate(p.giro); g.fillStyle = p.color; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore();
+      }
+      if (vivas && ++cuadros < 420) requestAnimationFrame(paso); else g.clearRect(0, 0, lienzo.width, lienzo.height);
+    })();
+    window.Estetica.confetis++;
+    return true;
+  }
+
+  /* ================= Logros ================= */
+  const umbral = (valor, meta) => ({ ok: valor >= meta, actual: Math.min(valor, meta), meta });
+  const ppaMeta = (d, meta) => ({ ok: d.ppa !== null && d.ppaCursos >= 3 && d.ppa >= meta, actual: d.ppa === null ? 0 : d.ppa, meta, texto: d.ppa === null ? 'Aún sin PPA' : `PPA actual ${f2(d.ppa)}` });
+  const LOGROS = [
+    { id: 'primer-aprobado', icono: '🌱', nombre: 'Primer paso', desc: 'Aprueba tu primer curso', evaluar: d => umbral(d.aprobados, 1) },
+    { id: 'cinco-aprobados', icono: '🔥', nombre: 'En marcha', desc: 'Aprueba 5 cursos', evaluar: d => umbral(d.aprobados, 5) },
+    { id: 'diez-aprobados', icono: '⚡', nombre: 'Imparable', desc: 'Aprueba 10 cursos', evaluar: d => umbral(d.aprobados, 10) },
+    { id: 'veinticinco-aprobados', icono: '🚀', nombre: 'Cuesta abajo', desc: 'Aprueba 25 cursos', evaluar: d => umbral(d.aprobados, 25) },
+    { id: 'ciclo-completo', icono: '🎓', nombre: 'Ciclo completo', desc: 'Aprueba todos los cursos de un ciclo', evaluar: d => umbral(d.ciclosCompletos, 1) },
+    { id: 'tres-ciclos', icono: '🏛️', nombre: 'Tres ciclos', desc: 'Completa 3 ciclos', evaluar: d => umbral(d.ciclosCompletos, 3) },
+    { id: 'mitad-carrera', icono: '🧭', nombre: 'Mitad del camino', desc: 'Aprueba la mitad de los créditos de la carrera',
+      evaluar: d => ({ ok: d.creditosTotal > 0 && d.creditosAprobados * 2 >= d.creditosTotal, actual: d.creditosAprobados, meta: Math.ceil(d.creditosTotal / 2) }) },
+    { id: 'ppa-14', icono: '📈', nombre: 'PPA 14', desc: 'Alcanza un PPA de 14 o más (con 3 cursos con nota)', evaluar: d => ppaMeta(d, 14) },
+    { id: 'ppa-15', icono: '🌟', nombre: 'PPA 15', desc: 'Alcanza un PPA de 15 o más (con 3 cursos con nota)', evaluar: d => ppaMeta(d, 15) },
+    { id: 'ppa-16', icono: '👑', nombre: 'PPA 16', desc: 'Alcanza un PPA de 16 o más (con 3 cursos con nota)', evaluar: d => ppaMeta(d, 16) },
+    { id: 'nota-maxima', icono: '💯', nombre: 'Nota perfecta', desc: 'Obtén la nota máxima en un curso', evaluar: d => ({ ok: d.max > 0 && d.mejorNota >= d.max, actual: d.mejorNota, meta: d.max }) },
+    { id: 'racha-3', icono: '📝', nombre: 'Constancia', desc: 'Registra notas 3 días seguidos', evaluar: d => umbral(d.racha, 3) },
+    { id: 'racha-7', icono: '🗓️', nombre: 'Una semana al día', desc: 'Registra notas 7 días seguidos', evaluar: d => umbral(d.racha, 7) },
+    { id: 'al-dia', icono: '✅', nombre: 'Todo al día', desc: 'Cada curso que llevas tiene evaluaciones registradas', evaluar: d => ({ ok: d.alDia, actual: d.alDia ? 1 : 0, meta: 1 }) }
+  ];
+  const guardados = (() => { const g = leer(KEY_LOGROS, {}); return { desbloqueados: g.desbloqueados && typeof g.desbloqueados === 'object' ? g.desbloqueados : {}, actividad: Array.isArray(g.actividad) ? g.actividad.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)) : [] }; })();
+
+  // Racha más larga de días consecutivos con notas registradas
+  function rachaMasLarga(dias) {
+    let mejor = 0, actual = 0, previo = null;
+    for (const d of [...new Set(dias)].sort()) {
+      const t = Date.parse(d + 'T00:00:00Z');
+      actual = previo !== null && Math.round((t - previo) / 864e5) === 1 ? actual + 1 : 1;
+      mejor = Math.max(mejor, actual); previo = t;
+    }
+    return mejor;
+  }
+  function registrarActividad() {
+    const d = hoy();
+    if (guardados.actividad.includes(d)) return;
+    guardados.actividad = [...guardados.actividad, d].sort().slice(-120);
+    guardar(KEY_LOGROS, guardados);
+  }
+  const aprobado = c => M.effectiveStatus(c) === 'approved';
+  const sumaCreditos = lista => lista.reduce((s, c) => s + (c.credits || 0), 0);
+  const ciclosCompletos = () => { const cursos = M.getState().courses; return M.cycles().filter(ci => { const cs = cursos.filter(c => c.cycleId === ci.id); return cs.length > 0 && cs.every(aprobado); }); };
+
+  function datosLogros() {
+    const cursos = M.getState().courses, aprobados = cursos.filter(aprobado), ppa = calcularPPA();
+    const notas = cursos.map(c => N.courseGrade(c.id).finalGrade).filter(v => v !== null && v !== undefined);
+    const llevando = cursos.filter(c => c.status === 'enrolled');
+    return { aprobados: aprobados.length, creditosAprobados: sumaCreditos(aprobados), creditosTotal: sumaCreditos(cursos), ciclosCompletos: ciclosCompletos().length,
+      ppa: ppa.promedio, ppaCursos: ppa.contados, mejorNota: notas.length ? Math.max(...notas) : 0, max: N.maxGrade(), racha: rachaMasLarga(guardados.actividad),
+      alDia: llevando.length > 0 && llevando.every(c => N.courseGrade(c.id).hasEvals) };
+  }
+
+  // Marca los logros alcanzados; devuelve los que se acaban de desbloquear
+  function evaluarLogros() {
+    const d = datosLogros(), nuevos = [];
+    for (const l of LOGROS) if (l.evaluar(d).ok && !guardados.desbloqueados[l.id]) { guardados.desbloqueados[l.id] = hoy(); nuevos.push(l); }
+    if (nuevos.length) guardar(KEY_LOGROS, guardados);
+    return nuevos;
+  }
+  const cuentaLogros = () => LOGROS.filter(l => guardados.desbloqueados[l.id]).length;
+
+  function renderLogros() {
+    const caja = $('logrosGrid');
+    if (!caja) return;
+    const d = datosLogros();
+    caja.replaceChildren(...LOGROS.map(l => {
+      const r = l.evaluar(d), fecha = guardados.desbloqueados[l.id];
+      const tarjeta = el('div', { className: 'logro' + (fecha ? ' desbloqueado' : '') }), info = el('div', { className: 'logro-info' });
+      tarjeta.setAttribute('role', 'listitem');
+      const icono = el('div', { className: 'logro-icono', textContent: l.icono });
+      icono.setAttribute('aria-hidden', 'true');
+      info.append(el('strong', { textContent: l.nombre }), el('small', { textContent: l.desc }),
+        el('span', { className: 'logro-pie', textContent: fecha ? `✓ Desbloqueado el ${fecha}` : (r.texto || `${redondear(r.actual)} / ${redondear(r.meta)}`) }));
+      if (!fecha) {
+        const barra = el('div', { className: 'logro-barra' }), relleno = el('i');
+        relleno.style.width = Math.round(Math.max(0, Math.min(1, r.meta ? r.actual / r.meta : 0)) * 100) + '%';
+        barra.append(relleno); info.append(barra);
+      }
+      tarjeta.append(icono, info);
+      return tarjeta;
+    }));
+    $('logrosCuenta').textContent = `${cuentaLogros()} de ${LOGROS.length}`;
+  }
+
+  /* ================= Celebraciones (aprobar un curso, cerrar un ciclo, desbloquear un logro) ================= */
+  let previos = null, pendiente = null;
+  const instantanea = () => ({ aprobados: new Set(M.getState().courses.filter(aprobado).map(c => c.id)), ciclos: new Set(ciclosCompletos().map(ci => ci.id)) });
+
+  function revisar() {
+    const ahora = instantanea(), mensajes = [];
+    let intensidad = 0;
+    if (previos) {
+      const nuevos = [...ahora.aprobados].filter(id => !previos.aprobados.has(id)), ciclosNuevos = [...ahora.ciclos].filter(id => !previos.ciclos.has(id));
+      if (ciclosNuevos.length === 1 && nuevos.length <= 6) {
+        const ci = M.cycles().find(c => c.id === ciclosNuevos[0]);
+        mensajes.push(`🎓 ¡Cerraste el ${ci ? ci.name : 'ciclo'}!`); intensidad = 260;
+      } else if (nuevos.length === 1) {
+        const c = M.getState().courses.find(x => x.id === nuevos[0]);
+        mensajes.push(`🎉 ¡Aprobaste ${c ? c.name : 'un curso'}!`); intensidad = 130;
+      } else if (nuevos.length > 1 && nuevos.length <= 3) { mensajes.push(`🎉 ¡${nuevos.length} cursos aprobados!`); intensidad = 170; }
+    }
+    previos = ahora;
+    const logros = evaluarLogros();
+    if (logros.length === 1) mensajes.push(`🏅 Logro desbloqueado: ${logros[0].nombre}`);
+    else if (logros.length > 1) mensajes.push(`🏅 ${logros.length} logros desbloqueados`);
+    if (logros.length) intensidad = Math.max(intensidad, 110);
+    if (mensajes.length && ajustes.celebrar) { M.toast(mensajes.join('  ·  ')); confeti(intensidad); }
+    renderLogros();
+  }
+  const programar = () => { clearTimeout(pendiente); pendiente = setTimeout(revisar, 250); };
+
+  /* ================= Tarjeta para compartir (PNG) ================= */
+  const FUENTE = 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+  function datosTarjeta(conNotas) {
+    const st = M.getState(), cursos = st.courses, aprobados = cursos.filter(aprobado);
+    const recientes = LOGROS.filter(l => guardados.desbloqueados[l.id]).sort((a, b) => guardados.desbloqueados[b.id].localeCompare(guardados.desbloqueados[a.id]));
+    const cicloAct = M.cycles().find(ci => ci.id === st.settings.currentCycleId), csAct = cicloAct ? cursos.filter(c => c.cycleId === cicloAct.id) : [];
+    const d = { incluyeNotas: conNotas, programa: st.settings.program || '', universidad: st.settings.university || '',
+      creditosAprobados: sumaCreditos(aprobados), creditosTotal: sumaCreditos(cursos), cursosAprobados: aprobados.length, ciclosCompletos: ciclosCompletos().length,
+      logros: cuentaLogros(), totalLogros: LOGROS.length, iconos: recientes.slice(0, 8).map(l => l.icono), fecha: new Date(),
+      cicloActual: cicloAct ? { nombre: cicloAct.name, aprobados: csAct.filter(aprobado).length, total: csAct.length } : null };
+    if (conNotas) {
+      const p = calcularPPA();
+      d.ppa = p.promedio; d.ppaCursos = p.contados; d.evolucion = N.promediosPorCiclo(); d.min = N.minGrade(); d.colorMin = ajustes.cvd ? '255,155,61' : '240,113,139';
+      const conNota = cursos.map(c => ({ c, nota: N.courseGrade(c.id).finalGrade })).filter(x => x.nota !== null && x.nota !== undefined);
+      const delCiclo = conNota.filter(x => x.c.cycleId === st.settings.currentCycleId), grupo = (delCiclo.length ? delCiclo : conNota).sort((a, b) => b.nota - a.nota);
+      d.mejor = grupo[0] ? { nombre: grupo[0].c.name, nota: grupo[0].nota, delCiclo: delCiclo.length > 0 } : null;
+    }
+    return d;
+  }
+
+  // Dibuja la tarjeta (1080 × 1350) en un contexto de canvas; no depende de nada más de la página
+  function dibujarTarjeta(g, W, H, d, color) {
+    const claro = mezclar(color, '#ffffff', 0.25), M0 = 84;
+    const rgba = (hex, a) => { const [r, gg, b] = hexRgb(hex); return `rgba(${r},${gg},${b},${a})`; };
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    const texto = (s, x, y, { tam = 28, peso = 500, color: c = '#f2f5fd', alinear = 'left', espacio = 0, max = 0, minimo = 0 } = {}) => {
+      g.font = `${peso} ${tam}px ${FUENTE}`; g.fillStyle = c; g.textBaseline = 'alphabetic';
+      while (max && minimo && tam > minimo && g.measureText(String(s)).width > max) { tam -= 2; g.font = `${peso} ${tam}px ${FUENTE}`; }   // se achica antes de recortar
+      let t = String(s);
+      if (max && g.measureText(t).width > max) { while (t.length > 1 && g.measureText(t + '…').width > max) t = t.slice(0, -1); t = t.trimEnd() + '…'; }
+      if (!espacio) { g.textAlign = alinear; g.fillText(t, x, y); return; }
+      const ancho = [...t].reduce((a, ch) => a + g.measureText(ch).width + espacio, -espacio);   // espaciado entre letras hecho a mano
+      let cx = alinear === 'center' ? x - ancho / 2 : alinear === 'right' ? x - ancho : x;
+      g.textAlign = 'left';
+      for (const ch of t) { g.fillText(ch, cx, y); cx += g.measureText(ch).width + espacio; }
+    };
+    // Fondo con el color elegido
+    const fondo = g.createLinearGradient(0, 0, W, H);
+    fondo.addColorStop(0, '#0a0f1f'); fondo.addColorStop(0.55, '#0e1730'); fondo.addColorStop(1, mezclar('#0b1020', color, 0.34));
+    g.fillStyle = fondo; g.fillRect(0, 0, W, H);
+    for (const [cx, cy, col, a, r] of [[W * 0.9, H * 0.05, color, 0.42, W * 0.8], [W * 0.04, H * 0.98, '#43d9ae', 0.16, W * 0.7]]) {
+      const brillo = g.createRadialGradient(cx, cy, 10, cx, cy, r);
+      brillo.addColorStop(0, rgba(col, a)); brillo.addColorStop(1, rgba(col, 0));
+      g.fillStyle = brillo; g.fillRect(0, 0, W, H);
+    }
+    g.fillStyle = color; g.fillRect(0, 0, W, 10);
+    // Encabezado
+    texto('MI AVANCE ACADÉMICO', M0, 118, { tam: 24, peso: 700, color: claro, espacio: 4 });
+    const titulo = d.nombre || d.programa || 'Mi carrera';
+    let lineas = [titulo], tamTitulo = 70;
+    g.font = `800 70px ${FUENTE}`;
+    if (g.measureText(titulo).width > W - 2 * M0) {
+      tamTitulo = 58; g.font = `800 ${tamTitulo}px ${FUENTE}`;
+      const palabras = titulo.split(' ');
+      let mejor = Infinity;
+      for (let i = 1; i < palabras.length; i++) {          // el corte en dos líneas que las deja más parejas
+        const a = palabras.slice(0, i).join(' '), b = palabras.slice(i).join(' '), peor = Math.max(g.measureText(a).width, g.measureText(b).width);
+        if (peor < mejor) { mejor = peor; lineas = [a, b]; }
+      }
+    }
+    const yTitulo = lineas.length === 1 ? 205 : 192;
+    lineas.forEach((l, i) => texto(l, M0, yTitulo + i * 66, { tam: tamTitulo, peso: 800, max: W - 2 * M0, minimo: 36 }));
+    const sub = [d.nombre ? d.programa : '', d.universidad].filter(Boolean).join(' · ');
+    if (sub) texto(sub, M0, yTitulo + (lineas.length - 1) * 66 + 51, { tam: 30, peso: 500, color: '#9ca9c1', max: W - 2 * M0 });
+    // Anillo de créditos
+    const cx = 300, cy = 560, R = 176, pct = d.creditosTotal ? d.creditosAprobados / d.creditosTotal : 0;
+    g.lineCap = 'round'; g.lineWidth = 38; g.strokeStyle = 'rgba(255,255,255,.09)';
+    g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
+    if (pct > 0) {
+      const arco = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+      arco.addColorStop(0, claro); arco.addColorStop(1, color);
+      g.strokeStyle = arco; g.beginPath(); g.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(pct, 1)); g.stroke();
+    }
+    texto(`${Math.round(pct * 100)}%`, cx, cy + 26, { tam: 96, peso: 800, alinear: 'center' });
+    texto('COMPLETADO', cx, cy + 74, { tam: 22, peso: 700, color: '#9ca9c1', alinear: 'center', espacio: 3 });
+    [[`${d.creditosAprobados}`, `de ${d.creditosTotal} créditos aprobados`], [`${d.cursosAprobados}`, d.cursosAprobados === 1 ? 'curso aprobado' : 'cursos aprobados'],
+      [`${d.ciclosCompletos}`, d.ciclosCompletos === 1 ? 'ciclo completo' : 'ciclos completos']].forEach(([n, etiqueta], i) => {
+      const y = 470 + i * 118;
+      texto(n, 590, y, { tam: 76, peso: 800 }); texto(etiqueta, 590, y + 42, { tam: 26, color: '#9ca9c1', max: W - 590 - M0 });
+    });
+    // Bloque central: PPA y evolución (o logros si no se incluyen las notas)
+    const y0 = 830;
+    rr(M0, y0, W - 2 * M0, 250, 34); g.fillStyle = 'rgba(255,255,255,.055)'; g.fill(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.09)'; g.stroke();
+    if (d.incluyeNotas) {
+      texto('PPA', M0 + 40, y0 + 62, { tam: 24, peso: 700, color: claro, espacio: 4 });
+      texto(d.ppa === null ? '—' : f2(d.ppa), M0 + 40, y0 + 180, { tam: 128, peso: 800 });
+      texto(d.ppa === null ? 'aún sin notas finales' : plural(d.ppaCursos, 'curso con nota', 'cursos con nota'), M0 + 40, y0 + 222, { tam: 24, color: '#9ca9c1' });
+      const pts = d.evolucion.map((e, i) => ({ i, v: e.promedio })).filter(p => p.v !== null);
+      if (pts.length) {
+        const x0 = M0 + 400, x1 = W - M0 - 44, ya = y0 + 56, yb = y0 + 176, valores = pts.map(p => p.v).concat(d.min), lo = Math.min(...valores) - 1, hi = Math.max(...valores) + 1, n = d.evolucion.length;
+        const X = i => x0 + (x1 - x0) * (i + 0.5) / n, Y = v => yb - (yb - ya) * (v - lo) / Math.max(1e-6, hi - lo);
+        g.save(); g.setLineDash([10, 9]); g.lineWidth = 2; g.strokeStyle = `rgba(${d.colorMin},.6)`;
+        g.beginPath(); g.moveTo(x0, Y(d.min)); g.lineTo(x1, Y(d.min)); g.stroke(); g.restore();
+        texto(`mín. ${d.min}`, x1, Y(d.min) - 10, { tam: 18, peso: 600, color: `rgba(${d.colorMin},.95)`, alinear: 'right' });
+        g.strokeStyle = color; g.lineWidth = 6; g.lineJoin = 'round'; g.lineCap = 'round';
+        let previo = null;
+        g.beginPath();
+        pts.forEach(p => { if (previo !== null && p.i - previo === 1) g.lineTo(X(p.i), Y(p.v)); else g.moveTo(X(p.i), Y(p.v)); previo = p.i; });
+        g.stroke();
+        pts.forEach(p => { g.beginPath(); g.arc(X(p.i), Y(p.v), 9, 0, Math.PI * 2); g.fillStyle = '#0e1730'; g.fill(); g.lineWidth = 5; g.strokeStyle = claro; g.stroke(); });
+        d.evolucion.forEach((e, i) => texto(e.nombre.replace(/^ciclo\s+/i, ''), X(i), y0 + 226, { tam: 18, peso: 600, color: e.promedio === null ? '#5b6a86' : '#9ca9c1', alinear: 'center' }));
+      }
+    } else {
+      texto('LOGROS', M0 + 40, y0 + 62, { tam: 24, peso: 700, color: claro, espacio: 4 });
+      texto(String(d.logros), M0 + 40, y0 + 180, { tam: 128, peso: 800 });
+      texto(`de ${d.totalLogros} desbloqueados`, M0 + 40, y0 + 222, { tam: 24, color: '#9ca9c1' });
+      for (let i = 0; i < 8; i++) {                       // insignias: las logradas en color y las que faltan como círculos punteados
+        const bx = M0 + 460 + (i % 4) * 104, by = y0 + 82 + Math.floor(i / 4) * 104;
+        g.beginPath(); g.arc(bx, by, 40, 0, Math.PI * 2);
+        if (d.iconos[i]) { g.fillStyle = rgba(color, 0.22); g.fill(); g.lineWidth = 3; g.strokeStyle = color; g.stroke(); texto(d.iconos[i], bx, by + 14, { tam: 40, alinear: 'center' }); }
+        else { g.save(); g.setLineDash([6, 6]); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.16)'; g.stroke(); g.restore(); }
+      }
+    }
+    // Mejor nota
+    if (d.incluyeNotas && d.mejor) {
+      texto(d.mejor.delCiclo ? 'MEJOR NOTA DEL CICLO ACTUAL' : 'MEJOR NOTA DE LA CARRERA', M0, 1136, { tam: 22, peso: 700, color: claro, espacio: 3 });
+      texto(d.mejor.nombre, M0, 1196, { tam: 44, peso: 700, max: W - 2 * M0 - 170 });
+      g.beginPath(); g.arc(W - M0 - 62, 1170, 62, 0, Math.PI * 2); g.fillStyle = rgba(color, 0.22); g.fill(); g.lineWidth = 4; g.strokeStyle = color; g.stroke();
+      texto(String(d.mejor.nota), W - M0 - 62, 1196, { tam: 66, peso: 800, alinear: 'center' });
+    }
+    // Sin notas: el ciclo actual con su barra de avance
+    if (!d.incluyeNotas && d.cicloActual) {
+      texto('CICLO ACTUAL', M0, 1136, { tam: 22, peso: 700, color: claro, espacio: 3 });
+      texto(d.cicloActual.nombre, M0, 1196, { tam: 44, peso: 700, max: 480 });
+      texto(`${d.cicloActual.aprobados} de ${d.cicloActual.total} cursos aprobados`, W - M0, 1192, { tam: 26, color: '#9ca9c1', alinear: 'right' });
+      rr(M0, 1224, W - 2 * M0, 20, 10); g.fillStyle = 'rgba(255,255,255,.09)'; g.fill();
+      if (d.cicloActual.total && d.cicloActual.aprobados) {
+        const relleno = g.createLinearGradient(M0, 0, W - M0, 0);
+        relleno.addColorStop(0, claro); relleno.addColorStop(1, color);
+        rr(M0, 1224, Math.max(20, (W - 2 * M0) * d.cicloActual.aprobados / d.cicloActual.total), 20, 10); g.fillStyle = relleno; g.fill();
+      }
+    }
+    // Logros y pie
+    if (d.incluyeNotas) texto(`${d.logros} de ${d.totalLogros} logros desbloqueados`, M0, 1274, { tam: 26, peso: 600, color: '#c3cde0' });
+    if (d.incluyeNotas) { const ic7 = d.iconos.slice(0, 7); ic7.forEach((ic, i) => texto(ic, W - M0 - (ic7.length - 1 - i) * 62, 1266, { tam: 36, alinear: 'right' })); }
+    texto('Mi Malla y Notas', M0, H - 34, { tam: 22, peso: 700, color: '#9ca9c1' });
+    texto(d.fecha.toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' }), W - M0, H - 34, { tam: 22, color: '#74819c', alinear: 'right' });
+  }
+
+  let lienzoTarjeta = null;
+  function pintarTarjeta() {
+    const lienzo = document.createElement('canvas');
+    lienzo.width = 1080; lienzo.height = 1350;
+    const g = lienzo.getContext && lienzo.getContext('2d');
+    if (!g) { lienzoTarjeta = null; $('sharePreview').removeAttribute('src'); $('shareMsg').textContent = 'Tu navegador no permite crear la imagen.'; return; }
+    const d = datosTarjeta($('shareNotas').checked);
+    d.nombre = $('shareNombre').value.trim();
+    dibujarTarjeta(g, 1080, 1350, d, baseAcento());
+    lienzoTarjeta = lienzo;
+    $('sharePreview').src = lienzo.toDataURL('image/png');
+    $('shareMsg').textContent = '';
+  }
+  function abrirTarjeta() {
+    pintarTarjeta();
+    if (!$('shareDialog').open) $('shareDialog').showModal();
+  }
+  let esperaNombre = null;
+  $('btnTarjeta').onclick = abrirTarjeta;
+  $('shareClose').onclick = () => $('shareDialog').close();
+  $('shareDialog').addEventListener('click', e => { if (e.target === $('shareDialog')) $('shareDialog').close(); });
+  $('shareNotas').onchange = pintarTarjeta;
+  $('shareNombre').oninput = () => { clearTimeout(esperaNombre); esperaNombre = setTimeout(pintarTarjeta, 250); };
+  $('shareDescargar').onclick = () => {
+    if (!lienzoTarjeta) return;
+    lienzoTarjeta.toBlob(b => {
+      const a = el('a', { href: URL.createObjectURL(b), download: 'mi-avance-academico.png' });
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      $('shareMsg').textContent = 'Imagen descargada.';
+    }, 'image/png');
+  };
+  $('shareCopiar').onclick = () => {
+    if (!lienzoTarjeta) return;
+    if (!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem)) { $('shareMsg').textContent = 'Tu navegador no permite copiar imágenes: usa «Descargar PNG».'; return; }
+    lienzoTarjeta.toBlob(async b => {
+      try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); $('shareMsg').textContent = 'Imagen copiada: pégala en tu chat o publicación.'; }
+      catch (_) { $('shareMsg').textContent = 'No se pudo copiar: usa «Descargar PNG».'; }
+    }, 'image/png');
+  };
+
+  /* ================= Accesos desde el buscador global ================= */
+  const irA = (vista, id) => { M.switchView(vista); const nodo = $(id); if (nodo && nodo.scrollIntoView) nodo.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  Object.assign(window.Estetica, { abrirTarjeta, lanzarConfeti: confeti, irAApariencia: () => irA('settings', 'aparienciaPanel'), irALogros: () => irA('notas', 'logrosSec'),
+    ajustes: () => ({ ...ajustes }), logros: () => ({ ...guardados.desbloqueados }) });
+
+  /* ================= Inicio ================= */
+  aplicarAjustes();
+  renderApariencia();
+  evaluarLogros();                                  // al abrir, los logros ya alcanzados se registran sin celebrar
+  previos = instantanea();
+  renderLogros();
+  M.onChange(programar);
+  N.onChange(() => { registrarActividad(); programar(); });
 })();
 </script>
 </body>
