@@ -695,7 +695,8 @@ body.a11y-sin-anim *, body.a11y-sin-anim *::before, body.a11y-sin-anim *::after 
 
 /* ===== Guía visual de Mi Malla ===== */
 .guide-btn { font-size:17px; display:grid; place-items:center; padding:0; }
-.guide-dialog { width:min(1120px,calc(100vw - 28px)); height:min(900px,92dvh); max-height:92dvh; overflow:hidden; display:flex; flex-direction:column; }
+.guide-dialog { position:fixed; inset:0; margin:0; width:100vw; max-width:none; height:100dvh; max-height:100dvh; border:0; border-radius:0; box-shadow:none; overflow:hidden; display:flex; flex-direction:column; }
+.guide-dialog::backdrop { background:var(--bg); backdrop-filter:none; }
 .guide-header { display:flex; justify-content:space-between; align-items:center; gap:18px; padding:20px 25px; border-bottom:1px solid var(--stroke); background:var(--panel); }
 .guide-brand { display:flex; align-items:center; gap:13px; min-width:0; }
 .guide-book { display:grid; place-items:center; width:44px; height:44px; flex:none; border-radius:13px; color:#fff; font-size:22px; background:linear-gradient(145deg,#9287ff,#5147c9); box-shadow:0 7px 18px rgba(90,77,220,.28); }
@@ -767,7 +768,7 @@ body.a11y-sin-anim *, body.a11y-sin-anim *::before, body.a11y-sin-anim *::after 
 .guide-footer { border-top:1px solid var(--stroke); padding:13px 22px; display:flex; align-items:center; justify-content:space-between; gap:12px; background:var(--panel); }
 .guide-footer small { color:var(--faint); font-size:10px; }
 @media (max-width:760px) {
-  .guide-dialog { height:92dvh; }
+  .guide-dialog { height:100dvh; max-height:100dvh; }
   .guide-layout { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); }
   .guide-nav { display:flex; gap:5px; overflow-x:auto; border-right:0; border-bottom:1px solid var(--stroke); padding:8px 10px; white-space:nowrap; }
   .guide-nav-label { display:none; }
@@ -4200,13 +4201,37 @@ function objetivos(r, cfg) {
   $('guideClose').addEventListener('click', () => dialog.close());
   $('guideFooterClose').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  const content = $('guideContent');
   const chapters = [...dialog.querySelectorAll('[data-guide-target]')];
+  const sections = chapters.map(chapter => $(chapter.dataset.guideTarget)).filter(Boolean);
+  function setActive(id) {
+    chapters.forEach(chapter => chapter.classList.toggle('active', chapter.dataset.guideTarget === id));
+  }
+  // Actualiza el capítulo activo según el encabezado que está leyendo el usuario.
+  function syncActiveChapter() {
+    if (!content || !sections.length) return;
+    const marker = content.getBoundingClientRect().top + 58;
+    let active = sections[0];
+    for (const section of sections) {
+      if (section.getBoundingClientRect().top <= marker) active = section;
+      else break;
+    }
+    setActive(active.id);
+  }
+  content?.addEventListener('scroll', syncActiveChapter, { passive: true });
+  window.addEventListener('resize', syncActiveChapter, { passive: true });
   chapters.forEach(chapter => chapter.addEventListener('click', () => {
     const target = $(chapter.dataset.guideTarget);
-    if (!target) return;
-    chapters.forEach(item => item.classList.toggle('active', item === chapter));
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!target || !content) return;
+    setActive(target.id);
+    // Desplaza el capítulo dentro del panel de lectura, no la página que queda detrás.
+    const panelTop = content.getBoundingClientRect().top;
+    const targetTop = target.getBoundingClientRect().top;
+    content.scrollTo({ top: content.scrollTop + targetTop - panelTop - 12, behavior: 'smooth' });
   }));
+  dialog.addEventListener('close', () => setActive('guide-start'));
+  dialog.addEventListener('toggle', () => { if (dialog.open) setTimeout(syncActiveChapter, 60); });
+  button.addEventListener('click', () => setTimeout(syncActiveChapter, 60));
   dialog.querySelectorAll('[data-guide-open-view]').forEach(action => action.addEventListener('click', () => {
     const view = action.dataset.guideOpenView;
     dialog.close();
