@@ -924,6 +924,65 @@ body.a11y-sin-anim .progress-hero::after { animation:none !important; }
 @media (prefers-reduced-motion:reduce) {
   .app-shell::before,.progress-hero,.progress-hero::after { animation:none !important; }
 }
+
+
+/* ===== Ambiente aurora: partículas y profundidad, solo donde aportan ===== */
+.app-shell::before {
+  background:
+    radial-gradient(ellipse at 14% 18%, color-mix(in srgb, var(--primary) 11%, transparent), transparent 34%),
+    radial-gradient(ellipse at 78% 26%, color-mix(in srgb, #438cff 7%, transparent), transparent 31%),
+    radial-gradient(ellipse at 65% 88%, color-mix(in srgb, #36cda8 5%, transparent), transparent 30%);
+  filter:blur(22px);
+}
+.app-shell::after {
+  content:""; position:fixed; inset:-18%; z-index:-1; pointer-events:none; opacity:.5;
+  background:
+    radial-gradient(ellipse at 32% 58%, color-mix(in srgb, #6864ff 8%, transparent), transparent 37%),
+    radial-gradient(ellipse at 86% 74%, color-mix(in srgb, #4a9eff 6%, transparent), transparent 32%);
+  transform:translate3d(var(--parallax-x, 0px),var(--parallax-y, 0px),0) scale(1.02);
+  transition:transform .8s cubic-bezier(.2,.7,.2,1);
+}
+.hero-particles { position:absolute; inset:0; z-index:1; overflow:hidden; pointer-events:none; }
+.hero-particles i {
+  position:absolute; left:var(--px); top:var(--py); display:block;
+  width:3px; height:3px; border-radius:50%; background:#d9d5ff;
+  box-shadow:0 0 7px 1px rgba(210,205,255,.72),0 0 17px 2px rgba(137,132,255,.36);
+  opacity:.42; animation:hero-particle-float var(--duration,10s) ease-in-out var(--delay,0s) infinite;
+}
+.hero-particles i:nth-child(3n) { width:2px; height:2px; opacity:.32; }
+.hero-particles i:nth-child(4n) { background:#a9caff; box-shadow:0 0 7px rgba(169,202,255,.7),0 0 15px rgba(100,157,255,.28); }
+@keyframes hero-particle-float {
+  0%,100% { opacity:.22; transform:translate3d(0,5px,0) scale(.8); }
+  50% { opacity:.72; transform:translate3d(7px,-13px,0) scale(1.15); }
+}
+.hero-progress { isolation:isolate; }
+.hero-progress::before {
+  content:""; position:absolute; inset:-34px; z-index:-1; border-radius:50%;
+  background:radial-gradient(circle,rgba(172,163,255,.2) 0%,rgba(115,133,255,.11) 42%,transparent 72%);
+  filter:blur(8px); opacity:.85; animation:ring-aura-breathe 7s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes ring-aura-breathe {
+  0%,100% { opacity:.55; transform:scale(.94); }
+  50% { opacity:1; transform:scale(1.06); }
+}
+.progress-hero:hover .hero-progress::before {
+  opacity:1;
+  background:radial-gradient(circle,rgba(184,176,255,.25) 0%,rgba(115,145,255,.14) 43%,transparent 72%);
+}
+.stat-card.spotlight:hover,.course-card.spotlight:hover {
+  box-shadow:0 0 0 1px color-mix(in srgb, var(--primary) 18%, transparent),0 0 26px color-mix(in srgb, var(--primary) 10%, transparent),var(--shadow-hover);
+}
+body.a11y-sin-anim .app-shell::after,
+body.a11y-sin-anim .hero-particles i,
+body.a11y-sin-anim .hero-progress::before { animation:none !important; transition:none !important; }
+@media (prefers-reduced-motion:reduce) {
+  .app-shell::after,.hero-particles i,.hero-progress::before { animation:none !important; transition:none !important; }
+}
+@media (max-width:760px) {
+  .hero-particles i { opacity:.22; }
+  .app-shell::after { opacity:.25; }
+}
 </style>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -981,6 +1040,17 @@ body.a11y-sin-anim .progress-hero::after { animation:none !important; }
             <div class="hero-copy"><div class="hero-kicker"><span class="hero-kicker-dot"></span> TU PROGRESO, A TU RITMO</div><h2>Un curso a la vez.<br><em>Un objetivo más cerca.</em></h2><p id="heroDescription">Ingresa tus cursos para comenzar a visualizar tu trayectoria.</p><div class="hero-chips"><span class="hero-chip">✦ Software &amp; IA</span><span id="heroEnrolledChip" class="hero-chip">0 créditos en curso</span><span id="heroGradeChip" class="hero-chip" hidden></span></div></div>
             <div class="hero-progress"><svg class="progress-ring" viewBox="0 0 160 160" role="img" aria-label="Progreso de créditos aprobados"><circle class="ring-bg" cx="80" cy="80" r="65"/><circle id="progressCircle" class="ring-value" cx="80" cy="80" r="65" stroke-dasharray="0 408.41"/></svg><div class="ring-label"><strong id="ringPercent">0%</strong><span id="ringSubtitle">COMPLETADO</span></div></div>
             <div class="hero-glow" aria-hidden="true"></div>
+            <div class="hero-particles" aria-hidden="true">
+              <i style="--px:9%;--py:24%;--delay:-2s;--duration:9s"></i>
+              <i style="--px:21%;--py:72%;--delay:-6s;--duration:11s"></i>
+              <i style="--px:34%;--py:17%;--delay:-4s;--duration:10s"></i>
+              <i style="--px:48%;--py:82%;--delay:-1s;--duration:12s"></i>
+              <i style="--px:62%;--py:28%;--delay:-7s;--duration:9.5s"></i>
+              <i style="--px:75%;--py:66%;--delay:-3s;--duration:11.5s"></i>
+              <i style="--px:88%;--py:18%;--delay:-5s;--duration:10.5s"></i>
+              <i style="--px:94%;--py:82%;--delay:-8s;--duration:12.5s"></i>
+              <i style="--px:56%;--py:48%;--delay:-9s;--duration:13s"></i>
+            </div>
           </section>
 
           <section id="dashboardWidgetStats" class="stats-grid" aria-label="Estadísticas de la carrera">
@@ -1958,12 +2028,22 @@ window.UDEPMallaSeed = {
   }
 
   function initSpotlight() {
+    const canParallax = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const shell = document.querySelector('.app-shell');
     document.addEventListener('pointermove', e => {
       const card = e.target.closest('.spotlight');
-      if (!card) return;
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-      card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      if (card) {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      }
+      // Desplazamiento ambiental mínimo: el contenido no se inclina ni se mueve.
+      if (canParallax && shell) {
+        const dx = (e.clientX / Math.max(1, window.innerWidth) - .5) * 8;
+        const dy = (e.clientY / Math.max(1, window.innerHeight) - .5) * 8;
+        shell.style.setProperty('--parallax-x', `${dx.toFixed(1)}px`);
+        shell.style.setProperty('--parallax-y', `${dy.toFixed(1)}px`);
+      }
     }, { passive: true });
   }
 
