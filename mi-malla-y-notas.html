@@ -792,6 +792,41 @@ dialog.guide-dialog[open]::backdrop { background:var(--bg); backdrop-filter:none
   .guide-arrow { font-size:15px; }
 }
 
+
+/* Barra lateral contraíble para ampliar el espacio de trabajo */
+.brand-row { display:flex; align-items:center; gap:8px; margin:0 4px 44px; min-width:0; }
+.brand-row .brand { margin:0 0 0 5px; flex:1; min-width:0; }
+.sidebar-collapse-btn { flex:none; width:33px; height:33px; font-size:17px; }
+.sidebar.collapsed { width:80px; flex-basis:80px; padding:24px 9px 18px; }
+.sidebar.collapsed .brand-row { flex-direction:column; gap:10px; margin:0 auto 30px; }
+.sidebar.collapsed .brand-row .brand { flex:none; width:41px; margin:0; }
+.sidebar.collapsed .brand-copy { display:none; }
+.sidebar.collapsed .workspace-label { display:none; }
+.sidebar.collapsed .side-nav { gap:7px; }
+.sidebar.collapsed .nav-link { justify-content:center; gap:0; padding:12px 5px; }
+.sidebar.collapsed .nav-link > span:not(.nav-icon):not(.nav-active-dot) { display:none; }
+.sidebar.collapsed .nav-icon { width:auto; font-size:19px; }
+.sidebar.collapsed .nav-active-dot { display:none; }
+.sidebar.collapsed .privacy-note { display:none; }
+.sidebar.collapsed .sidebar-profile { justify-content:center; padding:16px 0 0; }
+.sidebar.collapsed .sidebar-profile > span:not(.profile-icon) { display:none; }
+.sidebar.collapsed .profile-dots { display:none; }
+@media (max-width:850px) {
+  .sidebar-collapse-btn { display:none; }
+  .sidebar.collapsed { width:256px; flex-basis:256px; padding:28px 16px 18px; }
+  .sidebar.collapsed .brand-row { flex-direction:row; gap:8px; margin:0 4px 44px; }
+  .sidebar.collapsed .brand-row .brand { flex:1; width:auto; margin:0 0 0 5px; }
+  .sidebar.collapsed .brand-copy { display:flex; }
+  .sidebar.collapsed .workspace-label { display:block; }
+  .sidebar.collapsed .side-nav { gap:5px; }
+  .sidebar.collapsed .nav-link { justify-content:flex-start; gap:13px; padding:12px 14px; }
+  .sidebar.collapsed .nav-link > span:not(.nav-icon):not(.nav-active-dot) { display:inline; }
+  .sidebar.collapsed .nav-icon { width:21px; font-size:17px; }
+  .sidebar.collapsed .privacy-note { display:flex; }
+  .sidebar.collapsed .sidebar-profile { justify-content:flex-start; padding:18px 5px 0; }
+  .sidebar.collapsed .sidebar-profile > span:not(.profile-icon) { display:block; }
+}
+
 </style>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -801,10 +836,13 @@ dialog.guide-dialog[open]::backdrop { background:var(--bg); backdrop-filter:none
   <div class="app-shell">
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-top">
-        <a href="#dashboard" class="brand" data-go="dashboard" aria-label="Volver a Mi Malla">
-          <span class="brand-mark" aria-hidden="true">▦</span>
-          <span class="brand-copy"><strong>mi<span>malla</span></strong><small>Academic workspace</small></span>
-        </a>
+        <div class="brand-row">
+          <a href="#dashboard" class="brand" data-go="dashboard" aria-label="Volver a Mi Malla">
+            <span class="brand-mark" aria-hidden="true">▦</span>
+            <span class="brand-copy"><strong>mi<span>malla</span></strong><small>Academic workspace</small></span>
+          </a>
+          <button id="sidebarCollapse" class="icon-btn sidebar-collapse-btn" type="button" aria-label="Minimizar barra lateral" aria-expanded="true" title="Minimizar barra lateral">‹</button>
+        </div>
         <div class="workspace-label">ESPACIO DE TRABAJO</div>
         <nav class="side-nav" aria-label="Navegación principal">
           <button class="nav-link active" type="button" data-view="dashboard"><span class="nav-icon">◫</span><span>Mi malla</span><span class="nav-active-dot"></span></button>
@@ -1424,19 +1462,19 @@ window.UDEPMallaSeed = {
     { "id": "ciclo_10", "order": 10, "name": "Ciclo X" }
   ],
   "courses": [
-    { "id": "udep_2026_01", "cycleId": "ciclo_1", "name": "Geometría analítica y vectorial", "code": "MATE02006", "area": "Matemáticas", "credits": 5, "status": "approved", "prerequisites": [], "prerequisitesVerified": false, "notes": "Estado según captura del SIGA (17/10/2026). Plan UDEP 2026." },
-    { "id": "udep_2026_02", "cycleId": "ciclo_1", "name": "Cálculo elemental", "code": "MATE02008", "area": "Matemáticas", "credits": 5, "status": "approved", "prerequisites": [], "prerequisitesVerified": false, "notes": "Estado según captura del SIGA (17/10/2026). Plan UDEP 2026." },
+    { "id": "udep_2026_01", "cycleId": "ciclo_1", "name": "Geometría analítica y vectorial", "code": "MATE02008", "area": "Matemáticas", "credits": 5, "status": "approved", "prerequisites": [], "prerequisitesVerified": false, "notes": "Estado según captura del SIGA (17/10/2026). Plan UDEP 2026." },
+    { "id": "udep_2026_02", "cycleId": "ciclo_1", "name": "Cálculo elemental", "code": "MATE02006", "area": "Matemáticas", "credits": 5, "status": "approved", "prerequisites": [], "prerequisitesVerified": false, "notes": "Estado según captura del SIGA (17/10/2026). Plan UDEP 2026." },
     { "id": "udep_2026_03", "cycleId": "ciclo_1", "name": "Orientación universitaria", "code": "ESTU02001", "area": "Estudio y Aprendizaje", "credits": 2, "status": "approved", "prerequisites": [], "prerequisitesVerified": false, "notes": "Estado según captura del SIGA (17/10/2026). Plan UDEP 2026." },
     { "id": "udep_2026_04", "cycleId": "ciclo_1", "name": "Matemática Discreta 1", "code": "MATE02016", "area": "Matemáticas", "credits": 4, "status": "enrolled", "prerequisites": [], "prerequisitesVerified": false, "notes": "Estado según captura del SIGA (17/10/2026). Plan UDEP 2026." },
     { "id": "udep_2026_05", "cycleId": "ciclo_1", "name": "Programación básica", "code": "ALGR02001", "area": "Algorítmica", "credits": 4, "status": "approved", "prerequisites": [], "prerequisitesVerified": false, "notes": "Estado según captura del SIGA (17/10/2026). Oferta académica UDEP 2026-II." },
     { "id": "udep_2026_06", "cycleId": "ciclo_1", "name": "Introducción a la computación", "code": "COMP02001", "area": "Computación", "credits": 2, "status": "enrolled", "prerequisites": [], "prerequisitesVerified": false, "notes": "Estado según captura del SIGA (17/10/2026). Plan UDEP 2026." },
-    { "id": "udep_2026_07", "cycleId": "ciclo_2", "name": "Álgebra lineal", "code": "MATE02007", "area": "Matemáticas", "credits": 4, "status": "approved", "prerequisites": [], "prerequisitesVerified": false, "notes": "Estado según captura del SIGA (17/10/2026). Plan UDEP 2026." },
-    { "id": "udep_2026_08", "cycleId": "ciclo_2", "name": "Cálculo de una variable", "code": "MATE02009", "area": "Matemáticas", "credits": 5, "status": "approved", "prerequisites": [], "prerequisitesVerified": false, "notes": "Estado según captura del SIGA (17/10/2026). Plan UDEP 2026." },
+    { "id": "udep_2026_07", "cycleId": "ciclo_2", "name": "Álgebra lineal", "code": "MATE02003", "area": "Matemáticas", "credits": 4, "status": "approved", "prerequisites": [], "prerequisitesVerified": false, "notes": "Estado según captura del SIGA (17/10/2026). Plan UDEP 2026." },
+    { "id": "udep_2026_08", "cycleId": "ciclo_2", "name": "Cálculo de una variable", "code": "MATE02004", "area": "Matemáticas", "credits": 5, "status": "approved", "prerequisites": [], "prerequisitesVerified": false, "notes": "Estado según captura del SIGA (17/10/2026). Plan UDEP 2026." },
     { "id": "udep_2026_09", "cycleId": "ciclo_2", "name": "Comunicación verbal 1", "code": "COMU02001", "area": "Comunicación", "credits": 3, "status": "approved", "prerequisites": [], "prerequisitesVerified": false, "notes": "Estado según captura del SIGA (17/10/2026). Plan UDEP 2026." },
     { "id": "udep_2026_10", "cycleId": "ciclo_2", "name": "Matemática Discreta 2", "code": "MATE02017", "area": "Matemáticas", "credits": 4, "status": "pending", "prerequisites": [], "prerequisitesVerified": false, "notes": "Plan UDEP 2026." },
     { "id": "udep_2026_11", "cycleId": "ciclo_2", "name": "Programación orientada a objetos", "code": "ALGR02003", "area": "Algorítmica", "credits": 5, "status": "enrolled", "prerequisites": [], "prerequisitesVerified": false, "notes": "Estado según captura del SIGA (17/10/2026). Plan UDEP 2026." },
     { "id": "udep_2026_12", "cycleId": "ciclo_3", "name": "Física general 1", "code": "FISI02008", "area": "Física", "credits": 5, "status": "approved", "prerequisites": [], "prerequisitesVerified": false, "notes": "Estado según captura del SIGA (17/10/2026). Plan UDEP 2026." },
-    { "id": "udep_2026_13", "cycleId": "ciclo_3", "name": "Cálculo multivariable", "code": "MATE02003", "area": "Matemáticas", "credits": 5, "status": "approved", "prerequisites": [], "prerequisitesVerified": false, "notes": "Estado según captura del SIGA (17/10/2026). Plan UDEP 2026." },
+    { "id": "udep_2026_13", "cycleId": "ciclo_3", "name": "Cálculo multivariable", "code": "MATE02007", "area": "Matemáticas", "credits": 5, "status": "approved", "prerequisites": [], "prerequisitesVerified": false, "notes": "Estado según captura del SIGA (17/10/2026). Plan UDEP 2026." },
     { "id": "udep_2026_14", "cycleId": "ciclo_3", "name": "Comunicación verbal 2", "code": "COMU02002", "area": "Comunicación", "credits": 3, "status": "approved", "prerequisites": [], "prerequisitesVerified": false, "notes": "Estado según captura del SIGA (17/10/2026). Plan UDEP 2026." },
     { "id": "udep_2026_15", "cycleId": "ciclo_3", "name": "Estadística y Probabilidad", "code": "ESTA02001", "area": "Estadística", "credits": 5, "status": "pending", "prerequisites": [], "prerequisitesVerified": false, "notes": "Plan UDEP 2026." },
     { "id": "udep_2026_16", "cycleId": "ciclo_3", "name": "Algorítmica", "code": "ALGR02002", "area": "Algorítmica", "credits": 4, "status": "approved", "prerequisites": [], "prerequisitesVerified": false, "notes": "Estado según captura del SIGA (17/10/2026). Plan UDEP 2026." },
@@ -2665,6 +2703,30 @@ function objetivos(r, cfg) {
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-go-notas]'); if (b) irA(b.dataset.goNotas); });
 
+  // Importa notas finales SIGA como una evaluación de 100%, sin sobrescribir seguimiento existente.
+  function importarNotasHistoricas(registros) {
+    const cursos = M.getState().courses;
+    let added = 0, already = 0;
+    const notFound = [];
+    for (const item of registros) {
+      const course = cursos.find(c => norm(c.name) === norm(item.nombre));
+      if (!course) { notFound.push(item.nombre); continue; }
+      if (Array.isArray(notas.evals[course.id]) && notas.evals[course.id].length) { already++; continue; }
+      notas.evals[course.id] = [{
+        id: uid(),
+        nombre: 'Nota final SIGA · ' + item.periodo,
+        peso: 100,
+        nota: item.nota,
+        fecha: '',
+        lista: '',
+        sinMenor: false
+      }];
+      added++;
+    }
+    if (added) { guardar(); renderTodo(true); }
+    return { added, already, notFound };
+  }
+
   window.NotasApp = {
     chip(id) {
       const c = todos().find(x => x.id === id), t = c && c.evals.length ? textoTarjeta(calcular(c.evals, notas.config)) : null;
@@ -2695,6 +2757,7 @@ function objetivos(r, cfg) {
     promediosPorCiclo,
     onChange: f => notasListeners.push(f),
     empaquetar,
+    importarNotasHistoricas,
     reemplazar(rawNotas) { const n = normalizarNotas(rawNotas); if (n) { notas = n; guardar(); } },
     importarGestor(raw) {
       const previo = JSON.parse(JSON.stringify(notasLimpias()));
@@ -4239,6 +4302,96 @@ function objetivos(r, cfg) {
     dialog.close();
     if (window.MallaApp && typeof window.MallaApp.switchView === 'function') window.MallaApp.switchView(view);
   }));
+})();
+</script>
+
+
+<script>
+/* Importación SIGA y preferencia de barra lateral */
+(() => {
+  'use strict';
+  const M = window.MallaApp, N = window.NotasApp;
+  const $ = id => document.getElementById(id);
+  const normalize = value => String(value ?? '').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+
+  // Aplica la preferencia de barra contraída solo en escritorio.
+  const sidebar = $('sidebar'), collapse = $('sidebarCollapse');
+  const sidebarKey = 'mimalla-sidebar-collapsed-v1';
+  if (sidebar && collapse) {
+    const labels = [...sidebar.querySelectorAll('.nav-link')];
+    labels.forEach(button => {
+      const label = [...button.children].find(child => child.classList && !child.classList.contains('nav-icon') && !child.classList.contains('nav-active-dot'))?.textContent.trim();
+      if (label && !button.title) button.title = label;
+    });
+    const setCollapsed = value => {
+      sidebar.classList.toggle('collapsed', value);
+      collapse.textContent = value ? '›' : '‹';
+      collapse.title = value ? 'Expandir barra lateral' : 'Minimizar barra lateral';
+      collapse.setAttribute('aria-label', collapse.title);
+      collapse.setAttribute('aria-expanded', String(!value));
+      try { localStorage.setItem(sidebarKey, value ? '1' : '0'); } catch (_) {}
+    };
+    let initiallyCollapsed = false;
+    try { initiallyCollapsed = localStorage.getItem(sidebarKey) === '1'; } catch (_) {}
+    setCollapsed(initiallyCollapsed);
+    collapse.addEventListener('click', () => setCollapsed(!sidebar.classList.contains('collapsed')));
+  }
+
+  if (!M || !N) return;
+
+  // Los códigos de SIGA de las capturas corrigen únicamente los valores antiguos de la malla.
+  const codeMigration = 'mimalla-siga-codigos-20261203';
+  try {
+    if (localStorage.getItem(codeMigration) !== '1') {
+      const fixes = [
+        { name:'Cálculo elemental', from:'MATE02008', to:'MATE02006' },
+        { name:'Geometría analítica y vectorial', from:'MATE02006', to:'MATE02008' },
+        { name:'Álgebra lineal', from:'MATE02007', to:'MATE02003' },
+        { name:'Cálculo de una variable', from:'MATE02009', to:'MATE02004' },
+        { name:'Cálculo multivariable', from:'MATE02003', to:'MATE02007' }
+      ];
+      const state = M.getState();
+      let changed = 0;
+      const courses = state.courses.map(course => {
+        const fix = fixes.find(item => normalize(item.name) === normalize(course.name));
+        if (!fix || course.code !== fix.from) return course;
+        changed++;
+        return { ...course, code: fix.to };
+      });
+      if (changed) M.replaceState({ ...state, courses });
+      localStorage.setItem(codeMigration, '1');
+      if (changed) M.toast(changed + ' códigos de cursos actualizados según las capturas del SIGA.');
+    }
+  } catch (error) {
+    M.toast('No se pudieron actualizar algunos códigos SIGA: ' + (error.message || 'error'), true);
+  }
+
+  // Notas extraídas de las dos capturas del historial académico.
+  // Las tres filas visibles antes del bloque 2025-I pertenecen al bloque 2025-II.
+  const gradeMigration = 'mimalla-siga-notas-historicas-20261203';
+  const grades = [
+    { nombre:'Comunicación verbal 1', nota:16, periodo:'2025-II' },
+    { nombre:'Cálculo de una variable', nota:12, periodo:'2025-II' },
+    { nombre:'Física general 1', nota:12, periodo:'2025-II' },
+    { nombre:'Orientación universitaria', nota:12, periodo:'2025-I' },
+    { nombre:'Cálculo elemental', nota:14, periodo:'2025-I' },
+    { nombre:'Geometría analítica y vectorial', nota:14, periodo:'2025-I' },
+    { nombre:'Álgebra lineal', nota:18, periodo:'2025-I' },
+    { nombre:'Algorítmica', nota:17, periodo:'2026-I' },
+    { nombre:'Comunicación verbal 2', nota:14, periodo:'2026-I' },
+    { nombre:'Cálculo multivariable', nota:15, periodo:'2026-I' }
+  ];
+  try {
+    if (localStorage.getItem(gradeMigration) !== '1') {
+      const result = N.importarNotasHistoricas(grades);
+      if (!result.notFound.length) localStorage.setItem(gradeMigration, '1');
+      if (result.added) M.toast('Se añadieron ' + result.added + ' notas finales del SIGA. ' + (result.already ? result.already + ' cursos conservaron sus notas existentes.' : ''));
+      else if (result.already) M.toast('Tus notas previas se conservaron; no se reemplazó ninguna.');
+      if (result.notFound.length) M.toast('No se encontraron estos cursos: ' + result.notFound.join(', '), true);
+    }
+  } catch (error) {
+    M.toast('No se pudieron importar las notas SIGA: ' + (error.message || 'error'), true);
+  }
 })();
 </script>
 
