@@ -827,6 +827,103 @@ dialog.guide-dialog[open]::backdrop { background:var(--bg); backdrop-filter:none
   .sidebar.collapsed .sidebar-profile > span:not(.profile-icon) { display:block; }
 }
 
+
+
+/* ===== Actualización estética: ambiente, profundidad y microinteracciones ===== */
+body:not(.a11y-sin-anim) {
+  background:
+    radial-gradient(ellipse at 12% 8%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 34%),
+    radial-gradient(ellipse at 88% 78%, color-mix(in srgb, var(--success) 5%, transparent), transparent 30%),
+    var(--bg);
+  background-attachment: fixed;
+}
+.app-shell { position:relative; isolation:isolate; }
+.app-shell::before {
+  content:""; position:fixed; inset:-24%; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(ellipse at 18% 22%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 30%),
+    radial-gradient(ellipse at 82% 72%, color-mix(in srgb, var(--blue) 6%, transparent), transparent 28%);
+  opacity:.85; transform:translate3d(0,0,0);
+  animation:malla-ambient-drift 26s ease-in-out infinite alternate;
+}
+@keyframes malla-ambient-drift {
+  0% { transform:translate3d(-1.5%, -1%, 0) scale(1); }
+  50% { transform:translate3d(1.2%, 1.4%, 0) scale(1.035); }
+  100% { transform:translate3d(-.5%, 1.8%, 0) scale(1.015); }
+}
+.topbar {
+  background:color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+  transition:background .25s ease, border-color .25s ease;
+}
+.sidebar {
+  box-shadow:8px 0 32px rgba(0,0,0,.035);
+  transition:width .28s cubic-bezier(.2,.8,.2,1), flex-basis .28s cubic-bezier(.2,.8,.2,1), background .25s ease;
+}
+.progress-hero {
+  background-size:160% 160%;
+  animation:malla-hero-breathe 16s ease-in-out infinite alternate;
+}
+.progress-hero::after {
+  content:""; position:absolute; width:260px; height:260px; right:22%; top:-190px;
+  border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.15),transparent 68%);
+  filter:blur(5px); animation:malla-orb-float 12s ease-in-out infinite alternate;
+}
+@keyframes malla-hero-breathe { from { background-position:0% 45%; } to { background-position:100% 55%; } }
+@keyframes malla-orb-float { from { transform:translate3d(-14px,0,0) scale(.92); opacity:.55; } to { transform:translate3d(28px,36px,0) scale(1.12); opacity:1; } }
+
+/* Superficies: elevación, borde luminoso y reflejo muy discreto */
+.course-card,.stat-card,.metric-card,.setting-panel,.analytics-card,.project-card,.formation-card,.insight-card,.quality-panel {
+  transition:transform .24s cubic-bezier(.2,.8,.2,1), box-shadow .24s ease, border-color .24s ease, background .24s ease;
+}
+.course-card:hover,.stat-card:hover,.metric-card:hover,.setting-panel:hover,.analytics-card:hover,.project-card:hover,.formation-card:hover,.insight-card:hover,.quality-panel:hover {
+  transform:translateY(-3px);
+  border-color:var(--stroke-bright);
+  box-shadow:var(--shadow-hover), var(--specular);
+}
+.course-card { transform:translateZ(0); }
+.course-card:active { transform:translateY(-1px) scale(.995); }
+.nav-link { transition:background .22s ease,color .22s ease,border-color .22s ease,transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease; }
+.nav-link.active { box-shadow:inset 3px 0 0 var(--primary),0 5px 18px color-mix(in srgb, var(--primary) 12%, transparent); }
+.nav-link:hover .nav-icon { transform:translateY(-2px) scale(1.13) rotate(-4deg); }
+.btn,.icon-btn,.guide-inline-action,.sidebar-collapse-btn {
+  transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,background .22s ease,border-color .22s ease,color .22s ease;
+}
+.btn:hover:not(:disabled),.icon-btn:hover,.guide-inline-action:hover { transform:translateY(-2px); }
+.btn:active:not(:disabled),.icon-btn:active { transform:translateY(0) scale(.97); }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {
+  outline:2px solid var(--ring); outline-offset:3px;
+  box-shadow:0 0 0 5px color-mix(in srgb, var(--primary) 13%, transparent);
+}
+.badge,.tag,.status-pill,.course-status { transition:filter .2s ease,transform .2s ease; }
+.badge:hover,.tag:hover,.status-pill:hover,.course-status:hover { filter:brightness(1.08); }
+.progress-bar > span,.progress-fill,.bar-fill,.chart-bar-fill { transition:width .8s cubic-bezier(.2,.8,.2,1),transform .3s ease; }
+::selection { background:color-mix(in srgb, var(--primary) 34%, transparent); color:var(--text); }
+
+/* Entrada con un pequeño escalonado, sin alterar el orden ni el contenido */
+.view.active .page-head { animation:malla-enter .42s both; }
+.view.active .progress-hero,.view.active .dashboard-grid,.view.active .course-grid {
+  animation:malla-enter .52s .06s both;
+}
+@keyframes malla-enter { from { opacity:0; transform:translateY(9px); } to { opacity:1; transform:translateY(0); } }
+
+@media (max-width:850px) {
+  .app-shell::before { opacity:.55; }
+  .progress-hero { animation:none; }
+  .progress-hero::after { display:none; }
+}
+@media (hover:none) {
+  .course-card:hover,.stat-card:hover,.metric-card:hover,.setting-panel:hover,.analytics-card:hover,.project-card:hover,.formation-card:hover,.insight-card:hover,.quality-panel:hover {
+    transform:none; box-shadow:var(--shadow);
+  }
+}
+body.a11y-sin-anim .app-shell::before,
+body.a11y-sin-anim .progress-hero,
+body.a11y-sin-anim .progress-hero::after { animation:none !important; }
+@media (prefers-reduced-motion:reduce) {
+  .app-shell::before,.progress-hero,.progress-hero::after { animation:none !important; }
+}
 </style>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
