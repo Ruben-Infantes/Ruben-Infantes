@@ -1394,15 +1394,15 @@ body.a11y-sin-anim .logro.desbloqueado .logro-icono::after { animation:none !imp
           </a>
           <button id="sidebarCollapse" class="icon-btn sidebar-collapse-btn" type="button" aria-label="Minimizar barra lateral" aria-expanded="true" title="Minimizar barra lateral">‹</button>
         </div>
-        <div class="workspace-label">ESPACIO DE TRABAJO</div>
+        <div class="workspace-label nav-workspace-label"><span>ESPACIO DE TRABAJO</span><button id="navResetOrder" class="nav-reset-order" type="button" title="Restaurar el orden original" aria-label="Restaurar el orden original">↺</button></div><div class="nav-order-hint">⠿ Mantén pulsado y arrastra para ordenar</div>
         <nav class="side-nav" aria-label="Navegación principal">
-          <button class="nav-link active" type="button" data-view="dashboard"><span class="nav-icon">◫</span><span>Mi malla</span><span class="nav-active-dot"></span></button>
-          <button class="nav-link" type="button" data-view="notas"><span class="nav-icon">✎</span><span>Mis notas</span><span class="nav-active-dot"></span></button>
-          <button class="nav-link" type="button" data-view="areas"><span class="nav-icon">◈</span><span>Analítica por áreas</span><span class="nav-active-dot"></span></button>
-          <button class="nav-link" type="button" data-view="catalog"><span class="nav-icon">☷</span><span>Catálogo de cursos</span><span class="nav-active-dot"></span></button>
-          <button class="nav-link" type="button" data-view="horario"><span class="nav-icon">▦</span><span>Mi horario</span><span class="nav-active-dot"></span></button>
-          <button class="nav-link" type="button" data-view="formacion"><span class="nav-icon">✧</span><span>Mi formación</span><span class="nav-active-dot"></span></button>
-          <button class="nav-link" type="button" data-view="settings"><span class="nav-icon">⚙</span><span>Configuración</span><span class="nav-active-dot"></span></button>
+          <button class="nav-link active" type="button" data-view="dashboard"><span class="nav-icon">◫</span><span>Mi malla</span><span class="nav-active-dot"></span><span class="nav-drag-handle" aria-hidden="true">⠿</span></button>
+          <button class="nav-link" type="button" data-view="notas"><span class="nav-icon">✎</span><span>Mis notas</span><span class="nav-active-dot"></span><span class="nav-drag-handle" aria-hidden="true">⠿</span></button>
+          <button class="nav-link" type="button" data-view="areas"><span class="nav-icon">◈</span><span>Analítica por áreas</span><span class="nav-active-dot"></span><span class="nav-drag-handle" aria-hidden="true">⠿</span></button>
+          <button class="nav-link" type="button" data-view="catalog"><span class="nav-icon">☷</span><span>Catálogo de cursos</span><span class="nav-active-dot"></span><span class="nav-drag-handle" aria-hidden="true">⠿</span></button>
+          <button class="nav-link" type="button" data-view="horario"><span class="nav-icon">▦</span><span>Mi horario</span><span class="nav-active-dot"></span><span class="nav-drag-handle" aria-hidden="true">⠿</span></button>
+          <button class="nav-link" type="button" data-view="formacion"><span class="nav-icon">✧</span><span>Mi formación</span><span class="nav-active-dot"></span><span class="nav-drag-handle" aria-hidden="true">⠿</span></button>
+          <button class="nav-link" type="button" data-view="settings"><span class="nav-icon">⚙</span><span>Configuración</span><span class="nav-active-dot"></span><span class="nav-drag-handle" aria-hidden="true">⠿</span></button>
         </nav>
         <div class="workspace-label tools-label">HERRAMIENTAS</div>
         <div class="side-nav">
@@ -5402,6 +5402,225 @@ function objetivos(r, cfg) {
     const target = Number((ring.getAttribute('stroke-dasharray') || '0').split(/\s+/)[0]);
     animateRing(target);
   }
+})();
+</script>
+
+
+<style>
+/* ===== Menú personalizable: reordenación y microinteracciones ===== */
+.nav-workspace-label { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.nav-reset-order {
+  flex:none; display:grid; place-items:center; width:23px; height:23px; padding:0;
+  border:1px solid transparent; border-radius:7px; background:transparent;
+  color:var(--faint); font-size:15px; line-height:1; cursor:pointer;
+  transition:color .2s ease,background .2s ease,border-color .2s ease,transform .3s ease;
+}
+.nav-reset-order:hover {
+  color:var(--text); background:var(--panel-hover); border-color:var(--stroke);
+  transform:rotate(-35deg);
+}
+.nav-order-hint {
+  margin:-5px 15px 10px; color:var(--faint); font-size:9px; font-weight:650;
+  letter-spacing:.15px; opacity:.78; transition:opacity .2s ease;
+}
+.nav-workspace-label:hover + .nav-order-hint { opacity:1; }
+.nav-drag-handle {
+  flex:none; margin-left:auto; padding-left:5px; color:var(--muted);
+  font-size:14px; font-weight:900; letter-spacing:-3px; line-height:1;
+  opacity:.2; cursor:grab; transition:opacity .18s ease,color .18s ease,transform .18s ease;
+}
+.nav-link:hover .nav-drag-handle { opacity:.78; color:var(--primary); transform:translateX(-1px); }
+.nav-link.nav-dragging {
+  z-index:5; opacity:.92; color:var(--text); background:var(--panel-hover);
+  border-color:var(--stroke-bright); box-shadow:0 9px 25px color-mix(in srgb,var(--primary) 22%,transparent);
+  transform:scale(1.025); cursor:grabbing;
+}
+.nav-link.nav-dragging .nav-drag-handle { opacity:1; color:var(--primary); cursor:grabbing; }
+.nav-link.nav-drop-before { border-top-color:var(--primary); box-shadow:inset 0 2px 0 color-mix(in srgb,var(--primary) 72%,transparent); }
+.nav-link.nav-drop-after { border-bottom-color:var(--primary); box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--primary) 72%,transparent); }
+.side-nav.nav-reordering { user-select:none; -webkit-user-select:none; }
+body.nav-reordering { cursor:grabbing; user-select:none; -webkit-user-select:none; }
+.sidebar.collapsed .nav-order-hint { display:none; }
+.sidebar.collapsed .nav-drag-handle { display:none; }
+body.a11y-sin-anim .nav-reset-order,
+body.a11y-sin-anim .nav-drag-handle,
+body.a11y-sin-anim .nav-link.nav-dragging,
+@media (prefers-reduced-motion:reduce) {
+  .nav-reset-order,.nav-drag-handle,.nav-link.nav-dragging { transition:none !important; animation:none !important; }
+}
+</style>
+<script>
+/* Reordenar apartados de la barra lateral con arrastrar y soltar */
+(() => {
+  'use strict';
+  const nav = document.querySelector('.sidebar nav.side-nav[aria-label="Navegación principal"]');
+  if (!nav || nav.dataset.reorderReady === '1') return;
+  nav.dataset.reorderReady = '1';
+
+  const storageKey = 'mimalla-nav-order-v1';
+  const resetButton = document.getElementById('navResetOrder');
+  const getItems = () => Array.from(nav.querySelectorAll(':scope > .nav-link[data-view]'));
+  const defaultOrder = getItems().map(item => item.dataset.view);
+
+  function arrange(ids) {
+    const items = getItems();
+    const byId = new Map(items.map(item => [item.dataset.view, item]));
+    const ordered = [];
+    (Array.isArray(ids) ? ids : []).forEach(id => {
+      const item = byId.get(id);
+      if (item && !ordered.includes(item)) ordered.push(item);
+    });
+    items.forEach(item => { if (!ordered.includes(item)) ordered.push(item); });
+    ordered.forEach(item => nav.appendChild(item));
+  }
+
+  function saveOrder() {
+    try { localStorage.setItem(storageKey, JSON.stringify(getItems().map(item => item.dataset.view))); } catch (_) {}
+  }
+
+  function syncTrack() {
+    const active = nav.querySelector('.nav-link.active');
+    const track = nav.querySelector('.nav-active-track');
+    if (!active || !track) return;
+    const height = Math.max(18, Math.min(28, active.offsetHeight * .58));
+    track.style.height = height + 'px';
+    track.style.transform = 'translate3d(0,' + (active.offsetTop + (active.offsetHeight - height) / 2) + 'px,0)';
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+    if (Array.isArray(saved)) arrange(saved);
+  } catch (_) {}
+  window.requestAnimationFrame(syncTrack);
+
+  if (resetButton) {
+    resetButton.addEventListener('click', () => {
+      arrange(defaultOrder);
+      try { localStorage.removeItem(storageKey); } catch (_) {}
+      window.requestAnimationFrame(syncTrack);
+    });
+  }
+
+  let pending = null;
+  let holdTimer = 0;
+  let dragged = null;
+  let orderChanged = false;
+  let suppressClick = false;
+  let highlight = null;
+
+  function clearHighlight() {
+    nav.querySelectorAll('.nav-drop-before,.nav-drop-after').forEach(item => {
+      item.classList.remove('nav-drop-before','nav-drop-after');
+    });
+    highlight = null;
+  }
+
+  function moveToPointer(y) {
+    if (!dragged) return;
+    const others = getItems().filter(item => item !== dragged);
+    const before = others.find(item => y < item.getBoundingClientRect().top + item.getBoundingClientRect().height / 2);
+    clearHighlight();
+    if (before) {
+      before.classList.add('nav-drop-before');
+      highlight = before;
+      if (dragged.nextElementSibling !== before) {
+        nav.insertBefore(dragged, before);
+        orderChanged = true;
+      }
+    } else if (others.length) {
+      const last = others[others.length - 1];
+      last.classList.add('nav-drop-after');
+      highlight = last;
+      if (last.nextElementSibling !== dragged) {
+        nav.insertBefore(dragged, last.nextSibling);
+        orderChanged = true;
+      }
+    }
+  }
+
+  function finishDrag() {
+    window.clearTimeout(holdTimer);
+    if (dragged) {
+      dragged.classList.remove('nav-dragging');
+      dragged.removeAttribute('aria-grabbed');
+      nav.classList.remove('nav-reordering');
+      document.body.classList.remove('nav-reordering');
+      clearHighlight();
+      if (orderChanged) {
+        saveOrder();
+        suppressClick = true;
+        window.setTimeout(() => { suppressClick = false; }, 450);
+      }
+      window.requestAnimationFrame(syncTrack);
+    }
+    dragged = null;
+    pending = null;
+    orderChanged = false;
+  }
+
+  nav.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const button = event.target.closest('.nav-link[data-view]');
+    if (!button || !nav.contains(button)) return;
+    pending = { button, pointerId:event.pointerId, x:event.clientX, y:event.clientY };
+    window.clearTimeout(holdTimer);
+    holdTimer = window.setTimeout(() => {
+      if (!pending) return;
+      dragged = pending.button;
+      orderChanged = false;
+      nav.classList.add('nav-reordering');
+      document.body.classList.add('nav-reordering');
+      dragged.classList.add('nav-dragging');
+      dragged.setAttribute('aria-grabbed','true');
+    }, 190);
+  });
+
+  document.addEventListener('pointermove', event => {
+    if (!pending || event.pointerId !== pending.pointerId) return;
+    if (!dragged) {
+      if (Math.hypot(event.clientX - pending.x, event.clientY - pending.y) > 9) {
+        window.clearTimeout(holdTimer);
+        pending = null;
+      }
+      return;
+    }
+    event.preventDefault();
+    moveToPointer(event.clientY);
+  }, { passive:false });
+
+  document.addEventListener('pointerup', event => {
+    if (!pending || event.pointerId !== pending.pointerId) return;
+    finishDrag();
+  });
+  document.addEventListener('pointercancel', event => {
+    if (!pending || event.pointerId !== pending.pointerId) return;
+    finishDrag();
+  });
+
+  nav.addEventListener('click', event => {
+    if (!suppressClick) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    suppressClick = false;
+  }, true);
+
+  nav.addEventListener('keydown', event => {
+    if (!event.altKey || !['ArrowUp','ArrowDown'].includes(event.key)) return;
+    const button = event.target.closest('.nav-link[data-view]');
+    if (!button) return;
+    const items = getItems();
+    const index = items.indexOf(button);
+    const next = index + (event.key === 'ArrowUp' ? -1 : 1);
+    if (next < 0 || next >= items.length) return;
+    event.preventDefault();
+    if (event.key === 'ArrowUp') nav.insertBefore(button, items[next]);
+    else nav.insertBefore(items[next], button);
+    saveOrder();
+    window.requestAnimationFrame(syncTrack);
+    button.focus();
+  });
+
+  window.addEventListener('resize', syncTrack, { passive:true });
 })();
 </script>
 
