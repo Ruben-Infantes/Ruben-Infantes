@@ -2270,6 +2270,8 @@ window.UDEPMallaSeed = {
   function hideMobile() {
     $('sidebar').classList.remove('open');
     $('mobileBackdrop').hidden = true;
+    const menuButton = $('menuBtn');
+    if (menuButton) { menuButton.setAttribute('aria-expanded', 'false'); menuButton.setAttribute('aria-label', 'Abrir menú'); }
   }
   function syncNavIndicator() {
     const nav = document.querySelector('.sidebar nav.side-nav[aria-label="Navegación principal"]');
@@ -2699,7 +2701,7 @@ window.UDEPMallaSeed = {
       state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
       persist(); applyTheme();
     });
-    $('menuBtn').addEventListener('click', () => { $('sidebar').classList.toggle('open'); $('mobileBackdrop').hidden = !$('sidebar').classList.contains('open'); });
+    $('menuBtn').addEventListener('click', () => { const opened = $('sidebar').classList.toggle('open'); $('mobileBackdrop').hidden = !opened; $('menuBtn').setAttribute('aria-expanded', String(opened)); $('menuBtn').setAttribute('aria-label', opened ? 'Cerrar menú' : 'Abrir menú'); });
     $('mobileBackdrop').addEventListener('click', hideMobile);
     $('detailDialog').addEventListener('close', () => { detailId = null; renderBoard(); });
     for (const dialog of document.querySelectorAll('dialog')) {
@@ -5799,7 +5801,10 @@ body.a11y-sin-anim .nav-link.nav-dragging { animation:none !important; }
   }
 
   nav.addEventListener('pointerdown', event => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    // En pantallas táctiles, los gestos deben servir para tocar y desplazar el menú,
+    // no iniciar el reordenamiento accidental de apartados.
+    if (event.pointerType !== 'mouse') return;
+    if (event.button !== 0) return;
     if (pending) return;
     const button = event.target.closest('.nav-link[data-view]');
     if (!button || !nav.contains(button)) return;
@@ -5858,6 +5863,53 @@ body.a11y-sin-anim .nav-link.nav-dragging { animation:none !important; }
   window.addEventListener('resize', syncTrack, { passive:true });
 })();
 </script>
+
+
+<style id="mobile-sidebar-fix">
+/* Navegación móvil: cajón desplazable, tamaño adaptado y cierre fiable */
+@media (max-width:850px) {
+  .sidebar {
+    position:fixed;
+    inset:0 auto 0 0;
+    width:min(286px,86vw);
+    max-width:86vw;
+    height:100vh;
+    height:100dvh;
+    min-height:0;
+    flex:0 0 auto;
+    padding:calc(22px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px));
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    z-index:120;
+    transform:translate3d(-105%,0,0);
+    transition:transform .28s cubic-bezier(.2,.8,.2,1), background .25s ease;
+    visibility:visible;
+  }
+  .sidebar.open { transform:translate3d(0,0,0); }
+  .sidebar.collapsed { width:min(286px,86vw); max-width:86vw; flex-basis:auto; }
+  .sidebar-top { min-height:min-content; }
+  .sidebar-bottom { margin-top:24px; }
+  .mobile-backdrop {
+    position:fixed;
+    inset:0;
+    z-index:110;
+    background:rgba(2,6,18,.68);
+    -webkit-backdrop-filter:blur(2px);
+    backdrop-filter:blur(2px);
+    touch-action:pan-y;
+  }
+  .mobile-backdrop[hidden] { display:none !important; }
+  .mobile-menu { display:grid; place-items:center; flex:0 0 38px; width:38px; height:38px; }
+  .nav-link { min-height:48px; touch-action:manipulation; }
+  .side-nav { gap:6px; }
+}
+@media (max-width:390px) {
+  .sidebar { width:min(276px,88vw); max-width:88vw; }
+  .sidebar.collapsed { width:min(276px,88vw); max-width:88vw; }
+}
+</style>
 
 </body>
 </html>
