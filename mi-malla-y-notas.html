@@ -4765,7 +4765,6 @@ function objetivos(r, cfg) {
   const previousValues = new WeakMap();
   const running = new WeakMap();
   const internalText = new WeakSet();
-  const observedOnce = new WeakSet();
   const raf = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : fn => window.setTimeout(fn, 16);
   const caf = window.cancelAnimationFrame ? window.cancelAnimationFrame.bind(window) : window.clearTimeout.bind(window);
 
@@ -4830,6 +4829,7 @@ function objetivos(r, cfg) {
     if (reduceMotion() || starts.every((value, i) => Math.abs(value - targets[i]) < .0001)) {
       groups.forEach(group => {
         let index = 0;
+        internalText.add(group.node);
         group.node.data = group.template.replace(/-?\d[\d.,]*/g, token => {
           const value = targets[group.tokens[index].index];
           const decimals = group.tokens[index++].decimals;
