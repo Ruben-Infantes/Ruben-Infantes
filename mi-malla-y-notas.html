@@ -1329,6 +1329,9 @@ body.a11y-sin-anim .achievement-celebration { animation:none !important; transit
 .ap-motion-hint { color:var(--muted); font-size:10px; line-height:1.6; margin:9px 0 0; }
 @keyframes motion-preview-fill { from { transform:scaleX(.08); } to { transform:scaleX(1); } }
 
+body.motion-sutil:not(.a11y-sin-anim) .ap-motion-preview { border-color:var(--stroke); box-shadow:none; }
+body.motion-sutil:not(.a11y-sin-anim) .ap-motion-preview-ring { box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 10%,transparent); transform:scale(.98); }
+body.motion-sutil:not(.a11y-sin-anim) .ap-motion-preview-track i { animation-duration:2.1s; }
 body.motion-sutil:not(.a11y-sin-anim) .app-shell::before { animation-duration:42s !important; opacity:.56; }
 body.motion-sutil:not(.a11y-sin-anim) .app-shell::after { opacity:.25; transition-duration:1.4s; }
 body.motion-sutil:not(.a11y-sin-anim) .progress-hero { animation-duration:30s !important; }
