@@ -1244,6 +1244,61 @@ body.a11y-sin-anim .ap-toggle input[type="checkbox"]::before {
     animation:none !important; transition:none !important;
   }
 }
+
+/* ===== Personalidad de logros: rareza, brillo y grandes hitos ===== */
+.logro { padding-top:17px; padding-bottom:17px; }
+.logro-info { padding-right:76px; }
+.logro-rareza { position:absolute; top:11px; right:11px; z-index:2; padding:4px 7px; border:1px solid var(--stroke); border-radius:999px; font-size:8px; line-height:1; font-weight:850; letter-spacing:.85px; color:var(--muted); background:var(--panel); }
+.logro.rareza-comun { --rarity:#55c8ad; }
+.logro.rareza-raro { --rarity:#67aaff; }
+.logro.rareza-epico { --rarity:#a58aff; }
+.logro.rareza-legendario { --rarity:#e6b85a; }
+.logro.desbloqueado .logro-rareza { color:var(--rarity); border-color:color-mix(in srgb,var(--rarity) 38%,var(--stroke)); background:color-mix(in srgb,var(--rarity) 9%,var(--panel)); }
+.logro.desbloqueado { border-color:color-mix(in srgb,var(--rarity) 32%,var(--stroke)); }
+.logro.desbloqueado .logro-icono { color:var(--rarity); border-color:color-mix(in srgb,var(--rarity) 46%,var(--stroke)); box-shadow:0 0 0 1px color-mix(in srgb,var(--rarity) 10%,transparent),0 0 17px color-mix(in srgb,var(--rarity) 17%,transparent); position:relative; }
+.logro.desbloqueado .logro-icono::after { content:""; position:absolute; inset:-5px; border-radius:16px; pointer-events:none; border:1px solid color-mix(in srgb,var(--rarity) 28%,transparent); opacity:.55; animation:logro-rarity-breathe 5.8s ease-in-out infinite; }
+@keyframes logro-rarity-breathe { 0%,100% { opacity:.25; transform:scale(.97); } 50% { opacity:.72; transform:scale(1.045); } }
+.logro.rareza-raro.desbloqueado { background:linear-gradient(120deg,color-mix(in srgb,#67aaff 8%,var(--panel-2)),var(--panel-2)); }
+.logro.rareza-epico.desbloqueado { background:linear-gradient(120deg,color-mix(in srgb,#a58aff 11%,var(--panel-2)),var(--panel-2)); }
+.logro.rareza-legendario.desbloqueado { background:linear-gradient(120deg,color-mix(in srgb,#e6b85a 13%,var(--panel-2)),var(--panel-2)); }
+.logro.logro-destacado { z-index:1; }
+.logro.logro-nuevo.logro-destacado { animation:logro-major-unlock 1.3s cubic-bezier(.2,.85,.25,1) both; }
+.logro.logro-destacado .logro-icono { animation:logro-major-icon .95s cubic-bezier(.2,.85,.25,1) both; }
+@keyframes logro-major-unlock { 0% { transform:scale(.985); box-shadow:0 0 0 rgba(165,138,255,0); } 32% { transform:scale(1.035); box-shadow:0 0 0 2px color-mix(in srgb,var(--rarity) 36%,transparent),0 0 34px color-mix(in srgb,var(--rarity) 30%,transparent); } 64% { transform:scale(.995); box-shadow:0 0 0 1px color-mix(in srgb,var(--rarity) 18%,transparent),0 0 15px color-mix(in srgb,var(--rarity) 14%,transparent); } 100% { transform:scale(1); box-shadow:0 0 0 rgba(165,138,255,0); } }
+@keyframes logro-major-icon { 0% { transform:scale(.65) rotate(-16deg); filter:brightness(1.8); } 48% { transform:scale(1.24) rotate(9deg); filter:brightness(1.35); } 76% { transform:scale(.94) rotate(-3deg); } 100% { transform:scale(1) rotate(0); filter:brightness(1); } }
+dialog.cycle-celebration { width:min(490px,calc(100vw - 30px)); padding:0; border:1px solid rgba(166,145,255,.42); border-radius:24px; color:var(--text); background:radial-gradient(ellipse at 50% 0%,rgba(154,132,255,.2),transparent 55%),var(--panel); box-shadow:0 28px 110px rgba(0,0,0,.58),0 0 48px rgba(145,125,255,.16); overflow:hidden; }
+dialog.cycle-celebration[open] { animation:cycle-celebration-in .55s cubic-bezier(.16,1,.3,1) both; }
+dialog.cycle-celebration::backdrop { background:rgba(2,7,21,.78); backdrop-filter:blur(9px); }
+.cycle-celebration-content { text-align:center; padding:39px 34px 32px; position:relative; }
+.cycle-celebration-icon { display:grid; place-items:center; width:82px; height:82px; margin:0 auto 19px; border-radius:25px; font-size:42px; background:linear-gradient(145deg,rgba(166,145,255,.22),rgba(71,198,176,.1)); border:1px solid rgba(166,145,255,.36); box-shadow:0 0 0 8px rgba(166,145,255,.045),0 0 40px rgba(145,125,255,.22); animation:cycle-trophy-arrive .9s cubic-bezier(.2,.85,.25,1) both; }
+.cycle-celebration-kicker { color:#a99aff; display:block; font-size:9px; font-weight:850; letter-spacing:2px; margin-bottom:11px; }
+.cycle-celebration-title { font-size:29px; letter-spacing:-1px; margin:0 0 9px; }
+.cycle-celebration-name { font-size:17px; color:var(--primary); font-weight:800; margin:0 0 10px; }
+.cycle-celebration-detail { font-size:12px; color:var(--muted); margin:0 0 25px; }
+.cycle-celebration-close { width:100%; }
+@keyframes cycle-celebration-in { from { opacity:0; transform:perspective(900px) translateY(20px) scale(.92); filter:blur(6px); } to { opacity:1; transform:perspective(900px) translateY(0) scale(1); filter:blur(0); } }
+@keyframes cycle-trophy-arrive { 0% { transform:scale(.55) rotate(-12deg); opacity:0; } 58% { transform:scale(1.13) rotate(5deg); opacity:1; } 100% { transform:scale(1) rotate(0); } }
+.achievement-celebration { position:fixed; z-index:2147482000; right:24px; bottom:24px; width:min(360px,calc(100vw - 32px)); display:flex; align-items:center; gap:14px; padding:15px 18px; border-radius:16px; border:1px solid color-mix(in srgb,#a58aff 45%,var(--stroke)); background:color-mix(in srgb,var(--panel) 94%,transparent); color:var(--text); box-shadow:0 18px 55px rgba(0,0,0,.32),0 0 30px rgba(165,138,255,.15); opacity:0; transform:translate3d(0,18px,0) scale(.97); pointer-events:none; backdrop-filter:blur(16px); transition:opacity .32s ease,transform .42s cubic-bezier(.2,.8,.2,1); }
+.achievement-celebration.visible { opacity:1; transform:translate3d(0,0,0) scale(1); }
+.achievement-celebration-icon { display:grid; place-items:center; width:52px; height:52px; flex:none; border-radius:15px; font-size:28px; background:rgba(165,138,255,.13); box-shadow:0 0 0 1px rgba(165,138,255,.22),0 0 22px rgba(165,138,255,.15); animation:logro-major-icon .7s cubic-bezier(.2,.85,.25,1) both; }
+.achievement-celebration-body { display:flex; flex-direction:column; min-width:0; gap:4px; }
+.achievement-celebration-kicker { color:#a99aff; font-size:8px; font-weight:850; letter-spacing:1.5px; }
+.achievement-celebration-title { font-size:14px; }
+.achievement-celebration-label { color:var(--muted); font-size:10px; }
+body.a11y-sin-anim .logro.desbloqueado .logro-icono::after,
+body.a11y-sin-anim .logro.logro-nuevo,body.a11y-sin-anim .logro.logro-nuevo .logro-icono,
+body.a11y-sin-anim dialog.cycle-celebration[open],body.a11y-sin-anim .cycle-celebration-icon,
+body.a11y-sin-anim .achievement-celebration { animation:none !important; transition:none !important; }
+@media (prefers-reduced-motion:reduce) {
+  .logro.desbloqueado .logro-icono::after,.logro.logro-nuevo,.logro.logro-nuevo .logro-icono,
+  dialog.cycle-celebration[open],.cycle-celebration-icon,.achievement-celebration { animation:none !important; transition:none !important; }
+}
+@media (max-width:520px) {
+  .logro-info { padding-right:72px; }
+  .cycle-celebration-content { padding:32px 22px 24px; }
+  .cycle-celebration-title { font-size:25px; }
+  .achievement-celebration { right:16px; bottom:16px; }
+}
 </style>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4458,21 +4513,21 @@ function objetivos(r, cfg) {
   const umbral = (valor, meta) => ({ ok: valor >= meta, actual: Math.min(valor, meta), meta });
   const ppaMeta = (d, meta) => ({ ok: d.ppa !== null && d.ppaCursos >= 3 && d.ppa >= meta, actual: d.ppa === null ? 0 : d.ppa, meta, texto: d.ppa === null ? 'Aún sin PPA' : `PPA actual ${f2(d.ppa)}` });
   const LOGROS = [
-    { id: 'primer-aprobado', icono: '🌱', nombre: 'Primer paso', desc: 'Aprueba tu primer curso', evaluar: d => umbral(d.aprobados, 1) },
-    { id: 'cinco-aprobados', icono: '🔥', nombre: 'En marcha', desc: 'Aprueba 5 cursos', evaluar: d => umbral(d.aprobados, 5) },
-    { id: 'diez-aprobados', icono: '⚡', nombre: 'Imparable', desc: 'Aprueba 10 cursos', evaluar: d => umbral(d.aprobados, 10) },
-    { id: 'veinticinco-aprobados', icono: '🚀', nombre: 'Cuesta abajo', desc: 'Aprueba 25 cursos', evaluar: d => umbral(d.aprobados, 25) },
-    { id: 'ciclo-completo', icono: '🎓', nombre: 'Ciclo completo', desc: 'Aprueba todos los cursos de un ciclo', evaluar: d => umbral(d.ciclosCompletos, 1) },
-    { id: 'tres-ciclos', icono: '🏛️', nombre: 'Tres ciclos', desc: 'Completa 3 ciclos', evaluar: d => umbral(d.ciclosCompletos, 3) },
-    { id: 'mitad-carrera', icono: '🧭', nombre: 'Mitad del camino', desc: 'Aprueba la mitad de los créditos de la carrera',
+    { id: 'primer-aprobado', rareza: 'comun', icono: '🌱', nombre: 'Primer paso', desc: 'Aprueba tu primer curso', evaluar: d => umbral(d.aprobados, 1) },
+    { id: 'cinco-aprobados', rareza: 'comun', icono: '🔥', nombre: 'En marcha', desc: 'Aprueba 5 cursos', evaluar: d => umbral(d.aprobados, 5) },
+    { id: 'diez-aprobados', rareza: 'raro', icono: '⚡', nombre: 'Imparable', desc: 'Aprueba 10 cursos', evaluar: d => umbral(d.aprobados, 10) },
+    { id: 'veinticinco-aprobados', rareza: 'epico', icono: '🚀', nombre: 'Cuesta abajo', desc: 'Aprueba 25 cursos', evaluar: d => umbral(d.aprobados, 25) },
+    { id: 'ciclo-completo', rareza: 'raro', icono: '🎓', nombre: 'Ciclo completo', desc: 'Aprueba todos los cursos de un ciclo', evaluar: d => umbral(d.ciclosCompletos, 1) },
+    { id: 'tres-ciclos', rareza: 'epico', icono: '🏛️', nombre: 'Tres ciclos', desc: 'Completa 3 ciclos', evaluar: d => umbral(d.ciclosCompletos, 3) },
+    { id: 'mitad-carrera', rareza: 'epico', icono: '🧭', nombre: 'Mitad del camino', desc: 'Aprueba la mitad de los créditos de la carrera',
       evaluar: d => ({ ok: d.creditosTotal > 0 && d.creditosAprobados * 2 >= d.creditosTotal, actual: d.creditosAprobados, meta: Math.ceil(d.creditosTotal / 2) }) },
-    { id: 'ppa-14', icono: '📈', nombre: 'PPA 14', desc: 'Alcanza un PPA de 14 o más (con 3 cursos con nota)', evaluar: d => ppaMeta(d, 14) },
-    { id: 'ppa-15', icono: '🌟', nombre: 'PPA 15', desc: 'Alcanza un PPA de 15 o más (con 3 cursos con nota)', evaluar: d => ppaMeta(d, 15) },
-    { id: 'ppa-16', icono: '👑', nombre: 'PPA 16', desc: 'Alcanza un PPA de 16 o más (con 3 cursos con nota)', evaluar: d => ppaMeta(d, 16) },
-    { id: 'nota-maxima', icono: '💯', nombre: 'Nota perfecta', desc: 'Obtén la nota máxima en un curso', evaluar: d => ({ ok: d.max > 0 && d.mejorNota >= d.max, actual: d.mejorNota, meta: d.max }) },
-    { id: 'racha-3', icono: '📝', nombre: 'Constancia', desc: 'Registra notas 3 días seguidos', evaluar: d => umbral(d.racha, 3) },
-    { id: 'racha-7', icono: '🗓️', nombre: 'Una semana al día', desc: 'Registra notas 7 días seguidos', evaluar: d => umbral(d.racha, 7) },
-    { id: 'al-dia', icono: '✅', nombre: 'Todo al día', desc: 'Cada curso que llevas tiene evaluaciones registradas', evaluar: d => ({ ok: d.alDia, actual: d.alDia ? 1 : 0, meta: 1 }) }
+    { id: 'ppa-14', rareza: 'raro', icono: '📈', nombre: 'PPA 14', desc: 'Alcanza un PPA de 14 o más (con 3 cursos con nota)', evaluar: d => ppaMeta(d, 14) },
+    { id: 'ppa-15', rareza: 'epico', icono: '🌟', nombre: 'PPA 15', desc: 'Alcanza un PPA de 15 o más (con 3 cursos con nota)', evaluar: d => ppaMeta(d, 15) },
+    { id: 'ppa-16', rareza: 'legendario', icono: '👑', nombre: 'PPA 16', desc: 'Alcanza un PPA de 16 o más (con 3 cursos con nota)', evaluar: d => ppaMeta(d, 16) },
+    { id: 'nota-maxima', rareza: 'legendario', icono: '💯', nombre: 'Nota perfecta', desc: 'Obtén la nota máxima en un curso', evaluar: d => ({ ok: d.max > 0 && d.mejorNota >= d.max, actual: d.mejorNota, meta: d.max }) },
+    { id: 'racha-3', rareza: 'comun', icono: '📝', nombre: 'Constancia', desc: 'Registra notas 3 días seguidos', evaluar: d => umbral(d.racha, 3) },
+    { id: 'racha-7', rareza: 'raro', icono: '🗓️', nombre: 'Una semana al día', desc: 'Registra notas 7 días seguidos', evaluar: d => umbral(d.racha, 7) },
+    { id: 'al-dia', rareza: 'comun', icono: '✅', nombre: 'Todo al día', desc: 'Cada curso que llevas tiene evaluaciones registradas', evaluar: d => ({ ok: d.alDia, actual: d.alDia ? 1 : 0, meta: 1 }) }
   ];
   const guardados = (() => { const g = leer(KEY_LOGROS, {}); return { desbloqueados: g.desbloqueados && typeof g.desbloqueados === 'object' ? g.desbloqueados : {}, actividad: Array.isArray(g.actividad) ? g.actividad.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)) : [] }; })();
 
@@ -4514,24 +4569,32 @@ function objetivos(r, cfg) {
   }
   const cuentaLogros = () => LOGROS.filter(l => guardados.desbloqueados[l.id]).length;
 
+  const RAREZA = {
+    comun: { label:'COMÚN' }, raro: { label:'RARO' },
+    epico: { label:'ÉPICO' }, legendario: { label:'LEGENDARIO' }
+  };
   function renderLogros(nuevosIds = []) {
     const caja = $('logrosGrid');
     if (!caja) return;
     const d = datosLogros(), nuevos = new Set(nuevosIds);
     caja.replaceChildren(...LOGROS.map(l => {
-      const r = l.evaluar(d), fecha = guardados.desbloqueados[l.id];
-      const tarjeta = el('div', { className: 'logro' + (fecha ? ' desbloqueado' : '') + (nuevos.has(l.id) ? ' logro-nuevo' : '') }), info = el('div', { className: 'logro-info' });
-      tarjeta.setAttribute('role', 'listitem');
-      const icono = el('div', { className: 'logro-icono', textContent: l.icono });
-      icono.setAttribute('aria-hidden', 'true');
-      info.append(el('strong', { textContent: l.nombre }), el('small', { textContent: l.desc }),
-        el('span', { className: 'logro-pie', textContent: fecha ? `✓ Desbloqueado el ${fecha}` : (r.texto || `${redondear(r.actual)} / ${redondear(r.meta)}`) }));
+      const r = l.evaluar(d), fecha = guardados.desbloqueados[l.id], rareza = l.rareza || 'comun';
+      const importante = nuevos.has(l.id) && (rareza === 'epico' || rareza === 'legendario');
+      const clases = ['logro','rareza-' + rareza,fecha ? 'desbloqueado' : '',
+        nuevos.has(l.id) ? 'logro-nuevo' : '',importante ? 'logro-destacado' : ''].filter(Boolean).join(' ');
+      const tarjeta = el('div', { className:clases }), info = el('div', { className:'logro-info' });
+      tarjeta.dataset.rareza = rareza;
+      tarjeta.setAttribute('role','listitem');
+      const icono = el('div', { className:'logro-icono',textContent:l.icono });
+      icono.setAttribute('aria-hidden','true');
+      info.append(el('strong',{textContent:l.nombre}),el('small',{textContent:l.desc}),
+        el('span',{className:'logro-pie',textContent:fecha ? `✓ Desbloqueado el ${fecha}` : (r.texto || `${redondear(r.actual)} / ${redondear(r.meta)}`) }));
       if (!fecha) {
-        const barra = el('div', { className: 'logro-barra' }), relleno = el('i');
-        relleno.style.width = Math.round(Math.max(0, Math.min(1, r.meta ? r.actual / r.meta : 0)) * 100) + '%';
+        const barra = el('div',{className:'logro-barra'}), relleno = el('i');
+        relleno.style.width = Math.round(Math.max(0,Math.min(1,r.meta ? r.actual/r.meta : 0))*100)+'%';
         barra.append(relleno); info.append(barra);
       }
-      tarjeta.append(icono, info);
+      tarjeta.append(icono,info,el('span',{className:'logro-rareza',textContent:RAREZA[rareza].label}));
       return tarjeta;
     }));
     $('logrosCuenta').textContent = `${cuentaLogros()} de ${LOGROS.length}`;
@@ -4541,14 +4604,58 @@ function objetivos(r, cfg) {
   let previos = null, pendiente = null;
   const instantanea = () => ({ aprobados: new Set(M.getState().courses.filter(aprobado).map(c => c.id)), ciclos: new Set(ciclosCompletos().map(ci => ci.id)) });
 
+  let avisoLogroTimer = null;
+  function presentarCierreCiclo(ciclo) {
+    if (!ciclo) return;
+    let dialog = $('cycleCelebrationDialog');
+    if (!dialog) {
+      dialog = document.createElement('dialog'); dialog.id = 'cycleCelebrationDialog'; dialog.className = 'cycle-celebration';
+      const content = document.createElement('div'); content.className = 'cycle-celebration-content';
+      const icon = document.createElement('div'); icon.className = 'cycle-celebration-icon'; icon.textContent = '🎓';
+      const kicker = document.createElement('span'); kicker.className = 'cycle-celebration-kicker'; kicker.textContent = 'HITO DESBLOQUEADO';
+      const heading = document.createElement('h2'); heading.className = 'cycle-celebration-title'; heading.textContent = '¡Ciclo completado!';
+      const name = document.createElement('p'); name.className = 'cycle-celebration-name';
+      const detail = document.createElement('p'); detail.className = 'cycle-celebration-detail';
+      const close = document.createElement('button'); close.type = 'button'; close.className = 'btn btn-primary cycle-celebration-close'; close.textContent = 'Seguir avanzando';
+      close.addEventListener('click', () => dialog.close());
+      content.append(icon,kicker,heading,name,detail,close); dialog.append(content); document.body.append(dialog);
+      dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    }
+    const cursos = M.getState().courses.filter(course => course.cycleId === ciclo.id);
+    const creditos = cursos.every(course => course.credits !== null) ? cursos.reduce((sum,course) => sum + (course.credits || 0),0) : null;
+    dialog.querySelector('.cycle-celebration-name').textContent = ciclo.name;
+    dialog.querySelector('.cycle-celebration-detail').textContent = cursos.length + (cursos.length === 1 ? ' curso completado' : ' cursos completados') + (creditos === null ? '' : ' · ' + new Intl.NumberFormat('es-PE').format(creditos) + ' créditos');
+    if (!dialog.open) dialog.showModal();
+  }
+  function presentarLogroEspecial(logro) {
+    if (!logro) return;
+    let notice = $('achievementCelebration');
+    if (!notice) {
+      notice = document.createElement('div'); notice.id = 'achievementCelebration'; notice.className = 'achievement-celebration';
+      notice.setAttribute('role','status'); notice.setAttribute('aria-live','polite');
+      const icon = document.createElement('span'); icon.className = 'achievement-celebration-icon';
+      const body = document.createElement('span'); body.className = 'achievement-celebration-body';
+      const kicker = document.createElement('small'); kicker.className = 'achievement-celebration-kicker';
+      const title = document.createElement('strong'); title.className = 'achievement-celebration-title';
+      const label = document.createElement('small'); label.className = 'achievement-celebration-label';
+      body.append(kicker,title,label); notice.append(icon,body); document.body.append(notice);
+    }
+    notice.querySelector('.achievement-celebration-icon').textContent = logro.icono;
+    notice.querySelector('.achievement-celebration-kicker').textContent = 'LOGRO ' + RAREZA[logro.rareza].label;
+    notice.querySelector('.achievement-celebration-title').textContent = logro.nombre;
+    notice.querySelector('.achievement-celebration-label').textContent = 'Una meta importante en tu trayectoria';
+    notice.classList.remove('visible'); void notice.offsetWidth; notice.classList.add('visible');
+    clearTimeout(avisoLogroTimer);
+    avisoLogroTimer = setTimeout(() => notice.classList.remove('visible'),4300);
+  }
   function revisar() {
     const ahora = instantanea(), mensajes = [];
-    let intensidad = 0;
+    let intensidad = 0, cicloCelebrado = null;
     if (previos) {
       const nuevos = [...ahora.aprobados].filter(id => !previos.aprobados.has(id)), ciclosNuevos = [...ahora.ciclos].filter(id => !previos.ciclos.has(id));
       if (ciclosNuevos.length === 1 && nuevos.length <= 6) {
-        const ci = M.cycles().find(c => c.id === ciclosNuevos[0]);
-        mensajes.push(`🎓 ¡Cerraste el ${ci ? ci.name : 'ciclo'}!`); intensidad = 260;
+        cicloCelebrado = M.cycles().find(c => c.id === ciclosNuevos[0]) || null;
+        mensajes.push(`🎓 ¡Cerraste el ${cicloCelebrado ? cicloCelebrado.name : 'ciclo'}!`); intensidad = 280;
       } else if (nuevos.length === 1) {
         const c = M.getState().courses.find(x => x.id === nuevos[0]);
         mensajes.push(`🎉 ¡Aprobaste ${c ? c.name : 'un curso'}!`); intensidad = 130;
@@ -4558,8 +4665,14 @@ function objetivos(r, cfg) {
     const logros = evaluarLogros();
     if (logros.length === 1) mensajes.push(`🏅 Logro desbloqueado: ${logros[0].nombre}`);
     else if (logros.length > 1) mensajes.push(`🏅 ${logros.length} logros desbloqueados`);
-    if (logros.length) intensidad = Math.max(intensidad, 110);
-    if (mensajes.length && ajustes.celebrar) { M.toast(mensajes.join('  ·  ')); confeti(intensidad); }
+    if (logros.length) intensidad = Math.max(intensidad,110);
+    const importantes = logros.filter(logro => logro.rareza === 'epico' || logro.rareza === 'legendario');
+    if (importantes.length) intensidad = Math.max(intensidad,importantes.some(logro => logro.rareza === 'legendario') ? 250 : 200);
+    if (mensajes.length && ajustes.celebrar) {
+      M.toast(mensajes.join('  ·  ')); confeti(intensidad);
+      if (cicloCelebrado) presentarCierreCiclo(cicloCelebrado);
+      else if (importantes.length) presentarLogroEspecial(importantes.sort((a,b) => (b.rareza === 'legendario' ? 2 : 1) - (a.rareza === 'legendario' ? 2 : 1))[0]);
+    }
     renderLogros(logros.map(logro => logro.id));
   }
   const programar = () => { clearTimeout(pendiente); pendiente = setTimeout(revisar, 250); };
