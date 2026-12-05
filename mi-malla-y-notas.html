@@ -5450,9 +5450,39 @@ body.a11y-sin-anim .nav-link.nav-dragging {
 @media (prefers-reduced-motion:reduce) {
   .nav-reset-order,.nav-drag-handle,.nav-link.nav-dragging { transition:none !important; animation:none !important; }
 }
+
+/* Resaltado visible mientras el elemento está bajo el puntero */
+.nav-link.nav-dragging {
+  z-index:8; position:relative; isolation:isolate; opacity:1;
+  color:var(--text);
+  background:linear-gradient(105deg,
+    color-mix(in srgb,#9b7aff 28%,var(--panel-hover)),
+    color-mix(in srgb,#6c8cff 16%,var(--panel-hover)));
+  border-color:#a78bfa;
+  outline:2px solid rgba(167,139,250,.42);
+  outline-offset:1px;
+  box-shadow:0 0 0 2px rgba(167,139,250,.18),
+    0 0 24px 6px rgba(139,92,246,.46),
+    0 12px 30px rgba(75,55,160,.32);
+  transform:scale(1.035) translateX(3px);
+  animation:nav-drag-pulse .82s ease-in-out infinite alternate;
+  cursor:grabbing;
+  will-change:transform,box-shadow;
+}
+.nav-link.nav-dragging .nav-drag-handle {
+  opacity:1; color:#c4b5fd; text-shadow:0 0 10px rgba(167,139,250,.95);
+}
+@keyframes nav-drag-pulse {
+  from { box-shadow:0 0 0 2px rgba(167,139,250,.2),0 0 17px 3px rgba(139,92,246,.36),0 10px 24px rgba(75,55,160,.25); }
+  to { box-shadow:0 0 0 3px rgba(167,139,250,.38),0 0 30px 9px rgba(139,92,246,.58),0 13px 32px rgba(75,55,160,.38); }
+}
+body.a11y-sin-anim .nav-link.nav-dragging { animation:none !important; }
+@media (prefers-reduced-motion:reduce) {
+  .nav-link.nav-dragging { animation:none !important; }
+}
 </style>
 <script>
-/* Reordenar apartados de la barra lateral con arrastrar y soltar */
+/* Reordenar apartados de la barra lateral con respuesta inmediata */
 (() => {
   'use strict';
   const nav = document.querySelector('.sidebar nav.side-nav[aria-label="Navegación principal"]');
@@ -5504,7 +5534,6 @@ body.a11y-sin-anim .nav-link.nav-dragging {
   }
 
   let pending = null;
-  let holdTimer = 0;
   let dragged = null;
   let orderChanged = false;
   let suppressClick = false;
@@ -5541,15 +5570,16 @@ body.a11y-sin-anim .nav-link.nav-dragging {
   }
 
   function finishDrag() {
-    window.clearTimeout(holdTimer);
+    if (!pending) return;
+    const didMove = pending.moved;
     if (dragged) {
       dragged.classList.remove('nav-dragging');
       dragged.removeAttribute('aria-grabbed');
       nav.classList.remove('nav-reordering');
       document.body.classList.remove('nav-reordering');
       clearHighlight();
-      if (orderChanged) {
-        saveOrder();
+      if (orderChanged) saveOrder();
+      if (didMove) {
         suppressClick = true;
         window.setTimeout(() => { suppressClick = false; }, 450);
       }
@@ -5562,30 +5592,25 @@ body.a11y-sin-anim .nav-link.nav-dragging {
 
   nav.addEventListener('pointerdown', event => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (pending) return;
     const button = event.target.closest('.nav-link[data-view]');
     if (!button || !nav.contains(button)) return;
-    pending = { button, pointerId:event.pointerId, x:event.clientX, y:event.clientY };
-    window.clearTimeout(holdTimer);
-    holdTimer = window.setTimeout(() => {
-      if (!pending) return;
-      dragged = pending.button;
-      orderChanged = false;
-      nav.classList.add('nav-reordering');
-      document.body.classList.add('nav-reordering');
-      dragged.classList.add('nav-dragging');
-      dragged.setAttribute('aria-grabbed','true');
-    }, 190);
+
+    // El elemento queda resaltado desde el primer instante del clic.
+    pending = { button, pointerId:event.pointerId, x:event.clientX, y:event.clientY, moved:false };
+    dragged = button;
+    orderChanged = false;
+    nav.classList.add('nav-reordering');
+    document.body.classList.add('nav-reordering');
+    dragged.classList.add('nav-dragging');
+    dragged.setAttribute('aria-grabbed','true');
   });
 
   document.addEventListener('pointermove', event => {
-    if (!pending || event.pointerId !== pending.pointerId) return;
-    if (!dragged) {
-      if (Math.hypot(event.clientX - pending.x, event.clientY - pending.y) > 9) {
-        window.clearTimeout(holdTimer);
-        pending = null;
-      }
-      return;
-    }
+    if (!pending || event.pointerId !== pending.pointerId || !dragged) return;
+    const deltaY = event.clientY - pending.y;
+    if (Math.abs(deltaY) < 5) return;
+    pending.moved = true;
     event.preventDefault();
     moveToPointer(event.clientY);
   }, { passive:false });
