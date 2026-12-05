@@ -5444,7 +5444,9 @@ body.nav-reordering { cursor:grabbing; user-select:none; -webkit-user-select:non
 .sidebar.collapsed .nav-drag-handle { display:none; }
 body.a11y-sin-anim .nav-reset-order,
 body.a11y-sin-anim .nav-drag-handle,
-body.a11y-sin-anim .nav-link.nav-dragging,
+body.a11y-sin-anim .nav-link.nav-dragging {
+  transition:none !important; animation:none !important;
+}
 @media (prefers-reduced-motion:reduce) {
   .nav-reset-order,.nav-drag-handle,.nav-link.nav-dragging { transition:none !important; animation:none !important; }
 }
