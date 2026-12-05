@@ -1299,6 +1299,82 @@ body.a11y-sin-anim .achievement-celebration { animation:none !important; transit
   .cycle-celebration-title { font-size:25px; }
   .achievement-celebration { right:16px; bottom:16px; }
 }
+
+
+/* ===== Intensidad de movimiento: sutil, normal y dinámico ===== */
+.ap-motion-group { max-width:760px; }
+.ap-motion-preview {
+  margin-top:14px; padding:15px 17px 12px; border:1px solid var(--stroke);
+  border-radius:14px; background:
+    radial-gradient(ellipse at 92% 15%,color-mix(in srgb,var(--primary) 12%,transparent),transparent 44%),
+    var(--panel-2); overflow:hidden; position:relative; isolation:isolate;
+  transition:border-color .28s ease,box-shadow .28s ease,background .28s ease;
+}
+.ap-motion-preview-head { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--faint); font-size:8px; font-weight:850; letter-spacing:1.4px; }
+#apMotionPreviewLevel { color:var(--primary); }
+.ap-motion-preview-main { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:13px 5px 10px; }
+.ap-motion-preview-copy { display:flex; flex-direction:column; gap:4px; }
+.ap-motion-preview-copy small { color:var(--muted); font-size:9px; font-weight:750; letter-spacing:1px; }
+.ap-motion-preview-copy strong { color:var(--text); font-size:33px; line-height:1; letter-spacing:-1.5px; font-variant-numeric:tabular-nums; }
+.ap-motion-preview-copy span { color:var(--muted); font-size:10px; }
+.ap-motion-preview-ring {
+  width:66px; height:66px; flex:none; border-radius:50%; display:grid; place-items:center;
+  background:radial-gradient(closest-side,var(--panel-2) 78%,transparent 80% 99%),conic-gradient(var(--primary) 68%,var(--stroke) 0);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 17%,transparent),0 0 17px color-mix(in srgb,var(--primary) 14%,transparent);
+  color:var(--text); font-size:12px; font-weight:850; transition:box-shadow .35s ease,transform .35s ease;
+}
+.ap-motion-preview-track { height:5px; border-radius:99px; background:var(--stroke); overflow:hidden; }
+.ap-motion-preview-track i { display:block; width:68%; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--primary),var(--success)); transform-origin:left; animation:motion-preview-fill 1.2s .1s cubic-bezier(.18,.78,.22,1) both; }
+.ap-motion-preview-note { display:block; margin-top:8px; color:var(--faint); font-size:9px; }
+.ap-motion-hint { color:var(--muted); font-size:10px; line-height:1.6; margin:9px 0 0; }
+@keyframes motion-preview-fill { from { transform:scaleX(.08); } to { transform:scaleX(1); } }
+
+body.motion-sutil:not(.a11y-sin-anim) .app-shell::before { animation-duration:42s !important; opacity:.56; }
+body.motion-sutil:not(.a11y-sin-anim) .app-shell::after { opacity:.25; transition-duration:1.4s; }
+body.motion-sutil:not(.a11y-sin-anim) .progress-hero { animation-duration:30s !important; }
+body.motion-sutil:not(.a11y-sin-anim) .progress-hero::after { opacity:.45; animation-duration:20s !important; }
+body.motion-sutil:not(.a11y-sin-anim) .hero-particles i { opacity:.18 !important; animation-duration:18s !important; }
+body.motion-sutil:not(.a11y-sin-anim) .hero-progress::before { opacity:.42; animation-duration:11s !important; }
+body.motion-sutil:not(.a11y-sin-anim) .course-card:hover { transform:translateY(-1px); box-shadow:0 4px 14px var(--course-glow); }
+body.motion-sutil:not(.a11y-sin-anim) .stat-card:hover,
+body.motion-sutil:not(.a11y-sin-anim) .setting-panel:hover { transform:translateY(-1px); box-shadow:var(--shadow); }
+body.motion-sutil:not(.a11y-sin-anim) .logro.desbloqueado .logro-icono::after { animation-duration:10s; opacity:.32; }
+body.motion-sutil:not(.a11y-sin-anim) .nav-active-track { box-shadow:0 0 5px color-mix(in srgb,var(--primary) 36%,transparent); }
+
+body.motion-normal:not(.a11y-sin-anim) .app-shell::before { animation-duration:26s; }
+body.motion-normal:not(.a11y-sin-anim) .hero-particles i { animation-duration:var(--duration,10s); }
+
+body.motion-dinamico:not(.a11y-sin-anim) .app-shell::before { animation-duration:14s !important; opacity:1; }
+body.motion-dinamico:not(.a11y-sin-anim) .app-shell::after { opacity:.72; transition-duration:.42s; }
+body.motion-dinamico:not(.a11y-sin-anim) .progress-hero { animation-duration:8s !important; box-shadow:0 20px 52px rgba(13,18,46,.38),0 0 34px color-mix(in srgb,var(--primary) 15%,transparent),inset 0 1px 0 rgba(255,255,255,.16); }
+body.motion-dinamico:not(.a11y-sin-anim) .progress-hero::after { opacity:1; animation-duration:6s !important; }
+body.motion-dinamico:not(.a11y-sin-anim) .hero-particles i { opacity:.72 !important; animation-duration:calc(var(--duration,10s) * .58) !important; }
+body.motion-dinamico:not(.a11y-sin-anim) .hero-progress::before { opacity:1; animation-duration:3.7s !important; }
+body.motion-dinamico:not(.a11y-sin-anim) .course-card:hover { transform:translateY(-5px) scale(1.012); box-shadow:0 14px 32px var(--course-glow),0 0 0 1px color-mix(in srgb,var(--course-accent) 24%,transparent); }
+body.motion-dinamico:not(.a11y-sin-anim) .stat-card:hover,
+body.motion-dinamico:not(.a11y-sin-anim) .setting-panel:hover { transform:translateY(-5px); box-shadow:var(--shadow-hover),0 0 25px color-mix(in srgb,var(--primary) 12%,transparent); }
+body.motion-dinamico:not(.a11y-sin-anim) .nav-active-track { box-shadow:0 0 13px color-mix(in srgb,var(--primary) 78%,transparent),0 0 24px color-mix(in srgb,var(--primary) 38%,transparent); }
+body.motion-dinamico:not(.a11y-sin-anim) .logro.desbloqueado .logro-icono::after { animation-duration:3.6s !important; opacity:.8; }
+body.motion-dinamico:not(.a11y-sin-anim) .ap-motion-preview { border-color:var(--stroke-bright); box-shadow:0 0 22px color-mix(in srgb,var(--primary) 16%,transparent); }
+body.motion-dinamico:not(.a11y-sin-anim) .ap-motion-preview-ring { transform:scale(1.06); box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 18%,transparent),0 0 28px color-mix(in srgb,var(--primary) 30%,transparent); }
+body.motion-dinamico:not(.a11y-sin-anim) .ap-motion-preview-track i { animation-duration:.72s; }
+
+body.a11y-sin-anim .ap-motion-preview-track i,
+body.a11y-sin-anim .app-shell::before,
+body.a11y-sin-anim .app-shell::after,
+body.a11y-sin-anim .progress-hero,.a11y-sin-anim .progress-hero::after,
+body.a11y-sin-anim .hero-particles i,
+body.a11y-sin-anim .hero-progress::before,
+body.a11y-sin-anim .logro.desbloqueado .logro-icono::after { animation:none !important; transition:none !important; }
+@media (prefers-reduced-motion:reduce) {
+  .ap-motion-preview-track i,.app-shell::before,.app-shell::after,.progress-hero,
+  .progress-hero::after,.hero-particles i,.hero-progress::before,
+  .logro.desbloqueado .logro-icono::after { animation:none !important; transition:none !important; }
+}
+@media (max-width:520px) {
+  .ap-motion-preview { padding:13px; }
+  .ap-motion-preview-copy strong { font-size:29px; }
+}
 </style>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1545,6 +1621,20 @@ body.a11y-sin-anim .achievement-celebration { animation:none !important; transit
           <section class="setting-panel wide" id="aparienciaPanel"><div class="setting-icon">◐</div><h2>Apariencia y accesibilidad</h2><p>Elige el color de la app, el tamaño de la letra y opciones para leer mejor. Los cambios se guardan en este navegador.</p>
               <div class="ap-grupo"><span class="ap-etiqueta">Color de acento</span><div id="apColores" class="ap-colores" role="radiogroup" aria-label="Color de acento"></div></div>
               <div class="ap-grupo"><span class="ap-etiqueta">Tamaño de la letra</span><div id="apEscala" class="ap-seg" role="radiogroup" aria-label="Tamaño de la letra"></div></div>
+              <div class="ap-grupo ap-motion-group">
+                <span class="ap-etiqueta">Intensidad del movimiento</span>
+                <div id="apMovimiento" class="ap-seg" role="radiogroup" aria-label="Intensidad del movimiento"></div>
+                <div class="ap-motion-preview" id="apMotionPreview">
+                  <div class="ap-motion-preview-head"><span>VISTA PREVIA</span><span id="apMotionPreviewLevel">NORMAL</span></div>
+                  <div class="ap-motion-preview-main">
+                    <div class="ap-motion-preview-copy"><small>MI PROGRESO</small><strong>68%</strong><span>Iluminación y transiciones según tu elección.</span></div>
+                    <div class="ap-motion-preview-ring"><span>68%</span></div>
+                  </div>
+                  <div class="ap-motion-preview-track"><i></i></div>
+                  <small class="ap-motion-preview-note">Ejemplo visual · no representa tus créditos reales</small>
+                </div>
+                <p class="ap-motion-hint">Sutil: discreto · Normal: equilibrado · Dinámico: más movimiento y brillo. «Reducir animaciones» siempre tiene prioridad.</p>
+              </div>
               <div class="ap-grupo ap-toggles">
                 <label class="ap-toggle"><input type="checkbox" id="apCvd"><span><strong>No depender del rojo y el verde</strong><small>Usa azul y naranja, y suma íconos (✓ / ✕) y formas a los indicadores y a los gráficos.</small></span></label>
                 <label class="ap-toggle"><input type="checkbox" id="apContraste"><span><strong>Alto contraste</strong><small>Textos y bordes más marcados para leer con menos esfuerzo.</small></span></label>
@@ -4304,7 +4394,7 @@ function objetivos(r, cfg) {
           <h2>Configuración: adapta Mi Malla a tu forma de trabajar.</h2>
           <div class="guide-grid">
             <article class="guide-card"><strong>Datos académicos</strong><p>Actualiza universidad, carrera y ciclo actual. El ciclo actual ayuda a identificar cursos que podrías adelantar.</p></article>
-            <article class="guide-card"><strong>Apariencia y accesibilidad</strong><p>Elige color de acento y tamaño de letra; activa alto contraste, reducción de animaciones, indicadores azul/naranja y celebraciones.</p></article>
+            <article class="guide-card"><strong>Apariencia y accesibilidad</strong><p>Elige color de acento, tamaño de letra e intensidad del movimiento; activa alto contraste, reducción de animaciones, indicadores azul/naranja y celebraciones.</p></article>
             <article class="guide-card"><strong>Personalizar página principal</strong><p>Decide si quieres mostrar el resumen de progreso, las estadísticas y el tablero de ciclos.</p></article>
             <article class="guide-card"><strong>Copias automáticas e historial</strong><p>Consulta las copias locales recientes y revisa versiones anteriores de datos para restaurar una clave cuando sea necesario.</p></article>
             <article class="guide-card"><strong>Notificaciones</strong><p>Activa los avisos del navegador para evaluaciones fechadas y sin nota. La app debe estar abierta para revisar los avisos.</p></article>
@@ -4403,10 +4493,12 @@ function objetivos(r, cfg) {
     { id: 'naranja', nombre: 'Naranja', oscuro: '#ff9f43', claro: '#d9680f' }
   ];
   const ESCALAS = [{ valor: 0.92, nombre: 'Pequeña' }, { valor: 1, nombre: 'Normal' }, { valor: 1.12, nombre: 'Grande' }, { valor: 1.25, nombre: 'Muy grande' }];
-  const POR_DEFECTO = { acento: 'violeta', escala: 1, cvd: false, contraste: false, sinAnim: false, celebrar: true };
+  const MOVIMIENTOS = [{ valor:'sutil', nombre:'Sutil' },{ valor:'normal', nombre:'Normal' },{ valor:'dinamico', nombre:'Dinámico' }];
+  const POR_DEFECTO = { acento: 'violeta', escala: 1, movimiento:'normal', cvd: false, contraste: false, sinAnim: false, celebrar: true };
   let ajustes = { ...POR_DEFECTO, ...leer(KEY_APARIENCIA, {}) };
   if (!(COLORES.some(c => c.id === ajustes.acento) || /^#[0-9a-f]{6}$/i.test(ajustes.acento))) ajustes.acento = 'violeta';
   if (!ESCALAS.some(e => e.valor === ajustes.escala)) ajustes.escala = 1;
+  if (!MOVIMIENTOS.some(m => m.valor === ajustes.movimiento)) ajustes.movimiento = 'normal';
 
   const reduceMovimiento = () => ajustes.sinAnim || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -4445,6 +4537,10 @@ function objetivos(r, cfg) {
     document.body.classList.toggle('a11y-cvd', !!ajustes.cvd);
     document.body.classList.toggle('a11y-contraste', !!ajustes.contraste);
     document.body.classList.toggle('a11y-sin-anim', !!ajustes.sinAnim);
+    document.body.classList.toggle('motion-sutil', ajustes.movimiento === 'sutil');
+    document.body.classList.toggle('motion-normal', ajustes.movimiento === 'normal');
+    document.body.classList.toggle('motion-dinamico', ajustes.movimiento === 'dinamico');
+    document.body.dataset.motionLevel = ajustes.movimiento;
   }
 
   function renderApariencia() {
@@ -4465,6 +4561,19 @@ function objetivos(r, cfg) {
       b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(ajustes.escala === e.valor));
       return b;
     }));
+    $('apMovimiento').replaceChildren(...MOVIMIENTOS.map(m => {
+      const b = el('button', {
+        type:'button',
+        className:'ap-seg-btn' + (ajustes.movimiento === m.valor ? ' activo' : ''),
+        textContent:m.nombre,
+        onclick:() => { ajustes.movimiento = m.valor; cambioAjustes(); }
+      });
+      b.setAttribute('role','radio');
+      b.setAttribute('aria-checked',String(ajustes.movimiento === m.valor));
+      b.setAttribute('aria-label','Movimiento ' + m.nombre);
+      return b;
+    }));
+    $('apMotionPreviewLevel').textContent = MOVIMIENTOS.find(m => m.valor === ajustes.movimiento)?.nombre.toUpperCase() || 'NORMAL';
     $('apCvd').checked = !!ajustes.cvd; $('apContraste').checked = !!ajustes.contraste;
     $('apSinAnim').checked = !!ajustes.sinAnim; $('apCelebrar').checked = !!ajustes.celebrar;
   }
@@ -4482,6 +4591,8 @@ function objetivos(r, cfg) {
     if (!ajustes.celebrar || reduceMovimiento()) return false;
     const lienzo = $('confeti'), g = lienzo && lienzo.getContext && lienzo.getContext('2d');
     if (!g) return false;
+    const escalaMovimiento = ajustes.movimiento === 'dinamico' ? 1.18 : ajustes.movimiento === 'sutil' ? 0.78 : 1;
+    cantidad = Math.max(30, Math.round(cantidad * escalaMovimiento));
     lienzo.width = window.innerWidth; lienzo.height = window.innerHeight;
     const colores = [baseAcento(), '#43d9ae', '#f6b56a', '#7bb5ff', '#f472b6', '#ffffff'];
     const piezas = Array.from({ length: cantidad }, () => ({
