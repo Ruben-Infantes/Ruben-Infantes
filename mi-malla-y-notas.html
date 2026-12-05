@@ -1129,6 +1129,121 @@ body.a11y-sin-anim .chart-box .rd-p {
     animation:none !important; transition:none !important;
   }
 }
+
+
+/* ===== Interfaz interactiva: feedback, navegación y controles ===== */
+.sidebar nav.side-nav[aria-label="Navegación principal"] { position:relative; }
+.nav-active-track {
+  position:absolute; z-index:0; top:0; left:3px; width:3px; border-radius:99px;
+  background:linear-gradient(180deg,#b7aaff,var(--primary),color-mix(in srgb,var(--primary) 35%,transparent));
+  box-shadow:0 0 9px color-mix(in srgb,var(--primary) 68%,transparent),0 0 18px color-mix(in srgb,var(--primary) 32%,transparent);
+  pointer-events:none; transition:transform .34s cubic-bezier(.2,.8,.2,1),height .28s ease;
+}
+.nav-link.active { position:relative; }
+.nav-link.active .nav-active-dot { animation:nav-dot-arrive .36s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes nav-dot-arrive { from { opacity:.15; transform:scale(.35); } to { opacity:1; transform:scale(1); } }
+.sidebar.collapsed .nav-active-track { left:2px; width:2px; }
+
+/* Controles: brillo corto y feedback táctil consistente */
+button:not(:disabled):not(.course-card):not(.nav-link) { -webkit-tap-highlight-color:transparent; }
+.btn:not(:disabled):hover,.icon-btn:hover,.close-btn:hover,.guide-close:hover,.cycle-edit:hover,
+.add-cycle-course:hover,.table-action:hover,.guide-nav button:hover,.guide-inline-action:hover,
+.ap-seg-btn:hover,.nt-chip:hover {
+  box-shadow:0 5px 18px color-mix(in srgb,var(--primary) 12%,transparent);
+}
+.btn:not(:disabled):active,.icon-btn:active,.close-btn:active,.guide-close:active,
+.cycle-edit:active,.add-cycle-course:active,.table-action:active,.guide-nav button:active,
+.guide-inline-action:active,.ap-seg-btn:active,.nt-chip:active,.nt-link:active {
+  transform:scale(.975);
+  transition-duration:.08s;
+}
+.btn-primary:hover,.icon-btn:hover,.guide-close:hover,.close-btn:hover {
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 24%,transparent),0 7px 22px color-mix(in srgb,var(--primary) 20%,transparent);
+}
+button:disabled { filter:saturate(.65); }
+
+/* Pestañas de Mis notas: indicador deslizante bajo el contenido */
+#nTabs { position:relative; isolation:isolate; }
+#nTabs .nt-chip { position:relative; z-index:1; background:transparent; }
+#nTabs .nt-chip.activa { background:transparent; color:var(--primary); border-color:transparent; }
+#nTabs .nt-tabs-indicator {
+  position:absolute; z-index:0; top:0; left:0; border:1px solid var(--stroke-bright);
+  border-radius:9px; background:linear-gradient(135deg,var(--primary-soft),color-mix(in srgb,var(--primary) 8%,var(--panel)));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 3px 13px color-mix(in srgb,var(--primary) 14%,transparent);
+  pointer-events:none; opacity:0;
+  transition:transform .34s cubic-bezier(.2,.8,.2,1),width .28s ease,height .28s ease,opacity .18s ease;
+}
+
+/* Ventanas: profundidad con escala, elevación y backdrop */
+.modal[open] { animation:modal-depth-in .34s cubic-bezier(.16,1,.3,1) both; }
+.modal::backdrop { animation:modal-backdrop-in .28s ease both; }
+@keyframes modal-depth-in {
+  from { opacity:0; transform:perspective(900px) translateY(13px) scale(.965); filter:blur(3px); }
+  to { opacity:1; transform:perspective(900px) translateY(0) scale(1); filter:blur(0); }
+}
+@keyframes modal-backdrop-in { from { opacity:0; backdrop-filter:blur(0); } to { opacity:1; backdrop-filter:blur(7px); } }
+
+/* Interruptores de apariencia: el control sigue siendo un checkbox accesible */
+.ap-toggle input[type="checkbox"] {
+  appearance:none; -webkit-appearance:none; position:relative; width:36px; height:21px; flex:0 0 36px;
+  margin:1px 0 0; border:1px solid var(--stroke-bright); border-radius:999px;
+  background:var(--stroke); cursor:pointer; accent-color:var(--primary);
+  transition:background .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.ap-toggle input[type="checkbox"]::before {
+  content:""; position:absolute; width:13px; height:13px; left:3px; top:3px;
+  border-radius:50%; background:var(--muted); box-shadow:0 1px 3px rgba(0,0,0,.22);
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),background .22s ease,box-shadow .22s ease;
+}
+.ap-toggle input[type="checkbox"]:checked {
+  background:color-mix(in srgb,var(--primary) 35%,var(--panel));
+  border-color:var(--primary); box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 10%,transparent),0 0 13px color-mix(in srgb,var(--primary) 18%,transparent);
+}
+.ap-toggle input[type="checkbox"]:checked::before {
+  background:#fff; transform:translateX(15px); box-shadow:0 0 8px color-mix(in srgb,var(--primary) 60%,transparent);
+}
+.ap-toggle:has(input[type="checkbox"]:checked) {
+  border-color:color-mix(in srgb,var(--primary) 34%,var(--stroke));
+  background:color-mix(in srgb,var(--primary) 5%,var(--panel-2));
+}
+.ap-toggle input[type="checkbox"]:focus-visible { outline:2px solid var(--ring); outline-offset:3px; }
+
+/* Insignia recién desbloqueada: destello y pulso breve, no repetitivo */
+.logro { position:relative; overflow:hidden; transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease,opacity .25s ease; }
+.logro.desbloqueado:hover { transform:translateY(-2px); box-shadow:0 8px 24px color-mix(in srgb,var(--primary) 14%,transparent); }
+.logro.logro-nuevo { animation:logro-unlock-flash .95s cubic-bezier(.2,.8,.2,1) both; }
+.logro.logro-nuevo::after {
+  content:""; position:absolute; inset:-40% auto -40% -45%; width:34%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);
+  transform:skewX(-20deg); pointer-events:none;
+  animation:logro-unlock-shine .78s .08s ease-out both;
+}
+.logro.logro-nuevo .logro-icono { animation:logro-icon-pop .62s cubic-bezier(.2,.85,.25,1) both; }
+@keyframes logro-unlock-flash {
+  0%,100% { box-shadow:0 0 0 rgba(151,122,255,0); }
+  35% { box-shadow:0 0 0 1px color-mix(in srgb,var(--primary) 32%,transparent),0 0 28px color-mix(in srgb,var(--primary) 23%,transparent); }
+}
+@keyframes logro-unlock-shine { from { left:-45%; opacity:0; } 25% { opacity:1; } to { left:125%; opacity:0; } }
+@keyframes logro-icon-pop { 0% { transform:scale(.78) rotate(-8deg); } 55% { transform:scale(1.14) rotate(5deg); } 100% { transform:scale(1) rotate(0); } }
+
+body.a11y-sin-anim .nav-active-track,
+body.a11y-sin-anim #nTabs .nt-tabs-indicator,
+body.a11y-sin-anim .modal[open],
+body.a11y-sin-anim .modal::backdrop,
+body.a11y-sin-anim .logro.logro-nuevo,
+body.a11y-sin-anim .logro.logro-nuevo::after,
+body.a11y-sin-anim .logro.logro-nuevo .logro-icono,
+body.a11y-sin-anim .ap-toggle input[type="checkbox"],
+body.a11y-sin-anim .ap-toggle input[type="checkbox"]::before {
+  animation:none !important; transition:none !important;
+}
+@media (prefers-reduced-motion:reduce) {
+  .nav-active-track,#nTabs .nt-tabs-indicator,.modal[open],.modal::backdrop,
+  .logro.logro-nuevo,.logro.logro-nuevo::after,.logro.logro-nuevo .logro-icono,
+  .ap-toggle input[type="checkbox"],.ap-toggle input[type="checkbox"]::before {
+    animation:none !important; transition:none !important;
+  }
+}
 </style>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1890,6 +2005,22 @@ window.UDEPMallaSeed = {
     $('sidebar').classList.remove('open');
     $('mobileBackdrop').hidden = true;
   }
+  function syncNavIndicator() {
+    const nav = document.querySelector('.sidebar nav.side-nav[aria-label="Navegación principal"]');
+    if (!nav) return;
+    let indicator = nav.querySelector('.nav-active-track');
+    if (!indicator) {
+      indicator = document.createElement('span');
+      indicator.className = 'nav-active-track';
+      indicator.setAttribute('aria-hidden', 'true');
+      nav.prepend(indicator);
+    }
+    const active = nav.querySelector('.nav-link.active');
+    if (!active) return;
+    const height = Math.max(18, Math.min(28, active.offsetHeight * .58));
+    indicator.style.height = height + 'px';
+    indicator.style.transform = 'translate3d(0,' + (active.offsetTop + (active.offsetHeight - height) / 2) + 'px,0)';
+  }
   function switchView(next) {
     view = next;
     document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === next + 'View'));
@@ -1897,8 +2028,10 @@ window.UDEPMallaSeed = {
     $('breadcrumbCurrent').textContent = ({ dashboard:'Mi malla', notas:'Mis notas', areas:'Analítica por áreas', catalog:'Catálogo de cursos', horario:'Mi horario', formacion:'Mi formación', settings:'Configuración' })[next] || 'Mi malla';
     hideMobile();
     if (next === 'formacion' && window.refreshFormacionSkills) window.refreshFormacionSkills();
+    if (window.requestAnimationFrame) window.requestAnimationFrame(syncNavIndicator); else syncNavIndicator();
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
+  window.addEventListener('resize', syncNavIndicator, { passive:true });
   function render() {
     renderStats(); renderAreaFilter(); renderBoard(); renderCatalog(); renderSettings();
     listeners.forEach(f => f());
@@ -2725,9 +2858,23 @@ function objetivos(r, cfg) {
   }
 
   function renderTabs() {
-    $('nTabs').replaceChildren(...delCiclo().map(c => el('button', { type: 'button', title: c.nombre, textContent: c.nombre,
+    const caja = $('nTabs');
+    const botones = delCiclo().map(c => el('button', { type: 'button', title: c.nombre, textContent: c.nombre,
       className: ['nt-chip', c.id === activoId ? 'activa' : '', semaforo(c)].filter(Boolean).join(' '),
-      onclick: () => { activoId = c.id; renderTodo(); } })));
+      onclick: () => { activoId = c.id; renderTodo(); } }));
+    caja.replaceChildren(...botones);
+    const indicador = el('span', { className:'nt-tabs-indicator' });
+    indicador.setAttribute('aria-hidden','true');
+    caja.append(indicador);
+    const mover = () => {
+      const activo = caja.querySelector('.nt-chip.activa');
+      if (!activo || !indicador.isConnected) { indicador.style.opacity = '0'; return; }
+      indicador.style.opacity = '1';
+      indicador.style.width = activo.offsetWidth + 'px';
+      indicador.style.height = activo.offsetHeight + 'px';
+      indicador.style.transform = 'translate3d(' + activo.offsetLeft + 'px,' + activo.offsetTop + 'px,0)';
+    };
+    if (window.requestAnimationFrame) window.requestAnimationFrame(mover); else mover();
   }
 
   function renderProximas() {
@@ -4367,13 +4514,13 @@ function objetivos(r, cfg) {
   }
   const cuentaLogros = () => LOGROS.filter(l => guardados.desbloqueados[l.id]).length;
 
-  function renderLogros() {
+  function renderLogros(nuevosIds = []) {
     const caja = $('logrosGrid');
     if (!caja) return;
-    const d = datosLogros();
+    const d = datosLogros(), nuevos = new Set(nuevosIds);
     caja.replaceChildren(...LOGROS.map(l => {
       const r = l.evaluar(d), fecha = guardados.desbloqueados[l.id];
-      const tarjeta = el('div', { className: 'logro' + (fecha ? ' desbloqueado' : '') }), info = el('div', { className: 'logro-info' });
+      const tarjeta = el('div', { className: 'logro' + (fecha ? ' desbloqueado' : '') + (nuevos.has(l.id) ? ' logro-nuevo' : '') }), info = el('div', { className: 'logro-info' });
       tarjeta.setAttribute('role', 'listitem');
       const icono = el('div', { className: 'logro-icono', textContent: l.icono });
       icono.setAttribute('aria-hidden', 'true');
@@ -4413,7 +4560,7 @@ function objetivos(r, cfg) {
     else if (logros.length > 1) mensajes.push(`🏅 ${logros.length} logros desbloqueados`);
     if (logros.length) intensidad = Math.max(intensidad, 110);
     if (mensajes.length && ajustes.celebrar) { M.toast(mensajes.join('  ·  ')); confeti(intensidad); }
-    renderLogros();
+    renderLogros(logros.map(logro => logro.id));
   }
   const programar = () => { clearTimeout(pendiente); pendiente = setTimeout(revisar, 250); };
 
