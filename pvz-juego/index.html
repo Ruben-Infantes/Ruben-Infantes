@@ -473,6 +473,10 @@ function drawPlantArt(type,x,y,size,fl,state){
     cx.fillStyle=type==='icesh'?'#c7f2ff':'#e8d1a2';cx.strokeStyle=type==='icesh'?'#4ab3d1':'#977744';cx.beginPath();cx.moveTo(-8,17);cx.lineTo(-7,0);cx.quadraticCurveTo(-7,-5,-3,-6);cx.lineTo(4,-6);cx.quadraticCurveTo(8,-5,8,0);cx.lineTo(9,17);cx.closePath();cx.fill();cx.stroke();
     el(0,-10,15,8,type==='icesh'?'#42b8dc':'#9e73bd',type==='icesh'?'#2484a5':'#654785');el(-5,-11,2,2,'#fff','#fff');el(4,-11,2,2,'#fff','#fff');
     if(type==='magnet'){cx.strokeStyle='#ed3345';cx.lineWidth=3;cx.beginPath();cx.moveTo(-5,-12);cx.lineTo(-5,-18);cx.lineTo(5,-18);cx.lineTo(5,-12);cx.stroke();cx.fillStyle='#4aa3df';cx.fillRect(-7,-14,4,3);cx.fillRect(3,-14,4,3);}
+  }else if(type==='bonk'){
+    stem();leaf(-10,11,-.65);leaf(10,14,.65);face(0,-4,'#77bd42',9,11);
+    cx.strokeStyle='#317b35';cx.lineWidth=4;cx.beginPath();cx.moveTo(-8,1);cx.lineTo(-14,5);cx.moveTo(8,1);cx.lineTo(14,5);cx.stroke();
+    el(-15,5,5.5,5,'#e53935','#8f2020');el(15,5,5.5,5,'#e53935','#8f2020');
   }else if(type==='lily'){
     el(0,5,16,8,'#66bb6a','#286b35');cx.fillStyle='#326d38';cx.beginPath();cx.moveTo(0,5);cx.lineTo(16,0);cx.lineTo(9,12);cx.closePath();cx.fill();cx.strokeStyle='#8fe389';cx.beginPath();cx.moveTo(0,5);cx.lineTo(-8,2);cx.moveTo(0,5);cx.lineTo(2,12);cx.stroke();
   }else if(type==='cattail'){
@@ -4499,6 +4503,1181 @@ window.Zen=(function(){
   return{init,show,hide,has,add,winDrop,waveDrop,refreshSub,challengeReward(amount){coins+=Math.max(0,Math.floor(amount||0));save();updateCoins();}};
 })();
 try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
+
+(function(){
+  var S=function(n){try{sfx(n);}catch(e){}};
+  var q=function(id){return document.getElementById(id);};
+  var icoF=function(d){return (typeof ico==='function')?ico(d):((d.ico||'')+(d.acc||''));};
+  var rowOf=function(p){return p.r!==undefined?p.r:p.row;};
+  var colOf=function(p){return p.c!==undefined?p.c:p.col;};
+  var T=(typeof tgt==='function')?tgt:function(z){return z.hp>0&&!z.air&&!z.under;};
+  var U=(typeof uid==='function')?uid:function(){return Math.random();};
+
+  /* ---------- Boinchoy: planta cuerpo a cuerpo (hecha con emojis 🥬🥊) ---------- */
+  try{
+    var _upl=updatePlant;
+    updatePlant=function(p,dt){
+      if(p.type!=='bonk'){_upl(p,dt);return;}
+      if(p.fz>0){p.fz-=dt;return;}
+      if(p.pt>0)p.pt-=dt;
+      p.st=(p.st||0)+dt;
+      if(p.st<50)return;
+      var pr=rowOf(p),pc=colOf(p),x0=pc*CW+8,x1=(pc+2)*CW-5,best=null,bd=1e9;
+      for(var i=0;i<g.zombies.length;i++){
+        var z=g.zombies[i];
+        if(z.hp<=0||!T(z)||Math.abs(z.row-pr)>1||z.x<x0||z.x>x1)continue;
+        var d=Math.abs(z.row-pr)*CW+Math.abs(z.x-(pc+1)*CW);
+        if(d<bd){bd=d;best=z;}
+      }
+      if(!best)return;
+      p.st=0;p.pt=14;best.hp-=60;
+      g.parts.push({id:U(),type:'txt',x:best.x,y:best.row*CH+CH/2-10,t:0,mt:22,txt:'💥'});
+      S('splat');
+    };
+    PD.bonk={n:'Boinchoy',short:'Boinchoy',cost:175,cd:300,hp:125,ico:'🥬',acc:'🥊',desc:'Golpea a los zombies cercanos',dmg:60,dmgLabel:'60 por golpe',range:2,
+      flavor:'El Boinchoy no habla mucho: prefiere que hablen sus puños. Entrena cada mañana golpeando las hojas del vecino.',
+      tip:'💡 Golpea a los zombies que están junto a él, también en los carriles de arriba y de abajo: 60 de daño por golpe, ¡mucho más que un guisante! Pero casi no tiene alcance, así que ponlo detrás de una Nuez y en medio de varios carriles. Su golpe ignora el escudo de los zombies con escalera. Recarga 5 s.'};
+    var ix=PTYPS.indexOf('lily');ix=ix<0?PTYPS.length-1:ix;
+    PTYPS.splice(ix+1,0,'bonk');
+    almData.plants.splice(ix+1,0,Object.assign({},PD.bonk,{key:'bonk'}));
+    if(LEVELS[2]&&LEVELS[2].reward&&LEVELS[2].reward.indexOf('bonk')<0)LEVELS[2].reward.push('bonk');
+  }catch(e){console.error('Boinchoy',e);}
+  try{
+    var _pico=plantIco;
+    plantIco=function(t,x,y,p){
+      if(t==='bonk'&&p&&p.pt>0)x+=Math.sin(p.pt/14*Math.PI)*12;
+      _pico(t,x,y,p);
+    };
+  }catch(e){}
+  /* El VS v1 (initVS) queda sin usar: lo reemplaza initVS2 (dianas, lápidas, mejor de 3 y monedas) */
+  function initVS2(){
+    var need={spawnZ:typeof spawnZ,spawnBungee:typeof spawnBungee,canPlace:typeof canPlace,placePlant:typeof placePlant,mk:typeof mk,buildBar:typeof buildBar,setMsg:typeof setMsg,setTrack:typeof setTrack,silence:typeof silence,hideModal:typeof hideModal,updateDiffUI:typeof updateDiffUI,updateAutoBtn:typeof updateAutoBtn,drawSpr:typeof drawSpr,lose:typeof lose,goMenu:typeof goMenu,startLevel:typeof startLevel,update:typeof update,render:typeof render,updatePlant:typeof updatePlant};
+    var miss=Object.keys(need).filter(function(k){return need[k]!=='function';});
+    if(typeof ZD!=='object')miss.push('ZD');
+    if(typeof Home!=='object')miss.push('Home');
+    if(miss.length){console.error('Modo VS desactivado; faltan: '+miss.join(', '));return;}
+
+    /* ---------- constantes ---------- */
+    var VS_TIME=360,BREAK_WIN=3,DIANA_HP=500,TOMB_HP=800,TOMB_MAX=3,TOMB_COL=11;
+    /* daño que le hace a la diana de su carril cada zombi que llega a la casa */
+    var DIANA_DMG={imp:50,basic:100,cone:120,pogo:150,ladder:150,buck:200,dance:150,foot:300,giant:600};
+    /* plantas que disparan solas a una lápida cuando su carril está libre */
+    var TOMB_SHOT={pea:{dmg:20,cd:90},snow:{dmg:20,cd:90},kernel:{dmg:24,cd:100}};
+    var ZDECK=['basic','cone','buck','foot','dance','pogo','ladder','bungee','giant','imp'];
+    var ZBAR=ZDECK.concat(['tomb']);
+    var ZN={basic:'Zombie',cone:'Cono',buck:'Cubo',foot:'Fútbol',dance:'Bailarín',pogo:'Pogo',ladder:'Escalera',bungee:'Colgado',giant:'Gigante',imp:'Pequeño',tomb:'Lápida'};
+    var ZC={imp:{cost:25,cd:2},basic:{cost:50,cd:3},cone:{cost:75,cd:5},ladder:{cost:100,cd:8},pogo:{cost:125,cd:9},buck:{cost:125,cd:8},dance:{cost:150,cd:12},bungee:{cost:150,cd:20},foot:{cost:200,cd:14},giant:{cost:300,cd:30},tomb:{cost:100,cd:20}};
+    var VSP={sun:{cost:50,cd:450,hp:150},pea:{cost:100,cd:450,hp:100},snow:{cost:175,cd:450,hp:100},wall:{cost:50,cd:1800,hp:800},bonk:{cost:175,cd:600,hp:100},potato:{cost:25,cd:1800,hp:100},bomb:{cost:150,cd:3000},chomp:{cost:150,cd:450,hp:150},magnet:{cost:100,cd:450,hp:100},kernel:{cost:100,cd:450,hp:100}};
+    var deck=['sun','pea','snow','wall','bonk','potato','bomb','chomp','magnet','kernel'].filter(function(k){return PD[k];});
+    var base=LEVELS[1]||LEVELS[0];
+    var VSL=Object.assign({},base,{name:'Modo VS',vs:true,rows:[0,1,2,3,4,5],cols:12,slots:10,startSun:100,sky:260,delay:0,msg:'⚔️ ¡Modo VS!',waves:[{cnt:0,ts:['basic'],ivl:100}],belt:false,boss:false,endless:false,reward:[]});
+    var dfBase=(typeof DIFFS!=='undefined'&&DIFFS&&DIFFS[0])?DIFFS[0]:DF;
+    var VS_DF=Object.assign({},dfBase,{n:'Versus',ico:'⚔️',col:'#ffb74d',hp:1,spd:1,cnt:1,ivl:1,sun:4.6,startSun:1,mowers:false});
+    var MSG={plants:'🌻 ¡Protege las dianas 🎯 durante 6 minutos! La IA suelta zombies y vive de sus lápidas 🪦',zombies:'🧟 ¡Rompe 3 dianas 🎯! Elige zombi (1–9, 0 o clic en su carta) y suéltalo a la derecha · R revive una lápida',two:'👥 Plantas: ratón · Zombies: teclado (1–9 y 0, W/S, Espacio, R)'};
+    var HINT={plants:'⚔️ VS: los zombies ganan si rompen 3 de las 6 dianas · tú ganas si aguantas 6 min · destruye las lápidas para dejarlos sin cerebros',zombies:'⚔️ VS: 1–9 y 0 eligen zombi · W/S o ↑/↓ cambian de carril · Espacio lo suelta · R revive una lápida (100 🧠)',two:'⚔️ VS 2 jugadores · Plantas: ratón · Zombies: 1–9 y 0, W/S o ↑/↓, Espacio y R (lápida)'};
+    var V={on:false,over:false,mode:'plants',ai:1,aiSel:1,boSel:3,bo:3,round:1,sc:{a:0,b:0},t:0,clk:0,brains:100,zcd:{},pcd:{},sel:'basic',lane:2,thinkZ:6,thinkP:1.5,saved:null,prevDF:null,prevAuto:null,mouseZ:false,keysZ:false,aiZ:false,aiP:false,lastLane:-1,hr:-1,rt:0,dn:{},dfl:{},brk:0,tombs:[],shots:[],fx:[],fuses:[]};
+
+    /* ---------- utilidades ---------- */
+    var fmt=function(s){s=Math.floor(s);return Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60);};
+    var cell=function(r,c){return (g.grid[r]&&g.grid[r][c])||null;};
+    var cnt=function(t){var n=0;for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){var p=cell(r,c);if(p&&p.type===t&&colOf(p)===c)n++;}return n;};
+    var inLane=function(r,t){var n=0;for(var c=0;c<COLS;c++){var p=cell(r,c);if(p&&p.type===t&&colOf(p)===c)n++;}return n;};
+    var pt=function(e){var r=cx.canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*(OX+COLS*CW)/r.width-OX,y:(e.clientY-r.top)*(ROWS*CH)/r.height};};
+    var tombAt=function(r,c){for(var i=0;i<V.tombs.length;i++){var t=V.tombs[i];if(t.row===r&&(c===undefined||t.col===c))return t;}return null;};
+    var laneHasZ=function(r){return g.zombies.some(function(z){return z.row===r&&z.hp>0&&!z.air;});};
+    var aliveRows=function(){var a=VSL.rows.filter(function(r){return V.dn[r]>0;});return a.length?a:VSL.rows.slice();};
+
+    /* ---------- lápidas de cerebros ---------- */
+    var hitTomb=function(t,d){
+      if(!t||t.hp<=0)return;
+      t.hp-=d;t.fl=8;
+      if(t.hp<=0){
+        var i=V.tombs.indexOf(t);if(i>=0)V.tombs.splice(i,1);
+        V.fx.push({x:t.col*CW+CW/2,y:t.row*CH+CH/2,t:0,mt:40,txt:'💥'});
+        S('splat');setMsg('🪦 ¡Cayó una lápida! A los zombies les llegan menos cerebros');
+      }
+    };
+    var initTombs=function(){
+      V.tombs=[];
+      VSL.rows.slice().sort(function(){return Math.random()-.5;}).slice(0,TOMB_MAX).forEach(function(r){
+        V.tombs.push({row:r,col:TOMB_COL,hp:TOMB_HP,mhp:TOMB_HP,fl:0,pt:Math.random()*240});
+      });
+    };
+    var tombFire=function(dt){
+      if(!V.tombs.length)return;
+      V.tombs.forEach(function(t){
+        if(laneHasZ(t.row))return;
+        for(var c=0;c<COLS;c++){
+          var p=cell(t.row,c);
+          if(!p||colOf(p)!==c||p.fz>0)continue;
+          var sd=TOMB_SHOT[p.type];if(!sd)continue;
+          p._vt=(p._vt||0)+dt;
+          if(p._vt>=sd.cd){
+            p._vt=0;
+            V.shots.push({row:t.row,x:c*CW+CW*.75,y:t.row*CH+CH*.42,vx:5,dmg:sd.dmg,col:p.type==='snow'?'#81d4fa':(p.type==='kernel'?'#ffd54f':'#7cc04a'),tomb:t});
+          }
+        }
+      });
+    };
+    var scanBombs=function(){
+      for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++){
+        var p=cell(r,c);
+        if(p&&p.type==='bomb'&&!p._vs){p._vs=1;V.fuses.push({r:r,c:c,at:V.clk+100});}
+      }
+    };
+
+    /* ---------- soltar zombies (humano o IA) ---------- */
+    var deploy=function(id,row){
+      var c=ZC[id];
+      if(!c||V.brains<c.cost||V.zcd[id]>0)return false;
+      if(id==='tomb'){
+        if(V.tombs.length>=TOMB_MAX)return false;
+        var free=VSL.rows.filter(function(r){return !tombAt(r)&&!cell(r,TOMB_COL);});
+        if(!free.length)return false;
+        var rr=free.indexOf(row)>=0?row:free[Math.floor(Math.random()*free.length)];
+        V.tombs.push({row:rr,col:TOMB_COL,hp:TOMB_HP,mhp:TOMB_HP,fl:0,pt:0});
+        V.fx.push({x:TOMB_COL*CW+CW/2,y:rr*CH+CH/2,t:0,mt:40,txt:'🪦'});
+      }else if(id==='bungee'){
+        if(!g.grid.some(function(rw){return rw.some(function(p){return !!p;});}))return false;
+        spawnBungee();
+      }else spawnZ(id,row,Math.random()*20);
+      V.brains-=c.cost;V.zcd[id]=c.cd;S('pop');
+      return true;
+    };
+    var WT={pea:1,snow:1.2,bonk:1.2,kernel:1.1,melon:1.4,gatling:1.6,chomp:.9,wall:.5,potato:.4,magnet:.3,sun:.2};
+    var laneThreat=function(r){var v=0;for(var c=0;c<COLS;c++){var p=cell(r,c);if(p&&colOf(p)===c)v+=(WT[p.type]||0);}return v;};
+    var aiLane=function(){
+      var rows=aliveRows().map(function(r){return{r:r,v:laneThreat(r)+Math.random()*.8};}).sort(function(a,b){return a.v-b.v;});
+      var pick=Math.random()<[.35,.6,.8][V.ai]?rows[0].r:rows[Math.floor(Math.random()*rows.length)].r;
+      if(pick===V.lastLane&&rows.length>1&&Math.random()<.6)pick=rows[1].r;
+      V.lastLane=pick;return pick;
+    };
+    var aiZombie=function(){
+      var tm=V.t,pool=[];
+      /* si le faltan lápidas y le sobran cerebros, revive una */
+      if(V.tombs.length<TOMB_MAX&&V.brains>=ZC.tomb.cost+60&&!(V.zcd.tomb>0)&&Math.random()<.6){deploy('tomb',-1);return;}
+      var add=function(id,w,from){if(tm>=from)pool.push({id:id,w:w});};
+      add('basic',6,0);add('imp',2,0);add('cone',4,12);add('pogo',3,30);add('ladder',3,45);add('buck',3,60);add('dance',2,75);add('foot',2,100);add('bungee',2,120);add('giant',1,160);
+      var ok=pool.filter(function(o){return V.brains>=ZC[o.id].cost&&!(V.zcd[o.id]>0);});
+      if(!ok.length)return;
+      if(tm>60&&Math.random()<.3&&ok.every(function(o){return ZC[o.id].cost<=75;}))return;
+      var tot=ok.reduce(function(a,o){return a+o.w;},0),r=Math.random()*tot,pick=ok[0];
+      for(var i=0;i<ok.length;i++){r-=ok[i].w;if(r<0){pick=ok[i];break;}}
+      deploy(pick.id,aiLane());
+    };
+
+    /* ---------- plantas de la IA ---------- */
+    var afford=function(t){return !!PD[t]&&g.sun>=PD[t].cost&&!(V.pcd[t]>0)&&!(g.cd&&g.cd[t]>0);};
+    var put=function(r,c,t){
+      try{
+        if(c<0||c>=L.cols||!canPlace(r,c,t))return false;
+        placePlant(r,c,t);V.pcd[t]=PD[t].cd/60;return true;
+      }catch(e){console.error(e);return false;}
+    };
+    var tryCells=function(r,cols,t){for(var i=0;i<cols.length;i++)if(put(r,cols[i],t))return true;return false;};
+    var aiPlant=function(){
+      if(Math.random()<[.35,.15,0][V.ai])return;
+      var tm=V.t,rows=VSL.rows.slice(),thr={},i,r;
+      rows.forEach(function(x){thr[x]=0;});
+      g.zombies.forEach(function(z){if(z.hp>0&&!z.air&&z.x<(COLS-1)*CW&&thr[z.row]!==undefined)thr[z.row]+=z.hp;});
+      var byThr=rows.slice().sort(function(a,b){return thr[b]-thr[a];});
+      /* 1) cereza si hay 3 o más zombies juntos */
+      if(afford('bomb')){
+        var bestN=0,bz=null;
+        g.zombies.forEach(function(z){
+          if(z.hp<=0||z.air||z.x>(COLS-2)*CW)return;
+          var n=0;g.zombies.forEach(function(o){if(o.hp>0&&!o.air&&Math.abs(o.row-z.row)<=1&&Math.abs(o.x-z.x)<CW*1.4)n++;});
+          if(n>bestN){bestN=n;bz=z;}
+        });
+        if(bz&&bestN>=3){var c0=Math.floor(bz.x/CW);if(tryCells(bz.row,[c0,c0-1,c0+1],'bomb'))return;}
+      }
+      /* 1b) cereza sobre las lápidas si hay 2 o más cerca */
+      if(afford('bomb')&&V.tombs.length>=2&&tm>30){
+        var bR=-1,bN=0;
+        rows.forEach(function(r0){var n=V.tombs.filter(function(t){return Math.abs(t.row-r0)<=1;}).length;if(n>bN){bN=n;bR=r0;}});
+        if(bN>=2&&tryCells(bR,[TOMB_COL-1],'bomb'))return;
+      }
+      /* 2) girasoles: más con el paso del tiempo */
+      var want=Math.min(8,2+Math.floor(tm/35)+(V.ai===2?1:0));
+      if(cnt('sun')<want&&afford('sun')){
+        var rs=rows.slice().sort(function(a,b){return inLane(a,'sun')-inLane(b,'sun')||Math.random()-.5;});
+        for(i=0;i<rs.length;i++)if(tryCells(rs[i],[0,1],'sun'))return;
+      }
+      /* 3) defender los carriles con más amenaza (y un tirador por carril con el tiempo) */
+      for(i=0;i<byThr.length;i++){
+        r=byThr[i];
+        var zz=thr[r]>0,sh=inLane(r,'pea')+inLane(r,'snow')+inLane(r,'kernel')+inLane(r,'bonk');
+        var nd=zz?Math.min(4,1+Math.floor(thr[r]/260)):(tm>20?1:0);
+        if(sh<nd){
+          var t='pea';
+          if(sh>=1&&afford('snow')&&!inLane(r,'snow'))t='snow';
+          else if(sh>=2&&afford('kernel'))t='kernel';
+          else if(tm>40&&zz&&sh>=1&&afford('bonk')&&!inLane(r,'bonk'))t='bonk';
+          if(afford(t)&&tryCells(r,t==='bonk'?[4,5,3,6]:[2,1,3,4],t))return;
+        }
+        if(zz&&sh>=1&&!inLane(r,'wall')&&afford('wall')&&tryCells(r,[5,6,4,7],'wall'))return;
+      }
+      /* 4) extras: carnívora contra zombies duros, magnetoseta contra metales, mina de patata */
+      var heavy=g.zombies.filter(function(o){return o.hp>600&&!o.air&&o.x<(COLS-1)*CW;})[0];
+      if(heavy&&afford('chomp')&&!inLane(heavy.row,'chomp')&&tryCells(heavy.row,[4,3,5],'chomp'))return;
+      if(afford('magnet')&&cnt('magnet')<2&&g.zombies.some(function(o){return o.hp>0&&['buck','foot','ladder','pogo'].indexOf(o.type)>=0;})){
+        if(tryCells(rows[Math.floor(Math.random()*rows.length)],[1,2],'magnet'))return;
+      }
+      if(afford('potato')&&tm>25&&Math.random()<.5&&tryCells(byThr[0],[8,7,9],'potato'))return;
+      /* 5) si sobra sol, otro tirador en el carril más flojo */
+      if(g.sun>=250){
+        var weak=rows.slice().sort(function(a,b){return inLane(a,'pea')+inLane(a,'snow')-inLane(b,'pea')-inLane(b,'snow');})[0];
+        var tt=(afford('snow')&&Math.random()<.4)?'snow':'pea';
+        if(afford(tt))tryCells(weak,[2,1,3,4,5],tt);
+      }
+    };
+
+    /* ---------- dianas, final de ronda y recompensas ---------- */
+    var breach=function(row){
+      var dmg=0,n=0;
+      g.zombies.forEach(function(z){if(z.hp>0&&z.row===row&&z.x<-12){z.hp=0;z.gone=true;dmg+=(DIANA_DMG[z.type]||100);n++;}});
+      if(!n)return;
+      if(!(V.dn[row]>0)){setMsg('🎯 Esa diana ya estaba rota');return;}
+      V.dn[row]=Math.max(0,V.dn[row]-dmg);V.dfl[row]=14;
+      S('gulp');
+      if(V.dn[row]<=0){V.brk++;setMsg('💥 ¡Rompieron una diana! ('+V.brk+'/'+BREAK_WIN+')');}
+      else setMsg('🎯 ¡Un zombi golpeó una diana!');
+    };
+    /* monedas del Jardín Zen: uso el mismo sistema de recompensas de las oleadas del Modo Infinito */
+    var give=function(n){
+      var txt='';
+      try{
+        var Z=window.Zen;
+        if(Z&&typeof Z.waveDrop==='function'&&n>0){
+          var sl=lvl,se=VSL.endless,sw=g.wave;
+          lvl=-1;VSL.endless=true;g.wave=20;
+          try{for(var i=0;i<n;i++){var r=Z.waveDrop();if(typeof r==='string'&&r)txt+=r+' ';}}
+          finally{lvl=sl;VSL.endless=se;g.wave=sw;}
+        }
+      }catch(e){console.error('recompensa Zen',e);}
+      return txt.trim();
+    };
+    var sideA=function(){return V.mode==='plants'?'p':(V.mode==='zombies'?'z':(V.round%2===1?'p':'z'));};
+    var nameA=function(){return V.mode==='two'?'Jugador 1':'Tú';};
+    var nameB=function(){return V.mode==='two'?'Jugador 2':'IA';};
+    var endBox=function(title,sub,lines,rew,done,note){
+      var b=q('vs-end');if(b)b.remove();
+      b=document.createElement('div');b.id='vs-end';b.className='vso show';
+      var h='<div class="vsp" style="text-align:center"><h2>'+title+'</h2><p>'+sub+'</p>';
+      lines.forEach(function(l){h+='<p><b>'+l+'</b></p>';});
+      h+='<p id="vs-rew" class="vsh"></p>'+(note?'<p class="vsh">'+note+'</p>':'');
+      h+='<button class="vsb" id="vs-next">'+(done?'🔄 Nueva serie':'▶️ Siguiente ronda')+'</button><button class="vsb" id="vs-menu">🏠 Menú</button></div>';
+      b.innerHTML=h;document.body.appendChild(b);
+      if(rew)q('vs-rew').textContent='🪙 '+rew;
+      q('vs-next').onclick=function(){b.remove();start(V.mode,V.ai,V.bo,!done);};
+      q('vs-menu').onclick=function(){b.remove();goMenu();};
+    };
+    var end=function(w){
+      if(V.over)return;
+      V.over=true;g.over=true;
+      try{silence();}catch(e){}
+      var aWon=(w===sideA());
+      if(aWon)V.sc.a++;else V.sc.b++;
+      var needW=V.bo===3?2:1,done=V.sc.a>=needW||V.sc.b>=needW,serieA=done&&V.sc.a>V.sc.b;
+      S(V.mode==='two'||aWon?'win':'lose');
+      var tot=VSL.rows.length;
+      var title=w==='p'?'🌻 ¡Ganan las plantas!':'🧟 ¡Ganan los zombies!';
+      var sub=w==='p'?'La casa aguantó '+fmt(V.t)+' con '+(tot-V.brk)+' de '+tot+' dianas en pie.':'Rompieron '+V.brk+' dianas a los '+fmt(V.t)+'.';
+      var lines=[];
+      if(V.bo===3)lines.push('Ronda '+V.round+' · '+nameA()+' '+V.sc.a+' – '+V.sc.b+' '+nameB());
+      if(V.mode!=='two')lines.push(aWon?'🎉 ¡Ganaste la ronda!':'😅 Esta vez ganó la IA.');
+      var rew='';
+      if(V.mode!=='two'&&aWon)rew+=give([1,1,2][V.ai])+' ';
+      if(done){
+        if(V.bo===3)lines.push(V.mode==='two'?('🏆 ¡'+(serieA?'Jugador 1':'Jugador 2')+' ganó la serie!'):(serieA?'🏆 ¡Ganaste la serie!':'🏆 La IA ganó la serie.'));
+        if(V.bo===3&&V.mode!=='two'&&serieA)rew+=give([1,2,3][V.ai])+' ';
+        if(V.mode==='two')rew+=give(1)+' ';
+      }
+      var note='';
+      if(!done&&V.mode==='two')note='Intercambien lugares: en la ronda '+(V.round+1)+' el Jugador 1 maneja '+(((V.round+1)%2===1)?'las Plantas (ratón)':'los Zombies (teclado)')+'.';
+      endBox(title,sub,lines,rew.trim(),done,note);
+    };
+
+    /* ---------- interfaz ---------- */
+    var refreshInfo=function(){
+      var e=q('vs-info');if(!e||!g)return;
+      var tot=VSL.rows.length;
+      e.innerHTML='🧠 <b>'+Math.floor(V.brains)+'</b> &nbsp; 🎯 <b>'+(tot-V.brk)+'/'+tot+'</b> &nbsp; 🪦 <b>'+V.tombs.length+'</b> &nbsp; ⏱ '+fmt(Math.max(0,VS_TIME-V.t))
+        +(V.bo===3?' &nbsp; 🏁 R'+V.round+' ('+V.sc.a+'–'+V.sc.b+')':'')
+        +(V.mode==='zombies'?' &nbsp; ☀️ IA '+Math.floor(g.sun):'');
+    };
+    var refreshZ=function(){
+      ZBAR.forEach(function(id){
+        var el=q('vz-'+id);if(!el)return;
+        var c=ZC[id],cd=V.zcd[id]>0?V.zcd[id]:0,full=(id==='tomb'&&V.tombs.length>=TOMB_MAX);
+        el.classList.toggle('sel',V.keysZ&&V.sel===id);
+        el.classList.toggle('vlow',(cd<=0&&V.brains<c.cost)||full);
+        var ov=el.querySelector('.cdov');if(ov)ov.style.height=(cd>0?Math.min(100,cd/c.cd*100):0)+'%';
+        var pr=el.querySelector('.pr');
+        if(pr){var tx=cd>0?'⏳'+Math.ceil(cd)+'s':(full?'lleno':'🧠'+c.cost);if(pr.textContent!==tx)pr.textContent=tx;}
+      });
+    };
+    var buildZbar=function(){
+      var old=q('vs-zbar');if(old)old.remove();
+      var bar=document.createElement('div');bar.id='vs-zbar';
+      ZBAR.forEach(function(id,i){
+        var isT=id==='tomb',d=isT?null:ZD[id],c=ZC[id],el=document.createElement('div');
+        el.className='vzc';el.id='vz-'+id;
+        el.title=(isT?'Revivir una lápida (R)':((d&&d.n)||ZN[id]))+' · '+c.cost+' cerebros · recarga '+c.cd+' s';
+        el.innerHTML='<div class="pi">'+(isT?'🪦':icoF(d))+'</div><div class="pn">'+ZN[id]+'</div><div class="pr">🧠'+c.cost+'</div><div class="cdov"></div><div class="vk">'+(isT?'R':((i+1)%10))+'</div>';
+        el.onclick=function(){
+          if(isT){if(!deploy('tomb',V.lane))setMsg('🪦 No se puede: faltan cerebros, ya hay 3 lápidas o aún se recarga');return;}
+          V.sel=id;S('click');refreshZ();
+        };
+        bar.appendChild(el);
+      });
+      bar.style.display=V.mode==='plants'?'none':'flex';
+      var bb=q('bossbar');
+      if(bb&&bb.parentNode)bb.parentNode.insertBefore(bar,bb);else cx.canvas.parentNode.insertBefore(bar,cx.canvas);
+    };
+    var buildInfo=function(){
+      var old=q('vs-info');if(old)old.remove();
+      var e=document.createElement('div');e.id='vs-info';
+      var sb=q('sunbox');(sb&&sb.parentNode?sb.parentNode:q('game')).appendChild(e);
+    };
+    var drawOverlay=function(){
+      if(!g)return;
+      var k=cx.canvas.width/(OX+COLS*CW);
+      cx.save();cx.setTransform(k,0,0,k,OX*k,0);
+      /* dianas: a la izquierda, donde estaría la casa */
+      VSL.rows.forEach(function(r){
+        var hp=V.dn[r],y=r*CH+CH/2,x=-22,fl=V.dfl[r]>0;
+        if(hp>0){
+          var sh=fl?(Math.random()-.5)*5:0;
+          drawSpr('🎯',32,x+sh,y-5,fl?.8:0);
+          cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(x-17,y+13,34,6);
+          cx.fillStyle=hp>300?'#7cc04a':(hp>150?'#ffd54f':'#ef5350');cx.fillRect(x-16,y+14,32*hp/DIANA_HP,4);
+        }else{
+          cx.globalAlpha=.35;drawSpr('🎯',30,x,y-5,0);cx.globalAlpha=1;
+          drawSpr('💥',20,x,y-5,0);
+        }
+      });
+      /* lápidas de cerebros */
+      V.tombs.forEach(function(t){
+        var x=t.col*CW+CW/2,y=t.row*CH+CH/2,sh=t.fl>0?(Math.random()-.5)*4:0,f=t.hp/t.mhp;
+        cx.fillStyle='rgba(190,80,230,'+(.14+.06*Math.sin(V.clk*.08+t.row)).toFixed(3)+')';
+        cx.beginPath();cx.arc(x,y+6,30,0,6.283);cx.fill();
+        drawSpr('🪦',42,x+sh,y+2,t.fl>0?.8:0);
+        cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(x-22,y+26,44,6);
+        cx.fillStyle=f>.5?'#b388ff':(f>.25?'#ffd54f':'#ef5350');cx.fillRect(x-21,y+27,42*f,4);
+      });
+      /* disparos de las plantas contra las lápidas */
+      V.shots.forEach(function(s){cx.fillStyle=s.col;cx.beginPath();cx.arc(s.x,s.y,5,0,6.283);cx.fill();});
+      /* textos flotantes */
+      cx.textAlign='center';cx.textBaseline='middle';cx.font='bold 20px sans-serif';cx.fillStyle='#fff';
+      V.fx.forEach(function(f){cx.globalAlpha=Math.max(0,1-f.t/f.mt);cx.fillText(f.txt,f.x,f.y-f.t*.7);});
+      cx.globalAlpha=1;
+      /* cursor del jugador zombi */
+      if(V.keysZ&&!g.over){
+        var row=(V.mouseZ&&V.hr>=0&&V.hr<ROWS)?V.hr:V.lane,x0=(COLS-3)*CW,y0=row*CH,a=.22+.1*Math.sin(V.clk*.2);
+        cx.fillStyle='rgba(180,70,220,'+a.toFixed(3)+')';cx.fillRect(x0,y0,3*CW,CH);
+        cx.strokeStyle='rgba(225,150,255,.95)';cx.lineWidth=3;cx.strokeRect(x0+1.5,y0+1.5,3*CW-3,CH-3);
+        var d=ZD[V.sel];
+        if(d){cx.globalAlpha=.8;drawSpr(d.ico,34,COLS*CW-34,y0+CH/2+2,0);cx.globalAlpha=1;}
+      }
+      cx.restore();
+    };
+
+    /* ---------- arrancar / salir ---------- */
+    var restore=function(){
+      q('game').classList.remove('vs-mode');
+      if(!V.on)return;
+      V.on=false;
+      if(V.saved){Object.keys(V.saved).forEach(function(k){var o=V.saved[k];if(PD[k]){PD[k].cost=o.cost;PD[k].cd=o.cd;PD[k].hp=o.hp;}});V.saved=null;}
+      if(V.prevDF){DF=V.prevDF;V.prevDF=null;}
+      if(V.prevAuto!==null&&typeof prog==='object'&&prog)prog.auto=V.prevAuto;
+      V.prevAuto=null;
+      ['vs-zbar','vs-info','vs-end'].forEach(function(id){var e=q(id);if(e)e.remove();});
+      var pb=q('pbar');if(pb)pb.style.display='';
+      try{updateDiffUI();updateAutoBtn();}catch(e){}
+    };
+    var start=function(mode,ai,bo,next){
+      restore();
+      var eb=q('vs-end');if(eb)eb.remove();
+      V.mode=mode;V.ai=ai;
+      if(next)V.round++;else{V.bo=bo||3;V.round=1;V.sc={a:0,b:0};}
+      V.t=0;V.clk=0;V.brains=100;V.zcd={};V.pcd={};V.sel='basic';V.lane=2;V.thinkZ=6;V.thinkP=1.5;V.lastLane=-1;V.over=false;V.hr=-1;V.rt=0;
+      V.aiZ=mode==='plants';V.aiP=mode==='zombies';V.mouseZ=mode==='zombies';V.keysZ=mode!=='plants';
+      V.dn={};V.dfl={};V.brk=0;V.shots=[];V.fx=[];V.fuses=[];V.tombs=[];
+      VSL.rows.forEach(function(r){V.dn[r]=DIANA_HP;V.dfl[r]=0;});
+      V.saved={};
+      deck.forEach(function(k){var o=VSP[k],d=PD[k];V.saved[k]={cost:d.cost,cd:d.cd,hp:d.hp};d.cost=o.cost;d.cd=o.cd;if(o.hp)d.hp=o.hp;});
+      V.prevDF=DF;DF=VS_DF;
+      if(V.aiP&&typeof prog==='object'&&prog){V.prevAuto=prog.auto;prog.auto=true;}   /* la IA recoge los soles sola */
+      hideModal();
+      ['seed-overlay','vsm','opts','help','zshop'].forEach(function(id){var e=q(id);if(e)e.classList.remove('show');});
+      Home.hide();
+      q('menu').style.display='none';q('game').style.display='flex';q('game').classList.add('vs-mode');
+      lvl=-2;L=VSL;paused=false;scr='game';selPicks=deck.slice();
+      mk();
+      V.on=true;
+      initTombs();
+      buildBar();buildZbar();buildInfo();
+      var zm=mode==='zombies',e;
+      if((e=q('pbar')))e.style.display=zm?'none':'';
+      if((e=q('sunbox')))e.style.display=zm?'none':'flex';
+      if((e=q('auto-btn')))e.style.display=zm?'none':'';
+      ['pb-mallet','pb-glove'].forEach(function(id){var x=q(id);if(x)x.style.display='none';});
+      ['wavebox','bossflag','bossbar'].forEach(function(id){var x=q(id);if(x)x.style.display='none';});
+      if((e=q('hints')))e.textContent=HINT[mode];
+      try{updateDiffUI();updateAutoBtn();}catch(er){}
+      var roundTxt=(V.bo===3?' · Ronda '+V.round+' de 3':'')+(mode==='two'&&V.bo===3?' · Jugador 1 = '+(sideA()==='p'?'Plantas':'Zombies'):'');
+      setMsg(MSG[mode]+roundTxt);
+      setTrack('boss');
+      if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+      refreshInfo();refreshZ();
+    };
+    var tick=function(dt){
+      if(!V.on||V.over||!g||g.over)return;
+      var s=dt/60,i;
+      V.t+=s;V.clk+=dt;
+      /* cerebros: una base que sube con el tiempo + lo que da cada lápida viva */
+      var rate=(0.7+0.012*V.t)+V.tombs.length*(0.6+0.004*V.t);
+      if(V.aiZ&&V.ai===2)rate*=1.15;
+      V.brains=Math.min(999,V.brains+rate*s);
+      Object.keys(V.zcd).forEach(function(k){if(V.zcd[k]>0)V.zcd[k]-=s;});
+      Object.keys(V.pcd).forEach(function(k){if(V.pcd[k]>0)V.pcd[k]-=s;});
+      for(i=0;i<V.tombs.length;i++){
+        var tb=V.tombs[i];
+        if(tb.fl>0)tb.fl-=dt;
+        tb.pt+=dt;
+        if(tb.pt>=300){tb.pt=0;V.fx.push({x:tb.col*CW+CW/2,y:tb.row*CH+8,t:0,mt:50,txt:'+🧠'});}
+      }
+      tombFire(dt);
+      scanBombs();
+      for(i=V.fuses.length-1;i>=0;i--){
+        var f=V.fuses[i];
+        if(V.clk>=f.at){V.fuses.splice(i,1);V.tombs.slice().forEach(function(t){if(Math.abs(t.row-f.r)<=1&&Math.abs(t.col-f.c)<=1)hitTomb(t,1000);});}
+      }
+      for(i=V.shots.length-1;i>=0;i--){
+        var sh=V.shots[i];sh.x+=sh.vx*dt;
+        if(sh.tomb.hp<=0)V.shots.splice(i,1);
+        else if(sh.x>=sh.tomb.col*CW+CW*.35){hitTomb(sh.tomb,sh.dmg);V.shots.splice(i,1);}
+      }
+      for(i=V.fx.length-1;i>=0;i--){V.fx[i].t+=dt;if(V.fx[i].t>=V.fx[i].mt)V.fx.splice(i,1);}
+      VSL.rows.forEach(function(r){if(V.dfl[r]>0)V.dfl[r]-=dt;});
+      if(V.aiZ){V.thinkZ-=s;if(V.thinkZ<=0){V.thinkZ=[2.4,1.6,1][V.ai];aiZombie();}}
+      if(V.aiP){V.thinkP-=s;if(V.thinkP<=0){V.thinkP=[1.8,1.1,.7][V.ai];aiPlant();}}
+      if(V.brk>=BREAK_WIN)end('z');else if(V.t>=VS_TIME)end('p');
+      V.rt+=dt;if(V.rt>=6){V.rt=0;refreshInfo();refreshZ();}
+    };
+
+    /* ---------- estilos y menú ---------- */
+    var st=document.createElement('style');
+    st.textContent='#vs-zbar{display:flex;gap:6px;margin-bottom:7px;flex-wrap:wrap;justify-content:center;width:100%}'
+    +'#vs-zbar .vzc{position:relative;width:62px;height:76px;border-radius:9px;border:2px solid #7b4ea3;background:linear-gradient(#5b3a7a,#33204a);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;overflow:hidden;color:#fff}'
+    +'#vs-zbar .vzc.sel{border-color:#ffd54f;box-shadow:0 0 10px #ffd54f}#vs-zbar .vzc.vlow{opacity:.5}'
+    +'#vs-zbar .vzc .pi{font-size:24px;line-height:1.1;white-space:nowrap}#vs-zbar .vzc .pn{font-size:10px;font-weight:700;margin-top:2px}'
+    +'#vs-zbar .vzc .pr{font-size:11px;font-weight:800;color:#ffb3e6}#vs-zbar .vzc .vk{position:absolute;top:2px;left:5px;font-size:10px;font-weight:800;color:#d7c3ff}'
+    +'#vs-zbar .vzc .cdov{position:absolute;left:0;top:0;width:100%;height:0;background:rgba(0,0,0,.55);pointer-events:none}'
+    +'#vs-info{color:#e6edf3;font-size:13px;white-space:nowrap;margin-left:8px}'
+    +'.vso{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:center;justify-content:center;z-index:70;padding:12px}.vso.show{display:flex}'
+    +'.vsp{background:linear-gradient(#4a3320,#2f1f12);border:3px solid #8a6a3c;border-radius:14px;padding:16px 18px;width:min(560px,96vw);max-height:92vh;overflow:auto;color:#f6e7c8;box-shadow:0 10px 40px #000a}'
+    +'.vsp h2{margin:0 0 8px;font-size:22px}.vsp p{margin:6px 0;font-size:14px;line-height:1.4}.vsp .vsh{font-size:12px;color:#f1d9a8}'
+    +'.vsx{float:right;background:none;border:0;color:#f6e7c8;font-size:20px;cursor:pointer}'
+    +'.vsb{display:block;width:100%;margin:8px 0 0;padding:11px 14px;font-size:18px;font-weight:800;color:#3b2410;background:linear-gradient(#e9d3a0,#c9a96a);border:3px solid #6e4e24;border-radius:12px;cursor:pointer;text-align:center}'
+    +'.vsb small{display:block;font-size:12px;font-weight:600;opacity:.8}.vsb:hover{filter:brightness(1.08)}'
+    +'.vsr{display:flex;gap:6px;margin:6px 0}.vsr button{flex:1;padding:7px;border-radius:9px;border:2px solid #6e4e24;background:#5a3f22;color:#f6e7c8;font-weight:700;cursor:pointer}.vsr button.on{background:#7cc04a;color:#183a0a;border-color:#3d6f1e}'
+    +'#slab.vs-slab{gap:2.4%!important;bottom:18%!important;padding:9% 6% 6%!important}'
+    +'#slab.vs-slab .stone{padding:2.2% 4%!important;font-size:clamp(12px,2.1cqw,23px)!important}'
+    +'#game.vs-mode{width:min(calc(100vw - 20px),max(280px,calc(210vh - 924px)))}'
+    +'#game.vs-mode #vs-zbar .vzc{width:56px;height:68px}'
+    +'#game.vs-mode #vs-pw .vpw{min-width:72px;padding:4px 6px}'
+    +'@media(max-width:640px){#slab.vs-slab{top:33%!important;bottom:14%!important;gap:1.2%!important;padding:10% 5% 5%!important}.vs-slab .stone{padding:1% 4%!important;font-size:15px!important}#game.vs-mode{width:min(calc(100vw - 20px),max(280px,calc(185vh - 774px)))}#game.vs-mode #vs-zbar .vzc{width:44px;height:56px}#game.vs-mode #vs-pw .vpw{min-width:62px}}';
+    document.head.appendChild(st);
+    document.body.insertAdjacentHTML('beforeend','<div class="vso" id="vsm"><div class="vsp"><button class="vsx" id="vsm-x">✕</button><h2>⚔️ Modo VS</h2>'
+    +'<p>Plantas contra zombies, como en la versión de consola. Los zombies ganan si <b>rompen suficientes dianas 🎯</b> de la izquierda (un zombi que llega a la casa golpea la diana de su carril). Las plantas ganan si aguantan el tiempo de la ronda.</p>'
+    +'<p>Los zombies se pagan con <b>cerebros 🧠</b>, y las <b>lápidas 🪦</b> de la derecha les dan más mientras sigan en pie. Las plantas las destruyen (los guisantes y el Lanzamaíz disparan solos si el carril está libre; también sirven el Boinchoy pegado a ellas y la Cereza cerca) y el zombi revive una con <b>R</b>. Las plantas usan <b>precios y recargas originales</b>, sin Mazo ni Guante. Ganar da <b>monedas del Jardín Zen</b>.</p>'
+    +'<p><b>Nivel de la IA</b></p><div class="vsr" id="vsm-ai"><button data-a="0">Fácil</button><button data-a="1" class="on">Normal</button><button data-a="2">Difícil</button></div>'
+    +'<p><b>Formato</b></p><div class="vsr" id="vsm-bo"><button data-b="1">Partida única</button><button data-b="3" class="on">Mejor de 3</button></div>'
+    +'<button class="vsb" data-m="plants">🌻 Jugar con las Plantas<small>La IA maneja a los zombies · ratón</small></button>'
+    +'<button class="vsb" data-m="zombies">🧟 Jugar con los Zombies<small>La IA maneja a las plantas · ratón o teclado</small></button>'
+    +'<button class="vsb" data-m="two">👥 2 jugadores<small>Plantas con el ratón · Zombies con el teclado (se intercambian cada ronda)</small></button>'
+    +'<p class="vsh">Zombies con teclado: <b>1–9 y 0</b> eligen zombi · <b>W/S</b> o <b>↑/↓</b> cambian de carril · <b>Espacio</b> lo suelta · <b>R</b> revive una lápida. Con ratón: elige la carta y haz clic en un carril de la derecha del jardín.</p></div></div>');
+    var vsm=q('vsm');
+    q('vsm-x').onclick=function(){vsm.classList.remove('show');};
+    vsm.onclick=function(e){if(e.target===vsm)vsm.classList.remove('show');};
+    var each=function(sel,fn){Array.prototype.forEach.call(vsm.querySelectorAll(sel),fn);};
+    each('#vsm-ai button',function(b){b.onclick=function(){V.aiSel=+b.getAttribute('data-a');each('#vsm-ai button',function(o){o.classList.toggle('on',o===b);});};});
+    each('#vsm-bo button',function(b){b.onclick=function(){V.boSel=+b.getAttribute('data-b');each('#vsm-bo button',function(o){o.classList.toggle('on',o===b);});};});
+    each('.vsb',function(b){b.onclick=function(){vsm.classList.remove('show');start(b.getAttribute('data-m'),V.aiSel,V.boSel,false);};});
+    var zb=q('b-zen')||document.querySelector('.stone');
+    if(zb&&zb.parentNode){
+      var vb=document.createElement('button');vb.className=zb.className;vb.id='b-vs';
+      vb.innerHTML='Modo VS<small>⚔️ Plantas contra zombies</small>';
+      zb.parentNode.insertBefore(vb,q('b-zen')||null);
+      zb.parentNode.classList.add('vs-slab');
+      vb.onclick=function(){vsm.classList.add('show');};
+    }else console.error('Modo VS: no encontré el menú para poner el botón');
+
+    /* ==================== AJUSTES DE PARTIDA + PODERES ==================== */
+    var SETDEF={dhp:500,dn:6,dbrk:3,thp:800,tn:3,pw:1,pcd:1,pint:1,time:360,bm:1};
+    var SET=Object.assign({},SETDEF);
+    var OPT={dhp:[250,500,750,1000,1500,2000],dn:[1,2,3,4,5,6],dbrk:[1,2,3,4,5,6],thp:[400,800,1200,1600,2400],tn:[0,1,2,3,4,5,6],pw:[0,1],pcd:[0.5,1,1.5,2],pint:[0.5,1,1.5,2],time:[180,240,300,360,480,600],bm:[0.5,0.75,1,1.25,1.5,2]};
+    var SLBL={dhp:'Vida de cada diana',dn:'Cantidad de dianas',dbrk:'Dianas que deben romper',thp:'Vida de cada lápida',tn:'Cantidad de lápidas',pw:'Poderes',pcd:'Recarga de poderes',pint:'Intensidad de poderes',time:'Duración de la ronda',bm:'Ritmo de cerebros'};
+    var SFMT=function(k,v){
+      if(k==='pw')return v?'Activados':'Desactivados';
+      if(k==='pcd'||k==='pint'||k==='bm')return '×'+v;
+      if(k==='time')return (v/60)+' min';
+      if(k==='tn'&&v===0)return '0 (sin lápidas)';
+      return String(v);
+    };
+    var optsOf=function(k){return k==='dbrk'?OPT.dbrk.filter(function(v){return v<=SET.dn;}):OPT[k];};
+    var saveSet=function(){
+      try{
+        var raw=JSON.stringify(SET);
+        if(window.storage){var pr=window.storage.set('pvz-vs-set',raw);if(pr&&pr.catch)pr.catch(function(){});}
+        else localStorage.setItem('pvz-vs-set',raw);
+      }catch(e){}
+    };
+    var refreshSetUI=function(){
+      Object.keys(SETDEF).forEach(function(k){var e=q('vss-'+k);if(e)e.textContent=SFMT(k,SET[k]);});
+    };
+    var stepSet=function(k,d){
+      var o=optsOf(k),i=o.indexOf(SET[k]);
+      if(i<0)i=0;
+      i=Math.max(0,Math.min(o.length-1,i+d));
+      SET[k]=o[i];
+      if(k==='dn'&&SET.dbrk>SET.dn)SET.dbrk=SET.dn;
+      refreshSetUI();saveSet();
+    };
+    var PRESET={pe:{dhp:1000,dn:6,dbrk:4,thp:400,tn:2},bal:{dhp:500,dn:6,dbrk:3,thp:800,tn:3},ze:{dhp:250,dn:6,dbrk:2,thp:1600,tn:4}};
+    var loadSet=function(){
+      var apply=function(o){
+        Object.keys(SETDEF).forEach(function(k){if(o&&OPT[k].indexOf(o[k])>=0)SET[k]=o[k];});
+        if(SET.dbrk>SET.dn)SET.dbrk=SET.dn;
+        refreshSetUI();
+      };
+      try{
+        if(window.storage){
+          var pr=window.storage.get('pvz-vs-set');
+          if(pr&&pr.then)pr.then(function(r){try{apply(JSON.parse(r.value));}catch(e){}}).catch(function(){});
+        }else{
+          var raw=localStorage.getItem('pvz-vs-set');
+          if(raw)apply(JSON.parse(raw));
+        }
+      }catch(e){}
+    };
+    var buildSettings=function(){
+      var first=vsm.querySelector('.vsb');if(!first)return;
+      var box=document.createElement('div');box.id='vsm-set';
+      var row=function(k){return '<div class="vst"><span class="vsl">'+SLBL[k]+'</span><button data-k="'+k+'" data-d="-1">−</button><b class="vsv" id="vss-'+k+'"></b><button data-k="'+k+'" data-d="1">+</button></div>';};
+      box.innerHTML='<p><b>⚙️ Ajustes de partida</b> <span class="vsh">(se guardan solos)</span></p>'
+        +'<div class="vsr" id="vsm-pre"><button data-p="pe">🌻 Plantas fáciles</button><button data-p="bal">⚖️ Equilibrado</button><button data-p="ze">🧟 Zombies fáciles</button></div>'
+        +'<div class="vsh2">🎯 Dianas</div>'+row('dhp')+row('dn')+row('dbrk')
+        +'<div class="vsh2">🪦 Lápidas</div>'+row('thp')+row('tn')
+        +'<div class="vsh2">✨ Poderes</div>'+row('pw')+row('pcd')+row('pint')
+        +'<div class="vsh2">⏱️ Partida</div>'+row('time')+row('bm')
+        +'<p class="vsh">Poderes de las plantas: ☀️ Lluvia de soles (+150), ❄️ Escarcha (ralentiza un carril) y 🚜 Cortacésped (arrasa un carril): haz clic en la carta y luego en el carril. Poderes de los zombies: 📢 Rugido (tecla Q) y 🌫️ Niebla en un carril (tecla E). Con menos de 6 dianas, quedan repartidas por el jardín y los carriles sin diana no importan. Más lápidas dan más cerebros a los zombies.</p>';
+      first.parentNode.insertBefore(box,first);
+      Array.prototype.forEach.call(box.querySelectorAll('button[data-k]'),function(b){b.onclick=function(){stepSet(b.getAttribute('data-k'),+b.getAttribute('data-d'));};});
+      Array.prototype.forEach.call(box.querySelectorAll('#vsm-pre button'),function(b){b.onclick=function(){var p=PRESET[b.getAttribute('data-p')];Object.keys(p).forEach(function(k){SET[k]=p[k];});refreshSetUI();saveSet();};});
+      refreshSetUI();
+    };
+    var applySet=function(){
+      BREAK_WIN=Math.max(1,Math.min(SET.dbrk,SET.dn));
+      DIANA_HP=SET.dhp;TOMB_HP=SET.thp;TOMB_MAX=SET.tn;VS_TIME=SET.time;
+    };
+    /* dianas repartidas de forma pareja entre los carriles */
+    var dianaRows=function(n){
+      var rows=VSL.rows,m=rows.length;
+      n=Math.max(1,Math.min(m,n));
+      if(n>=m)return rows.slice();
+      if(n===1)return [rows[Math.floor(m/2)]];
+      var out=[];for(var i=0;i<n;i++)out.push(rows[Math.round(i*(m-1)/(n-1))]);
+      return out;
+    };
+
+    /* ---- poderes (cada bando tiene los suyos, con recarga larga) ---- */
+    var PW={
+      rain:{side:'p',ico:'☀️',n:'Lluvia de soles',cd:75,lane:false,tip:'Suma 150 de sol'},
+      frost:{side:'p',ico:'❄️',n:'Escarcha',cd:55,lane:true,tip:'Ralentiza a los zombies de un carril durante 7 s'},
+      mower:{side:'p',ico:'🚜',n:'Cortacésped',cd:90,lane:true,tip:'Arrasa con todos los zombies de un carril'},
+      roar:{side:'z',ico:'📢',n:'Rugido',cd:60,lane:false,key:'Q',tip:'Todos los zombies corren más durante 6 s (tecla Q)'},
+      fog:{side:'z',ico:'🌫️',n:'Niebla',cd:50,lane:true,key:'E',tip:'Oculta un carril a las plantas durante 8 s (tecla E)'}
+    };
+    Object.assign(V,{pw:{},frost:{},fog:{},roar:0,mowers:[],arm:null,ha:-1,dtot:6});
+    var usePower=function(id,row){
+      var p=PW[id];
+      if(!p||!SET.pw||V.over||!g||V.pw[id]>0)return false;
+      if(p.lane&&!(row>=0&&row<ROWS))return false;
+      var k=SET.pint,W=COLS*CW,i;
+      if(id==='rain'){
+        var amt=Math.round(150*k);g.sun+=amt;
+        for(i=0;i<6;i++)V.fx.push({x:60+Math.random()*(W-120),y:20+Math.random()*50,t:0,mt:60,txt:'☀️'});
+        V.fx.push({x:W/2,y:75,t:0,mt:60,txt:'+'+amt});
+        S('sun');setMsg('☀️ ¡Lluvia de soles! +'+amt+' de sol');
+      }else if(id==='frost'){
+        V.frost[row]=Math.round(420*k);
+        V.fx.push({x:W/2,y:row*CH+CH/2,t:0,mt:50,txt:'❄️'});
+        S('pop');setMsg('❄️ ¡Escarcha en el carril '+(row+1)+'!');
+      }else if(id==='mower'){
+        V.mowers.push({row:row,x:-30,vx:7});
+        S('pop');setMsg('🚜 ¡Cortacésped de emergencia en el carril '+(row+1)+'!');
+      }else if(id==='roar'){
+        V.roar=Math.round(360*k);
+        V.fx.push({x:W/2,y:CH*2,t:0,mt:60,txt:'📢'});
+        S('gulp');setMsg('📢 ¡Rugido! Los zombies corren más');
+      }else if(id==='fog'){
+        V.fog[row]=Math.round(480*k);
+        V.fx.push({x:W/2,y:row*CH+CH/2,t:0,mt:50,txt:'🌫️'});
+        S('pop');setMsg('🌫️ ¡Niebla en el carril '+(row+1)+'!');
+      }
+      V.pw[id]=p.cd*SET.pcd;
+      refreshPower();
+      return true;
+    };
+    var activate=function(id){
+      var p=PW[id];
+      if(!p||!SET.pw||!V.on||V.over)return;
+      if(V.pw[id]>0){setMsg('⏳ '+p.n+' se está recargando ('+Math.ceil(V.pw[id])+' s)');return;}
+      if(!p.lane)usePower(id);
+      else if(p.side==='z')usePower(id,V.lane);
+      else{V.arm=(V.arm===id)?null:id;setMsg(V.arm?'🎯 Haz clic en el carril donde usar '+p.n+' (Esc o clic derecho para cancelar)':'Cancelado');}
+      refreshPower();
+    };
+    var buildPower=function(){
+      var old=q('vs-pw');if(old)old.remove();
+      if(!SET.pw)return;
+      var ids=Object.keys(PW).filter(function(id){var s=PW[id].side;return V.mode==='two'||(V.mode==='plants'&&s==='p')||(V.mode==='zombies'&&s==='z');});
+      if(!ids.length)return;
+      var bar=document.createElement('div');bar.id='vs-pw';
+      ids.forEach(function(id){
+        var p=PW[id],el=document.createElement('div');
+        el.className='vpw '+(p.side==='p'?'vpp':'vpz');el.id='vw-'+id;el.title=p.n+' · '+p.tip;
+        el.innerHTML='<div class="vpi">'+p.ico+'</div><div class="vpn">'+p.n+'</div><div class="vps">Listo</div>'+((p.key&&V.keysZ)?'<div class="vk">'+p.key+'</div>':'')+'<div class="cdov"></div>';
+        el.onclick=function(){activate(id);};
+        bar.appendChild(el);
+      });
+      var bb=q('bossbar');
+      if(bb&&bb.parentNode)bb.parentNode.insertBefore(bar,bb);else cx.canvas.parentNode.insertBefore(bar,cx.canvas);
+    };
+    var refreshPower=function(){
+      Object.keys(PW).forEach(function(id){
+        var el=q('vw-'+id);if(!el)return;
+        var cd=V.pw[id]>0?V.pw[id]:0,full=PW[id].cd*SET.pcd;
+        var ov=el.querySelector('.cdov');if(ov)ov.style.height=(cd>0?Math.min(100,cd/full*100):0)+'%';
+        var s=el.querySelector('.vps'),tx=cd>0?'⏳'+Math.ceil(cd)+'s':(V.arm===id?'Elige carril':'Listo');
+        if(s&&s.textContent!==tx)s.textContent=tx;
+        el.classList.toggle('sel',V.arm===id);
+        el.classList.toggle('vrdy',cd<=0);
+      });
+    };
+    var thrLane=function(){
+      var t={};VSL.rows.forEach(function(r){t[r]=0;});
+      g.zombies.forEach(function(z){if(z.hp>0&&!z.air&&z.x<COLS*CW&&t[z.row]!==undefined)t[z.row]+=z.hp;});
+      return t;
+    };
+    /* la IA también usa los poderes de su bando */
+    var aiPowersP=function(){
+      if(!SET.pw||Math.random()<[.5,.25,0][V.ai])return;
+      if(!(V.pw.rain>0)&&g.sun<200)usePower('rain');
+      var t=thrLane(),best=-1,bv=0;
+      VSL.rows.forEach(function(r){if(t[r]>bv){bv=t[r];best=r;}});
+      if(best<0)return;
+      if(!(V.pw.frost>0)&&bv>=500&&!(V.frost[best]>0))usePower('frost',best);
+      var near=g.zombies.some(function(z){return z.hp>0&&z.row===best&&z.x<4*CW;});
+      if(!(V.pw.mower>0)&&near&&bv>=400)usePower('mower',best);
+    };
+    var aiPowersZ=function(){
+      if(!SET.pw||Math.random()<[.5,.25,0][V.ai])return;
+      var alive=g.zombies.filter(function(z){return z.hp>0&&!z.air&&z.x<COLS*CW;}).length;
+      if(!(V.pw.roar>0)&&!(V.roar>0)&&alive>=3)usePower('roar');
+      if(!(V.pw.fog>0)&&V.t>40){
+        var t=thrLane(),best=-1,bv=0;
+        VSL.rows.forEach(function(r){if(t[r]>bv&&!(V.fog[r]>0)){bv=t[r];best=r;}});
+        if(best>=0&&bv>=300)usePower('fog',best);
+      }
+    };
+    var powerTick=function(dt){
+      var s=dt/60,i,j;
+      Object.keys(V.pw).forEach(function(k){if(V.pw[k]>0)V.pw[k]-=s;});
+      Object.keys(V.frost).forEach(function(k){if(V.frost[k]>0)V.frost[k]-=dt;});
+      Object.keys(V.fog).forEach(function(k){if(V.fog[k]>0)V.fog[k]-=dt;});
+      if(V.roar>0)V.roar-=dt;
+      /* cortacéspedes de emergencia */
+      for(i=V.mowers.length-1;i>=0;i--){
+        var m=V.mowers[i];m.x+=m.vx*dt;
+        for(j=0;j<g.zombies.length;j++){
+          var zz=g.zombies[j];
+          if(zz.hp>0&&!zz.air&&zz.row===m.row&&Math.abs(zz.x-m.x)<38){zz.hp=0;V.fx.push({x:zz.x,y:zz.row*CH+CH/2,t:0,mt:30,txt:'💥'});}
+        }
+        if(m.x>COLS*CW+80)V.mowers.splice(i,1);
+      }
+      /* escarcha (más lentos) y rugido (más rápidos): ajusto cuánto avanzó cada zombi en este paso */
+      g.zombies.forEach(function(z){
+        if(z.hp<=0)return;
+        var px=z._px;
+        if(px===undefined){z._px=z.x;return;}
+        var dx=z.x-px;
+        if(dx<0&&dx>-3){
+          var f=1;
+          if(V.frost[z.row]>0)f*=0.35;
+          if(V.roar>0)f*=1.4;
+          if(f!==1)z.x=px+dx*f;
+        }
+        z._px=z.x;
+      });
+    };
+
+    /* ---- piezas del VS que ahora usan los ajustes ---- */
+    breach=function(row){
+      var dmg=0,n=0;
+      g.zombies.forEach(function(z){if(z.hp>0&&z.row===row&&z.x<-12){z.hp=0;z.gone=true;dmg+=(DIANA_DMG[z.type]||100);n++;}});
+      if(!n)return;
+      if(V.dn[row]===undefined){setMsg('🎯 Ese carril no tiene diana');return;}
+      if(!(V.dn[row]>0)){setMsg('🎯 Esa diana ya estaba rota');return;}
+      V.dn[row]=Math.max(0,V.dn[row]-dmg);V.dfl[row]=14;
+      S('gulp');
+      if(V.dn[row]<=0){V.brk++;setMsg('💥 ¡Rompieron una diana! ('+V.brk+'/'+BREAK_WIN+')');}
+      else setMsg('🎯 ¡Un zombi golpeó una diana!');
+    };
+    refreshInfo=function(){
+      var e=q('vs-info');if(!e||!g)return;
+      var tot=V.dtot||VSL.rows.length;
+      e.innerHTML='🧠 <b>'+Math.floor(V.brains)+'</b> &nbsp; 🎯 <b>'+(tot-V.brk)+'/'+tot+'</b> <small>(romper '+BREAK_WIN+')</small> &nbsp; 🪦 <b>'+V.tombs.length+'</b> &nbsp; ⏱ '+fmt(Math.max(0,VS_TIME-V.t))
+        +(V.bo===3?' &nbsp; 🏁 R'+V.round+' ('+V.sc.a+'–'+V.sc.b+')':'')
+        +(V.mode==='zombies'?' &nbsp; ☀️ IA '+Math.floor(g.sun):'');
+    };
+    end=function(w){
+      if(V.over)return;
+      V.over=true;g.over=true;V.arm=null;
+      try{silence();}catch(e){}
+      var aWon=(w===sideA());
+      if(aWon)V.sc.a++;else V.sc.b++;
+      var needW=V.bo===3?2:1,done=V.sc.a>=needW||V.sc.b>=needW,serieA=done&&V.sc.a>V.sc.b;
+      S(V.mode==='two'||aWon?'win':'lose');
+      var tot=V.dtot||VSL.rows.length;
+      var title=w==='p'?'🌻 ¡Ganan las plantas!':'🧟 ¡Ganan los zombies!';
+      var sub=w==='p'?'La casa aguantó '+fmt(V.t)+' con '+(tot-V.brk)+' de '+tot+' dianas en pie.':'Rompieron '+V.brk+' diana'+(V.brk===1?'':'s')+' a los '+fmt(V.t)+'.';
+      var lines=[];
+      if(V.bo===3)lines.push('Ronda '+V.round+' · '+nameA()+' '+V.sc.a+' – '+V.sc.b+' '+nameB());
+      if(V.mode!=='two')lines.push(aWon?'🎉 ¡Ganaste la ronda!':'😅 Esta vez ganó la IA.');
+      var rew='';
+      if(V.mode!=='two'&&aWon)rew+=give([1,1,2][V.ai])+' ';
+      if(done){
+        if(V.bo===3)lines.push(V.mode==='two'?('🏆 ¡'+(serieA?'Jugador 1':'Jugador 2')+' ganó la serie!'):(serieA?'🏆 ¡Ganaste la serie!':'🏆 La IA ganó la serie.'));
+        if(V.bo===3&&V.mode!=='two'&&serieA)rew+=give([1,2,3][V.ai])+' ';
+        if(V.mode==='two')rew+=give(1)+' ';
+      }
+      var note='';
+      if(!done&&V.mode==='two')note='Intercambien lugares: en la ronda '+(V.round+1)+' el Jugador 1 maneja '+(((V.round+1)%2===1)?'las Plantas (ratón)':'los Zombies (teclado)')+'.';
+      endBox(title,sub,lines,rew.trim(),done,note);
+    };
+    drawOverlay=function(){
+      if(!g)return;
+      var k=cx.canvas.width/(OX+COLS*CW),W=COLS*CW;
+      cx.save();cx.setTransform(k,0,0,k,OX*k,0);
+      /* dianas: a la izquierda, donde estaría la casa */
+      VSL.rows.forEach(function(r){
+        var hp=V.dn[r];if(hp===undefined)return;
+        var y=r*CH+CH/2,x=-22,fl=V.dfl[r]>0;
+        if(hp>0){
+          var sh=fl?(Math.random()-.5)*5:0;
+          drawSpr('🎯',32,x+sh,y-5,fl?.8:0);
+          cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(x-17,y+13,34,6);
+          cx.fillStyle=hp>DIANA_HP*.6?'#7cc04a':(hp>DIANA_HP*.3?'#ffd54f':'#ef5350');cx.fillRect(x-16,y+14,32*Math.min(1,hp/DIANA_HP),4);
+        }else{
+          cx.globalAlpha=.35;drawSpr('🎯',30,x,y-5,0);cx.globalAlpha=1;
+          drawSpr('💥',20,x,y-5,0);
+        }
+      });
+      /* escarcha */
+      VSL.rows.forEach(function(r){
+        if(V.frost[r]>0){
+          cx.fillStyle='rgba(130,205,255,'+(.14+.05*Math.sin(V.clk*.1+r)).toFixed(3)+')';cx.fillRect(0,r*CH,W,CH);
+          cx.strokeStyle='rgba(180,230,255,.7)';cx.lineWidth=2;cx.strokeRect(1,r*CH+1,W-2,CH-2);
+        }
+      });
+      /* lápidas de cerebros */
+      V.tombs.forEach(function(t){
+        var x=t.col*CW+CW/2,y=t.row*CH+CH/2,sh=t.fl>0?(Math.random()-.5)*4:0,f=Math.max(0,t.hp/t.mhp);
+        cx.fillStyle='rgba(190,80,230,'+(.14+.06*Math.sin(V.clk*.08+t.row)).toFixed(3)+')';
+        cx.beginPath();cx.arc(x,y+6,30,0,6.283);cx.fill();
+        drawSpr('🪦',42,x+sh,y+2,t.fl>0?.8:0);
+        cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(x-22,y+26,44,6);
+        cx.fillStyle=f>.5?'#b388ff':(f>.25?'#ffd54f':'#ef5350');cx.fillRect(x-21,y+27,42*f,4);
+      });
+      /* cortacéspedes de emergencia */
+      V.mowers.forEach(function(m){drawSpr('🚜',42,m.x,m.row*CH+CH/2,0);});
+      /* disparos de las plantas contra las lápidas */
+      V.shots.forEach(function(s){cx.fillStyle=s.col;cx.beginPath();cx.arc(s.x,s.y,5,0,6.283);cx.fill();});
+      /* textos flotantes */
+      cx.textAlign='center';cx.textBaseline='middle';cx.font='bold 20px sans-serif';cx.fillStyle='#fff';
+      V.fx.forEach(function(f){cx.globalAlpha=Math.max(0,Math.min(1,1-f.t/f.mt));cx.fillText(f.txt,f.x,f.y-f.t*.7);});
+      cx.globalAlpha=1;
+      /* niebla: tapa el carril (casi del todo si juegas con las plantas) */
+      var fa=V.mode==='plants'?.88:(V.mode==='two'?.6:.2);
+      VSL.rows.forEach(function(r){
+        if(V.fog[r]>0){
+          var life=Math.min(1,V.fog[r]/40),gr=cx.createLinearGradient(0,0,W,0);
+          gr.addColorStop(0,'rgba(215,220,230,'+(fa*life).toFixed(3)+')');gr.addColorStop(1,'rgba(185,190,205,'+(fa*life).toFixed(3)+')');
+          cx.fillStyle=gr;cx.fillRect(0,r*CH,W,CH);
+          cx.globalAlpha=.7*life;drawSpr('🌫️',36,W/2,r*CH+CH/2,0);cx.globalAlpha=1;
+        }
+      });
+      /* rugido: borde rojo parpadeante */
+      if(V.roar>0){cx.strokeStyle='rgba(255,70,70,'+(.45+.25*Math.sin(V.clk*.5)).toFixed(3)+')';cx.lineWidth=6;cx.strokeRect(3,3,W-6,ROWS*CH-6);}
+      /* carril elegido para un poder */
+      if(V.arm&&V.ha>=0&&V.ha<ROWS){cx.fillStyle=V.arm==='frost'?'rgba(130,205,255,.3)':'rgba(255,213,79,.28)';cx.fillRect(0,V.ha*CH,W,CH);}
+      /* cursor del jugador zombi */
+      if(V.keysZ&&!g.over){
+        var row=(V.mouseZ&&V.hr>=0&&V.hr<ROWS)?V.hr:V.lane,x0=(COLS-3)*CW,y0=row*CH,a=.22+.1*Math.sin(V.clk*.2);
+        cx.fillStyle='rgba(180,70,220,'+a.toFixed(3)+')';cx.fillRect(x0,y0,3*CW,CH);
+        cx.strokeStyle='rgba(225,150,255,.95)';cx.lineWidth=3;cx.strokeRect(x0+1.5,y0+1.5,3*CW-3,CH-3);
+        var d=ZD[V.sel];
+        if(d){cx.globalAlpha=.8;drawSpr(d.ico,34,COLS*CW-34,y0+CH/2+2,0);cx.globalAlpha=1;}
+      }
+      cx.restore();
+    };
+
+    /* ---- enganches: arrancar con los ajustes, soltar poderes, IA ---- */
+    var _start=start;
+    start=function(mode,ai,bo,next){
+      applySet();
+      _start(mode,ai,bo,next);
+      if(!V.on)return;
+      var rows=dianaRows(SET.dn);
+      V.dn={};V.dfl={};rows.forEach(function(r){V.dn[r]=DIANA_HP;V.dfl[r]=0;});
+      V.dtot=rows.length;V.brk=0;
+      V.pw={};Object.keys(PW).forEach(function(id){V.pw[id]=PW[id].cd*SET.pcd*.4;});
+      V.frost={};V.fog={};V.roar=0;V.mowers=[];V.arm=null;V.ha=-1;
+      buildPower();
+      var tc=q('vz-tomb');if(tc)tc.style.display=TOMB_MAX>0?'':'none';
+      var mins=Math.round(VS_TIME/6)/10;
+      var h=q('hints');
+      if(h)h.textContent='⚔️ VS · Dianas: '+V.dtot+' (vida '+DIANA_HP+', rompen '+BREAK_WIN+') · Lápidas: '+TOMB_MAX+' (vida '+TOMB_HP+')'+(SET.pw?' · Poderes activados':'')+' · Dura '+mins+' min';
+      var msg=mode==='plants'?'🌻 ¡Protege las dianas 🎯 ('+BREAK_WIN+' rotas y pierdes) durante '+mins+' min!'
+        :(mode==='zombies'?'🧟 ¡Rompe '+BREAK_WIN+' diana'+(BREAK_WIN>1?'s':'')+' 🎯! Elige zombi (1–9, 0 o clic) y suéltalo a la derecha · R revive una lápida'
+        :'👥 Plantas: ratón · Zombies: teclado (1–9 y 0, W/S, Espacio, R'+(SET.pw?', Q, E':'')+')');
+      setMsg(msg+(V.bo===3?' · Ronda '+V.round+' de 3':'')+(mode==='two'&&V.bo===3?' · Jugador 1 = '+(sideA()==='p'?'Plantas':'Zombies'):''));
+      refreshInfo();refreshZ();
+    };
+    var _rs=restore;
+    restore=function(){
+      var was=V.on;
+      _rs();
+      if(was){var e=q('vs-pw');if(e)e.remove();V.arm=null;}
+    };
+    var _tk=tick;
+    tick=function(dt){
+      if(V.on&&!V.over&&g&&!g.over){
+        if(SET.bm!==1){   /* ritmo de cerebros ajustable */
+          var rt=(0.7+0.012*V.t)+V.tombs.length*(0.6+0.004*V.t);
+          if(V.aiZ&&V.ai===2)rt*=1.15;
+          V.brains=Math.max(0,Math.min(999,V.brains+rt*(SET.bm-1)*dt/60));
+        }
+        powerTick(dt);
+      }
+      _tk(dt);
+    };
+    var _rz=refreshZ;
+    refreshZ=function(){_rz();refreshPower();};
+    var _az=aiZombie;
+    aiZombie=function(){aiPowersZ();_az();};
+    var _ap=aiPlant;
+    aiPlant=function(){aiPowersP();_ap();};
+    var _put=put;
+    put=function(r,c,t){if(V.fog[r]>0)return false;return _put(r,c,t);};   /* la IA no puede plantar en un carril con niebla */
+
+    var st2=document.createElement('style');
+    st2.textContent='#vs-pw{display:flex;gap:6px;margin-bottom:7px;flex-wrap:wrap;justify-content:center;width:100%}'
+    +'.vpw{position:relative;min-width:88px;padding:5px 9px;border-radius:9px;border:2px solid #555;display:flex;flex-direction:column;align-items:center;cursor:pointer;user-select:none;overflow:hidden;color:#fff;font-size:11px;line-height:1.25}'
+    +'.vpw.vpp{background:linear-gradient(#2f6b2f,#1c4020);border-color:#7cc04a}.vpw.vpz{background:linear-gradient(#5b3a7a,#33204a);border-color:#b388ff}'
+    +'.vpw.sel{box-shadow:0 0 10px #ffd54f;border-color:#ffd54f}.vpw:not(.vrdy){opacity:.78}'
+    +'.vpw .vpi{font-size:22px;line-height:1.1}.vpw .vpn{font-weight:800}.vpw .vps{opacity:.9}'
+    +'.vpw .vk{position:absolute;top:2px;left:5px;font-size:10px;font-weight:800;color:#d7c3ff}'
+    +'.vpw .cdov{position:absolute;left:0;top:0;width:100%;height:0;background:rgba(0,0,0,.55);pointer-events:none}'
+    +'.vst{display:flex;align-items:center;gap:6px;margin:4px 0;font-size:13px}.vst .vsl{flex:1}'
+    +'.vst button{width:30px;height:28px;border-radius:8px;border:2px solid #6e4e24;background:#5a3f22;color:#f6e7c8;font-weight:800;cursor:pointer}'
+    +'.vst .vsv{min-width:104px;text-align:center}.vsh2{margin:8px 0 2px;font-weight:800;font-size:13px;color:#ffd54f}';
+    document.head.appendChild(st2);
+
+    /* ratón y teclado de los poderes */
+    cx.canvas.addEventListener('mousemove',function(e){if(V.on){var m=pt(e);V.ha=(m.y>=0&&m.y<ROWS*CH)?Math.floor(m.y/CH):-1;}});
+    cx.canvas.parentNode.addEventListener('click',function(e){
+      if(!V.on||!V.arm||e.target!==cx.canvas)return;
+      var m=pt(e),row=Math.floor(m.y/CH),id=V.arm;
+      e.stopPropagation();e.preventDefault();
+      V.arm=null;
+      if(row>=0&&row<ROWS)usePower(id,row);
+      refreshPower();
+    },true);
+    cx.canvas.addEventListener('contextmenu',function(e){if(V.on&&V.arm){V.arm=null;e.preventDefault();setMsg('Cancelado');refreshPower();}});
+    document.addEventListener('keydown',function(e){
+      if(!V.on||V.over||paused||scr!=='game')return;
+      var tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;
+      if(e.key==='Escape'&&V.arm){V.arm=null;setMsg('Cancelado');refreshPower();return;}
+      if(!V.keysZ||!SET.pw)return;
+      var k=e.key;
+      if(k==='q'||k==='Q'){activate('roar');e.preventDefault();}
+      else if(k==='e'||k==='E'){activate('fog');e.preventDefault();}
+    });
+    /* ---- zombies nuevos (carrito de nieve, trineo y catapultero) + línea que limita a las plantas ---- */
+    var baseZ=ZD.basic||ZD.cone||ZD.buck;
+    var mkZ=function(id,o){ZD[id]=Object.assign({},baseZ,o);};
+    mkZ('cart',{n:'Carrito de nieve',short:'Carrito',ico:'🛻',acc:'❄️',hp:700,
+      desc:'Aplasta las plantas que toca',
+      tip:'💡 Avanza más rápido que un zombi normal y aplasta al instante cada planta que toca, pero cada planta aplastada le quita 150 de vida. Sacrifica una planta barata (una mina o una Nuez) para frenarlo, o remátalo antes de que llegue.',
+      flavor:'Lo armó un zombi aburrido con una pila de nieve y un carrito de supermercado oxidado.'});
+    mkZ('sled',{n:'Trineo zombi',short:'Trineo',ico:'🛷',acc:'',hp:320,
+      desc:'Trae 4 zombies a toda velocidad',
+      tip:'💡 Es muy rápido y lleva 4 zombies encima. Al chocar con la primera planta la destruye, el trineo se rompe y los 4 zombies se bajan ahí mismo. Si lo destruyes antes de que llegue, se bajan donde esté.',
+      flavor:'Cuatro zombies, un trineo y cero frenos. Nadie quiso sentarse adelante.'});
+    mkZ('catap',{n:'Zombi catapultero',short:'Catapulta',ico:'🏗️',acc:'🥌',hp:400,
+      desc:'Lanza piedras de hielo a las plantas',
+      tip:'💡 Avanza lento y se detiene a unas 5 casillas de tu primera planta del carril. Desde ahí lanza una piedra de curling cada 3 s que ignora las defensas (70 de daño). Hay que destruirlo o aguantar el daño.',
+      flavor:'Aprendió a apuntar viendo curling por la tele, y se nota.'});
+    ZC.cart={cost:175,cd:18};ZC.sled={cost:250,cd:20};ZC.catap={cost:150,cd:14};
+    ZN.cart='Carrito';ZN.sled='Trineo';ZN.catap='Catapulta';
+    DIANA_DMG.cart=400;DIANA_DMG.sled=500;DIANA_DMG.catap=200;
+    ZDECK.push('cart','sled','catap');
+    ZBAR=ZDECK.concat(['tomb']);
+    var NKEY={cart:'C',sled:'T',catap:'K'};
+    try{
+      if(typeof almData==='object'&&almData&&Array.isArray(almData.zombies)){
+        ['cart','sled','catap'].forEach(function(id){almData.zombies.push(Object.assign({},ZD[id],{key:id}));});
+      }
+    }catch(e){}
+
+    /* ajuste nuevo: línea que limita hasta dónde pueden plantar las plantas */
+    SETDEF.lim=12;SET.lim=12;OPT.lim=[4,5,6,7,8,9,10,12];SLBL.lim='Límite de plantas (línea)';
+    var _sf=SFMT;
+    SFMT=function(k,v){if(k==='lim')return v>=COLS?'Sin límite':'Hasta la columna '+v+' de '+COLS;return _sf(k,v);};
+    Object.assign(V,{stones:[],sleds:[],lim:12});
+
+    /* comportamiento de los zombies nuevos (solo cuando se juega el VS) */
+    var VMUL={cart:1.7,sled:3.9,catap:0.85},BASE_V=0.22;
+    var front=function(z){
+      var c=Math.floor((z.x-10)/CW);
+      if(c<0||c>=COLS)return null;
+      var p=cell(z.row,c);
+      return (p&&p.hp>0&&!p._cr)?p:null;
+    };
+    var release=function(s){
+      s._rel=1;
+      for(var k=0;k<4;k++){
+        var xx=s.x+21-k*14;
+        try{
+          spawnZ('basic',s.row,0,xx);
+          var nz=g.zombies[g.zombies.length-1];
+          if(nz&&nz.type==='basic')nz.x=xx;
+        }catch(e){console.error(e);}
+      }
+      V.fx.push({x:s.x,y:s.row*CH+CH/2,t:0,mt:40,txt:'💥'});S('splat');
+    };
+    var zoTick=function(dt){
+      var i,z;
+      for(i=0;i<g.zombies.length;i++){
+        z=g.zombies[i];
+        var m=VMUL[z.type];
+        if(!m||z.hp<=0)continue;
+        if(z.type==='sled'&&V.sleds.indexOf(z)<0)V.sleds.push(z);
+        var px=z._px;
+        if(px===undefined){z._px=z.x;continue;}
+        var dx=z.x-px;
+        if(z.type==='catap'){
+          /* se planta a unas 5 casillas de la planta más cercana de su carril y lanza piedras */
+          var tp=null,tc=-1,c;
+          for(c=COLS-1;c>=0;c--){var pp=cell(z.row,c);if(pp&&pp.hp>0&&c*CW+CW/2<z.x-20){tp=pp;tc=c;break;}}
+          if(tp&&z.x-(tc*CW+CW/2)<=5.4*CW){
+            z.x=px;
+            z._cd=(z._cd===undefined?90:z._cd)-dt;
+            if(z._cd<=0){
+              z._cd=190;
+              V.stones.push({x0:z.x-8,y0:z.row*CH+CH/2-26,x1:tc*CW+CW/2,y1:z.row*CH+CH/2-8,t:0,mt:55,tgt:tp,dmg:70});
+              S('pop');
+            }
+          }else if(dx<0&&dx>-3)z.x=px+dx*m;
+        }else{
+          /* carrito y trineo: aplastan la planta que tocan y no se frenan */
+          var p=front(z);
+          if(p){
+            p._cr=1;p.hp=0;
+            V.fx.push({x:z.x,y:z.row*CH+CH/2,t:0,mt:30,txt:'💥'});S('splat');
+            if(z.type==='cart')z.hp-=150;else z.hp=0;
+          }
+          if(z.hp>0){
+            if(dx<0&&dx>-3)z.x=px+dx*m;
+            else if(dx>-0.0001)z.x=px-BASE_V*m*dt;
+            if((V.clk|0)%24<dt)V.fx.push({x:z.x+26,y:z.row*CH+CH/2+10,t:0,mt:40,txt:'❄️'});
+          }
+        }
+      }
+      /* trineo destruido: se bajan sus 4 zombies donde esté */
+      for(i=V.sleds.length-1;i>=0;i--){
+        var s=V.sleds[i];
+        if(s.hp<=0||g.zombies.indexOf(s)<0){
+          if(!s._rel&&s.x>-12)release(s);
+          V.sleds.splice(i,1);
+        }
+      }
+      /* piedras del catapultero en el aire */
+      for(i=V.stones.length-1;i>=0;i--){
+        var sn=V.stones[i];sn.t+=dt;
+        if(sn.t>=sn.mt){
+          if(sn.tgt&&sn.tgt.hp>0){sn.tgt.hp-=sn.dmg;V.fx.push({x:sn.x1,y:sn.y1,t:0,mt:30,txt:'💥'});S('splat');}
+          V.stones.splice(i,1);
+        }
+      }
+    };
+    var drawNZ=function(){
+      if(!g)return;
+      var k=cx.canvas.width/(OX+COLS*CW),W=COLS*CW;
+      cx.save();
+      try{
+        cx.setTransform(k,0,0,k,OX*k,0);
+        /* línea que limita a las plantas */
+        if(V.lim<COLS){
+          var lx=V.lim*CW;
+          cx.fillStyle='rgba(255,60,60,.07)';cx.fillRect(lx,0,W-lx,ROWS*CH);
+          cx.setLineDash([10,8]);cx.strokeStyle='rgba(255,90,90,.95)';cx.lineWidth=3;
+          cx.beginPath();cx.moveTo(lx,0);cx.lineTo(lx,ROWS*CH);cx.stroke();
+          cx.setLineDash([]);
+          for(var r=0;r<ROWS;r++)drawSpr('🚧',20,lx,r*CH+14,0);
+        }
+        /* pasajeros del trineo y conductor del carrito */
+        g.zombies.forEach(function(z){
+          if(z.hp<=0||(V.fog[z.row]>0&&V.mode!=='zombies'))return;
+          var y=z.row*CH+CH/2;
+          if(z.type==='sled'){for(var j=0;j<4;j++)drawSpr('🧟',15,z.x-22+j*14,y-20,0);}
+          else if(z.type==='cart')drawSpr('🧟',18,z.x+2,y-26,0);
+        });
+        /* piedras en el aire */
+        V.stones.forEach(function(s){
+          var u=s.t/s.mt;
+          drawSpr('🥌',22,s.x0+(s.x1-s.x0)*u,s.y0+(s.y1-s.y0)*u-Math.sin(Math.PI*u)*70,0);
+        });
+      }finally{cx.restore();}
+    };
+    var _do=drawOverlay;
+    drawOverlay=function(){_do();try{drawNZ();}catch(e){}};
+    var _tk3=tick;
+    tick=function(dt){
+      if(V.on&&!V.over&&g&&!g.over){try{zoTick(dt);}catch(e){console.error('zombies nuevos',e);}}
+      _tk3(dt);
+    };
+    var _bz=buildZbar;
+    buildZbar=function(){
+      _bz();
+      Object.keys(NKEY).forEach(function(id){var el=q('vz-'+id),vk=el&&el.querySelector('.vk');if(vk)vk.textContent=NKEY[id];});
+    };
+    var _st3=start;
+    start=function(mode,ai,bo,next){
+      _st3(mode,ai,bo,next);
+      if(!V.on)return;
+      V.lim=SET.lim;V.stones=[];V.sleds=[];
+      var h=q('hints');
+      if(h&&V.lim<COLS)h.textContent+=' · 🚧 Plantas solo hasta la columna '+V.lim;
+    };
+    /* la IA también suelta los zombies nuevos, cada vez más tarde en la partida */
+    var aiNewZ=function(){
+      var tm=V.t,pool=[];
+      if(tm>=55)pool.push({id:'catap',w:3});
+      if(tm>=75)pool.push({id:'cart',w:3});
+      if(tm>=95)pool.push({id:'sled',w:2});
+      var ok=pool.filter(function(o){return V.brains>=ZC[o.id].cost&&!(V.zcd[o.id]>0);});
+      if(!ok.length)return false;
+      var tot=ok.reduce(function(a,o){return a+o.w;},0),r=Math.random()*tot,pick=ok[0];
+      for(var i=0;i<ok.length;i++){r-=ok[i].w;if(r<0){pick=ok[i];break;}}
+      return deploy(pick.id,aiLane());
+    };
+    var _az2=aiZombie;
+    aiZombie=function(){if(V.brains>=140&&Math.random()<.3&&aiNewZ())return;_az2();};
+    /* la línea: nadie (ni tú ni la IA) puede plantar más allá */
+    try{
+      var _cpl=canPlace;
+      canPlace=function(r,c){if(V.on&&V.lim<COLS&&c>=V.lim)return false;return _cpl.apply(this,arguments);};
+    }catch(e){console.error(e);}
+    cx.canvas.addEventListener('click',function(e){
+      if(!V.on||V.over||(V.keysZ&&V.mouseZ)||V.lim>=COLS)return;
+      var m=pt(e);
+      if(m.x>=V.lim*CW&&m.x<COLS*CW&&g.sel)setMsg('🚧 Solo se puede plantar a la izquierda de la línea roja');
+    });
+    /* teclas de los zombies nuevos (eligen la carta; Espacio la suelta) */
+    document.addEventListener('keydown',function(e){
+      if(!V.on||V.over||paused||scr!=='game'||!V.keysZ)return;
+      var tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;
+      var id=({c:'cart',t:'sled',k:'catap'})[String(e.key).toLowerCase()];
+      if(id){V.sel=id;refreshZ();e.preventDefault();}
+    });
+
+    loadSet();buildSettings();
+
+    /* fila nueva en los ajustes: límite de plantas (y una nota sobre los zombies nuevos) */
+    (function(){
+      var box=q('vsm-set');if(!box)return;
+      var ref=null;
+      Array.prototype.forEach.call(box.querySelectorAll('.vsh2'),function(h){if(h.textContent.indexOf('Poderes')>=0)ref=h;});
+      var h2=document.createElement('div');h2.className='vsh2';h2.textContent='🚧 Jardín';
+      var rw=document.createElement('div');rw.className='vst';
+      rw.innerHTML='<span class="vsl">'+SLBL.lim+'</span><button data-k="lim" data-d="-1">−</button><b class="vsv" id="vss-lim"></b><button data-k="lim" data-d="1">+</button>';
+      if(ref){box.insertBefore(h2,ref);box.insertBefore(rw,ref);}else{box.appendChild(h2);box.appendChild(rw);}
+      Array.prototype.forEach.call(rw.querySelectorAll('button'),function(b){b.onclick=function(){stepSet('lim',+b.getAttribute('data-d'));};});
+      var note=document.createElement('p');note.className='vsh';
+      note.textContent='🚧 La línea roja marca hasta dónde pueden plantar las plantas (tú y la IA); lo que queda a su derecha no se puede usar. Zombies nuevos: 🛻 Carrito de nieve (tecla C), 🛷 Trineo con 4 zombies (T) y 🏗️ Catapultero (K).';
+      box.appendChild(note);
+      refreshSetUI();
+    })();
+
+    /* ---------- ratón y teclado ---------- */
+    cx.canvas.addEventListener('mousemove',function(e){if(V.on&&V.mouseZ){var m=pt(e);V.hr=(m.x>=(COLS-4)*CW)?Math.floor(m.y/CH):-1;}});
+    cx.canvas.addEventListener('click',function(e){
+      if(!V.on||V.over||paused||!V.mouseZ)return;
+      var m=pt(e);
+      if(m.x<(COLS-4)*CW)return;
+      var row=Math.floor(m.y/CH);
+      if(row<0||row>=ROWS)return;
+      V.lane=row;
+      if(!deploy(V.sel,row))setMsg('🧠 Faltan cerebros o ese zombi aún se está recargando');
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&vsm.classList.contains('show')){vsm.classList.remove('show');return;}
+      if(!V.on||V.over||paused||scr!=='game'||!V.keysZ)return;
+      var tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;
+      var k=e.key;
+      if(k.length===1&&k>='0'&&k<='9'){var i=(+k+9)%10;if(ZDECK[i]){V.sel=ZDECK[i];refreshZ();}e.preventDefault();return;}
+      if(k==='r'||k==='R'){if(!deploy('tomb',V.lane))setMsg('🪦 No se puede: faltan cerebros, ya hay 3 lápidas o aún se recarga');e.preventDefault();return;}
+      if(k==='ArrowUp'||k==='w'||k==='W'){V.lane=(V.lane+ROWS-1)%ROWS;e.preventDefault();}
+      else if(k==='ArrowDown'||k==='s'||k==='S'){V.lane=(V.lane+1)%ROWS;e.preventDefault();}
+      else if(k===' '||k==='Enter'){if(!deploy(V.sel,V.lane))setMsg('🧠 Faltan cerebros o ese zombi aún se está recargando');e.preventDefault();}
+    });
+    document.addEventListener('keyup',function(e){if(V.on&&V.keysZ&&e.key===' ')e.preventDefault();});
+
+    /* ---------- enganches al motor ---------- */
+    try{var _upd=update;update=function(dt){_upd(dt);if(V.on)tick(dt);};}catch(e){console.error(e);}
+    try{var _rnd=render;render=function(){_rnd();if(V.on)drawOverlay();};}catch(e){console.error(e);}
+    try{var _lose=lose;lose=function(row){if(V.on){breach(row);return;}_lose(row);};}catch(e){console.error(e);}
+    try{var _cp=canPlace;canPlace=function(r,c){if(V.on&&tombAt(r,c))return false;return _cp.apply(this,arguments);};}catch(e){console.error(e);}
+    try{
+      var _upl2=updatePlant;
+      updatePlant=function(p,dt){
+        _upl2(p,dt);
+        /* el Boinchoy también golpea las lápidas pegadas a él cuando no tiene zombies cerca */
+        if(!V.on||V.over||p.type!=='bonk'||p.fz>0||!(p.st>=50))return;
+        var pr=rowOf(p),pc=colOf(p),x0=pc*CW+8,x1=(pc+2)*CW-5;
+        for(var i=0;i<V.tombs.length;i++){
+          var t=V.tombs[i];
+          if(Math.abs(t.row-pr)<=1&&t.col*CW<=x1&&(t.col+1)*CW>=x0){p.st=0;p.pt=14;hitTomb(t,60);S('splat');return;}
+        }
+      };
+    }catch(e){console.error(e);}
+    try{var _gm=goMenu;goMenu=function(){restore();_gm();};}catch(e){console.error(e);}
+    try{
+      var _sl=startLevel;
+      startLevel=function(i){
+        if(V.on&&i!=='inf'&&!LEVELS[i]){start(V.mode,V.ai,V.bo,false);return;}   /* "Reiniciar" dentro del VS */
+        restore();_sl(i);
+      };
+    }catch(e){console.error(e);}
+  }
+  try{initVS2();}catch(e){console.error('Modo VS',e);}
+})();
 const _goMenu=goMenu;goMenu=function(){_goMenu();Home.show('home');};
 const _startLevel=startLevel;startLevel=function(i){Home.hide();_startLevel(i);};
 const _renderMenu=renderMenu;renderMenu=function(){_renderMenu();Home.refresh();};
