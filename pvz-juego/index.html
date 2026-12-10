@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#136a34">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#0d1117;display:flex;flex-direction:column;align-items:center;padding:10px;font-family:'Segoe UI',Arial,sans-serif;min-height:100vh;user-select:none}
@@ -99,11 +102,12 @@ h1{color:#4CAF50;font-size:18px;margin-bottom:8px;text-shadow:0 0 8px #4CAF5066}
 #plate{position:absolute;left:2.5%;bottom:2.2%;z-index:3}
 .chip{font-family:'Segoe UI',Arial,sans-serif;font-size:11px;font-size:clamp(9px,1.25cqw,14px);font-weight:800;letter-spacing:.04em;color:#eef1f3;background:linear-gradient(#a9b3ba,#7a868e);border:2px solid #4b565d;border-radius:10px;padding:.5em .9em;cursor:pointer;text-shadow:0 1px 0 rgba(0,0,0,.45);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 3px 0 #3b454b,0 6px 10px rgba(0,0,0,.4);transition:transform .12s,filter .12s}
 .chip:hover{transform:translateY(-2px);filter:brightness(1.12)}
-#pots{position:absolute;right:3%;bottom:2.2%;width:34%;display:flex;justify-content:space-evenly;align-items:flex-end;z-index:3}
+#pots{position:absolute;right:3%;bottom:2.2%;width:46%;display:flex;justify-content:space-evenly;align-items:flex-end;z-index:3}
 .pot{display:flex;flex-direction:column;align-items:center;width:84px;width:clamp(64px,11.5cqw,124px);background:none;border:none;padding:0;cursor:pointer;transition:transform .15s}
 .pot:hover{transform:translateY(-5px)}
 .pot .fl{font-size:28px;font-size:clamp(18px,3.5cqw,40px);line-height:1;margin-bottom:-.12em;transform-origin:50% 100%;animation:sway 3.2s ease-in-out infinite}
 .pot:nth-child(2) .fl{animation-delay:-1.4s}
+.pot:nth-child(3) .fl{animation-delay:-2.2s}
 @keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
 .pot .rim{display:block;width:100%;height:9px;height:clamp(6px,1.1cqw,12px);background:linear-gradient(#dc8e50,#a85a24);border:2px solid #6f3a14;border-radius:6px}
 .pot .bd{display:block;width:86%;padding:.35em .2em .5em;font-size:11px;font-size:clamp(9px,1.35cqw,15px);font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#fff3dd;text-shadow:0 1px 2px rgba(0,0,0,.65);background:linear-gradient(#c9733a,#9a4d1e);border:2px solid #6f3a14;border-top:none;border-radius:0 0 14px 14px;text-align:center}
@@ -3176,7 +3180,7 @@ const HOME_HTML=`<div id="home"><div id="stage"><canvas id="hcv"></canvas>
 <button class="stone" id="b-zen">Jardín Zen<small id="zen-sub"></small></button>
 <button class="stone" id="b-alm">Almanaque<small id="alm-sub"></small></button></div>
 <div id="plate"><button class="chip" id="dchip" title="Cambiar la dificultad"></button></div>
-<div id="pots"><button class="pot" id="pot-opt"><span class="fl">🌼</span><span class="rim"></span><span class="bd">Opciones</span></button><button class="pot" id="pot-help"><span class="fl">🌷</span><span class="rim"></span><span class="bd">Ayuda</span></button></div>
+<div id="pots"><button class="pot" id="pot-opt"><span class="fl">🌼</span><span class="rim"></span><span class="bd">Opciones</span></button><button class="pot" id="pot-help"><span class="fl">🌷</span><span class="rim"></span><span class="bd">Ayuda</span></button><button class="pot" id="pot-install" title="Instalar el juego en este dispositivo"><span class="fl">📥</span><span class="rim"></span><span class="bd">Instalar</span></button></div>
 </div></div>`;
 const OVER_HTML=`<div class="ov" id="opts"><div class="pnl"><div class="pnl-h"><span>Opciones</span><button class="pnl-x" id="opts-x">✕</button></div><div class="pnl-b" id="opts-body"></div></div></div>
 <div class="ov" id="help"><div class="pnl"><div class="pnl-h"><span>Cómo jugar</span><button class="pnl-x" id="help-x">✕</button></div><div class="pnl-b">
@@ -3620,6 +3624,12 @@ const Home=(function(){
   grp('Dificultad',[$('diff-btn')]);
   grp('Audio',[...document.querySelectorAll('#menu .sfx-btn'),...document.querySelectorAll('#menu .mus-btn')]);
   grp('Progreso',[$('unlock-btn'),$('reset-btn')]);
+  const pwaGroup=document.createElement('div');pwaGroup.className='og';
+  const pwaTitle=document.createElement('div');pwaTitle.className='og-t';pwaTitle.textContent='Instalar juego';pwaGroup.appendChild(pwaTitle);
+  const pwaHint=document.createElement('p');pwaHint.id='pwa-hint';pwaHint.textContent='Instálalo como aplicación. Después, ábrelo y ancla su icono a la barra de tareas.';pwaGroup.appendChild(pwaHint);
+  const pwaButton=document.createElement('button');pwaButton.className='tb-btn';pwaButton.id='pwa-install-button';pwaButton.textContent='📥 Instalar en este dispositivo';pwaGroup.appendChild(pwaButton);
+  const pwaStatus=document.createElement('p');pwaStatus.id='pwa-status';pwaStatus.setAttribute('role','status');pwaStatus.textContent='También puedes instalarlo desde el menú del navegador.';pwaGroup.appendChild(pwaStatus);
+  ob.appendChild(pwaGroup);
   document.querySelectorAll('#menu .menu-actions').forEach(d=>{if(!d.children.length)d.style.display='none';});
   const bk=document.createElement('button');
   bk.className='tb-btn';bk.id='lv-back';bk.textContent='← Volver al menú';bk.style.alignSelf='flex-start';bk.style.marginBottom='10px';
@@ -4240,4 +4250,59 @@ Home.show('home');
 }
 renderMenu();loadProg();
 requestAnimationFrame(ts=>{lt=ts;requestAnimationFrame(loop);});
+</script>
+<script>
+(()=>{
+  const installBtn=document.getElementById('pwa-install-button');
+  const homeBtn=document.getElementById('pot-install');
+  const status=document.getElementById('pwa-status');
+  const hint=document.getElementById('pwa-hint');
+  if(!installBtn||!homeBtn||!status||!hint)return;
+  let deferredPrompt=null;
+  const standalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const setStatus=text=>{status.textContent=text;};
+  const setInstalled=()=>{
+    installBtn.textContent='✅ Juego instalado';installBtn.disabled=true;
+    const label=homeBtn.querySelector('.bd');if(label)label.textContent='Instalado';
+    homeBtn.disabled=true;setStatus('Ya está instalado. Busca “Plantas vs Zombies” en Inicio y ancla su icono a la barra de tareas.');
+  };
+  if(standalone())setInstalled();
+  window.addEventListener('beforeinstallprompt',event=>{
+    event.preventDefault();deferredPrompt=event;
+    installBtn.disabled=false;installBtn.textContent='📥 Instalar en este dispositivo';
+    setStatus('Listo para instalar.');
+  });
+  window.addEventListener('appinstalled',setInstalled);
+  const showManualSteps=()=>{
+    document.getElementById('opts')?.classList.add('show');
+    if(location.protocol!=='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){
+      hint.textContent='Abre la versión publicada con HTTPS para instalarla. El archivo abierto desde tu PC no puede instalarse como aplicación.';
+      setStatus('Abre la página publicada en GitHub Pages para instalar el juego.');
+    }else if(/iphone|ipad|ipod/i.test(navigator.userAgent)){
+      hint.textContent='En iPhone o iPad: abre Compartir y elige “Añadir a pantalla de inicio”.';
+      setStatus('Usa Compartir → Añadir a pantalla de inicio.');
+    }else{
+      hint.textContent='En Windows, abre el menú ⋮ del navegador y elige “Instalar esta página como aplicación”. Después, abre el juego y haz clic derecho en su icono para anclarlo a la barra de tareas.';
+      setStatus('Abre el menú ⋮ del navegador y elige “Instalar aplicación”.');
+    }
+  };
+  const install=async()=>{
+    if(standalone()){setInstalled();return;}
+    if(!deferredPrompt){showManualSteps();return;}
+    const promptEvent=deferredPrompt;deferredPrompt=null;
+    try{
+      await promptEvent.prompt();
+      const choice=await promptEvent.userChoice;
+      if(choice.outcome==='accepted')setStatus('Instalación iniciada. Luego puedes anclar el icono a la barra de tareas.');
+      else setStatus('No se instaló. Puedes intentarlo otra vez desde el menú del navegador.');
+    }catch(error){showManualSteps();}
+  };
+  installBtn.addEventListener('click',install);
+  homeBtn.addEventListener('click',install);
+  if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+    navigator.serviceWorker.register('./sw.js').then(()=>{
+      if(!deferredPrompt&&!standalone())setStatus('Listo para instalar; también podrás jugar sin conexión después de abrirlo una vez.');
+    }).catch(()=>setStatus('No se pudo preparar el modo sin conexión. Aún puedes usarlo desde el navegador.'));
+  }
+})();
 </script></body></html>
