@@ -24,7 +24,7 @@ h1{color:#4CAF50;font-size:18px;margin-bottom:8px;text-shadow:0 0 8px #4CAF5066}
 #diffbadge{font-size:11px;font-weight:bold;white-space:nowrap}
 
 /* ===== menú de campaña ===== */
-#menu{display:flex;flex-direction:column;align-items:center;width:100%;max-width:720px}
+#menu{display:flex;flex-direction:column;align-items:center;width:100%;max-width:min(100%,1000px)}
 .menu-sub{color:#8b949e;font-size:12px;margin-bottom:12px;text-align:center}
 #levels{display:flex;flex-direction:column;gap:10px;width:100%}
 .lv-card{display:flex;align-items:center;gap:14px;background:#161b22;border:2px solid #30363d;border-radius:14px;padding:14px 16px;cursor:pointer;transition:all .15s}
@@ -67,8 +67,8 @@ h1{color:#4CAF50;font-size:18px;margin-bottom:8px;text-shadow:0 0 8px #4CAF5066}
 .menu-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
 
 /* ===== pantalla principal (escena viva) ===== */
-#home{display:flex;flex-direction:column;align-items:center;width:100%}
-#stage{position:relative;width:100%;max-width:960px;aspect-ratio:16/9;border-radius:18px;overflow:hidden;container-type:inline-size;background:#6ab7ee;border:3px solid #1b2a1a;box-shadow:0 10px 44px rgba(0,0,0,.6)}
+#home{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:calc(100vh - 20px);min-height:calc(100vh - 20px)}
+#stage{position:relative;width:min(calc(100vw - 24px),calc(177.78vh - 43px));max-width:none;aspect-ratio:16/9;border-radius:18px;overflow:hidden;container-type:inline-size;background:#6ab7ee;border:3px solid #1b2a1a;box-shadow:0 10px 44px rgba(0,0,0,.6)}
 #hcv{position:absolute;inset:0;width:100%;height:100%;max-width:none;border-radius:0;box-shadow:none;cursor:default;display:block}
 
 /* cartel de madera colgado del árbol */
@@ -131,7 +131,8 @@ h1{color:#4CAF50;font-size:18px;margin-bottom:8px;text-shadow:0 0 8px #4CAF5066}
 .pnl-b .tb-btn{width:100%;padding:10px 12px;font-size:13px}
 
 @media (max-width:640px){
-  #stage{aspect-ratio:3/4}
+  #home{height:calc(100vh - 20px);min-height:calc(100vh - 20px)}
+  #stage{width:min(calc(100vw - 20px),calc(75vh - 15px));max-width:none;aspect-ratio:3/4}
   #sign{width:46%;left:2%;top:2.5%}
   #logo{left:4%;width:92%;top:21%}
   #slab{left:11%;right:11%;width:auto;top:36%;bottom:23%}
@@ -150,7 +151,7 @@ h1{color:#4CAF50;font-size:18px;margin-bottom:8px;text-shadow:0 0 8px #4CAF5066}
 }
 
 /* ===== juego ===== */
-#game{display:none;flex-direction:column;align-items:center;width:100%;max-width:945px}
+#game{display:none;flex-direction:column;align-items:center;width:min(calc(100vw - 20px),max(280px,calc(210vh - 546px)));max-width:none}
 #topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#161b22;border:1px solid #30363d;border-radius:10px;padding:7px 12px;margin-bottom:7px;width:100%}
 #sunbox{color:#FFD700;font-size:17px;font-weight:bold;display:flex;align-items:center;gap:4px;min-width:70px}
 #msg{color:#8b949e;font-size:11px;flex:1;text-align:center;min-width:120px}
@@ -187,7 +188,7 @@ h1{color:#4CAF50;font-size:18px;margin-bottom:8px;text-shadow:0 0 8px #4CAF5066}
 
 canvas{border-radius:8px;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.5);display:block;width:100%;max-width:945px;height:auto}
 #hints{color:#555;font-size:10px;margin-top:6px;text-align:center}
-#cv{touch-action:none}
+#cv{touch-action:none;max-width:none}
 #zstats{display:flex;gap:10px;margin-top:8px;width:100%;align-items:stretch;flex-wrap:wrap}
 .zlabel{color:#8b949e;font-size:11px;font-weight:bold;display:flex;align-items:center;white-space:nowrap}
 .zcards{display:flex;gap:8px;flex:1;flex-wrap:wrap}
