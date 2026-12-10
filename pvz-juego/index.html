@@ -37,6 +37,8 @@ h1{color:#4CAF50;font-size:18px;margin-bottom:8px;text-shadow:0 0 8px #4CAF5066}
 .lv-card.boss:hover{border-color:#d500f9;box-shadow:0 4px 16px rgba(213,0,249,.25)}
 .lv-card.inf{border-color:#1e88a8;background:linear-gradient(135deg,#161b22,#0f2229)}
 .lv-card.inf:hover{border-color:#26c6da;box-shadow:0 4px 16px rgba(38,198,218,.25)}
+.lv-card.puz{border-color:#8764b8;background:linear-gradient(135deg,#161b22,#211832)}
+.lv-card.puz:hover{border-color:#c89aff;box-shadow:0 4px 16px rgba(200,154,255,.22)}
 .lv-card.locked{opacity:.45;cursor:not-allowed}
 .lv-card.locked:hover{border-color:#30363d;transform:none;box-shadow:none}
 .lv-card.boss.locked:hover{border-color:#7e3b9e}
@@ -47,6 +49,7 @@ h1{color:#4CAF50;font-size:18px;margin-bottom:8px;text-shadow:0 0 8px #4CAF5066}
 .lv-card.roof .lv-num{background:linear-gradient(135deg,#a1623b,#ff8a50)}
 .lv-card.boss .lv-num{background:linear-gradient(135deg,#7e3b9e,#d500f9)}
 .lv-card.inf .lv-num{background:linear-gradient(135deg,#00838f,#26c6da);font-size:26px}
+.lv-card.puz .lv-num{background:linear-gradient(135deg,#6a3d91,#bb86fc);font-size:24px}
 .lv-card.locked .lv-num{background:#30363d;font-size:18px}
 .lv-info{flex:1;min-width:0}
 .lv-name{color:#e6edf3;font-size:16px;font-weight:bold}
@@ -55,6 +58,7 @@ h1{color:#4CAF50;font-size:18px;margin-bottom:8px;text-shadow:0 0 8px #4CAF5066}
 .lv-card.roof .lv-sub{color:#ffab91}
 .lv-card.boss .lv-sub{color:#e1a8ff}
 .lv-card.inf .lv-sub{color:#80deea}
+.lv-card.puz .lv-sub{color:#d1a8ff}
 .lv-desc{color:#8b949e;font-size:11px;line-height:1.4}
 .lv-challenge{color:#ffcf70;font-size:10px;line-height:1.35;margin-top:4px}
 .lv-icons{color:#8b949e;font-size:11px;margin-top:6px;display:flex;gap:6px 14px;flex-wrap:wrap}
@@ -285,7 +289,7 @@ canvas{border-radius:8px;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.5);dis
 
 <!-- ===== MENÚ DE CAMPAÑA ===== -->
 <div id="menu">
-  <div class="menu-sub">🏆 Campaña · 6 niveles · ♾️ Modo Infinito · ¡Defiende tu jardín de los zombies!</div>
+  <div class="menu-sub">🏆 Campaña · 6 niveles · 🧩 Retos de puzle · ♾️ Modo Infinito · ¡Defiende tu jardín!</div>
   <div id="levels"></div>
   <div class="menu-actions">
     <button class="tb-btn" id="diff-btn" onclick="cycleDiff()" title="Cambia la dificultad: Normal, Difícil o Pesadilla"></button>
@@ -440,6 +444,99 @@ function drawSpr(text,size,x,y,fl){
   cx.drawImage(s.c,px,py,s.w,s.h);
   if(fl>0){const ga=cx.globalAlpha;cx.globalAlpha=ga*Math.min(1,fl/9)*.85;cx.drawImage(s.sil,px,py,s.w,s.h);cx.globalAlpha=ga;}
 }
+/* Sprites vectoriales propios para que plantas y zombies se vean igual en todos los equipos. */
+function drawPlantArt(type,x,y,size,fl,state){
+  const s=size/34;cx.save();cx.translate(x,y);cx.scale(s,s);cx.lineWidth=1.7;cx.lineJoin='round';cx.lineCap='round';
+  const el=(a,b,rx,ry,fill,stroke='#29412b')=>{cx.fillStyle=fill;cx.strokeStyle=stroke;cx.beginPath();cx.ellipse(a,b,rx,ry,0,0,Math.PI*2);cx.fill();cx.stroke();};
+  const leaf=(a,b,ang,col='#49a942')=>{cx.save();cx.translate(a,b);cx.rotate(ang);el(0,0,7,3,col,'#286b2d');cx.restore();};
+  const face=(a,b,col,rx=10,ry=10)=>{el(a,b,rx,ry,col);el(a-3,b-2,1.7,2.3,'#fff','#fff');el(a+3,b-2,1.7,2.3,'#fff','#fff');el(a-2.5,b-1.5,.7,1.2,'#17202a','#17202a');el(a+3.5,b-1.5,.7,1.2,'#17202a','#17202a');cx.strokeStyle='#263238';cx.lineWidth=1.2;cx.beginPath();cx.arc(a,b+2,3.5,.15,Math.PI-.15);cx.stroke();};
+  const stem=()=>{cx.strokeStyle='#317b35';cx.lineWidth=3;cx.beginPath();cx.moveTo(0,8);cx.lineTo(0,21);cx.stroke();leaf(-5,16,-.5);leaf(5,19,.4);};
+  if(type==='sun'){
+    stem();for(let i=0;i<12;i++){const a=i*Math.PI/6;el(Math.cos(a)*13,Math.sin(a)*13-3,4.2,7,'#ffca28','#e59300');}
+    el(0,-3,11,11,'#8d5524','#5d371a');face(0,-3,'#ffd54f',9,9);cx.fillStyle='#8d5524';cx.fillRect(-2,-13,4,3);
+  }else if(type==='pea'||type==='snow'||type==='gatling'){
+    stem();const col=type==='snow'?'#8fe5f6':type==='gatling'?'#48a52c':'#68c94b';
+    el(0,-3,11,10,col,'#286b35');el(10,0,7,5,type==='snow'?'#55bfd9':'#439b34','#286b35');
+    el(-2,-7,3.8,4.5,'#fff','#31713a');el(-1,-6.5,1.4,2,'#18261c','#18261c');
+    if(type==='gatling'){cx.fillStyle='#456a32';cx.strokeStyle='#254b28';cx.lineWidth=1.2;for(let k=0;k<4;k++){cx.beginPath();cx.roundRect(7,-8+k*4,13,3,1.5);cx.fill();cx.stroke();}}
+    if(type==='snow'){cx.fillStyle='#fff';cx.beginPath();cx.arc(10,0,2.3,0,Math.PI*2);cx.fill();}
+  }else if(type==='wall'){
+    stem();el(0,-2,14,16,'#c99a56','#77542b');el(-4,-7,2,2,'#262018','#262018');el(4,-7,2,2,'#262018','#262018');cx.strokeStyle='#8b6535';cx.beginPath();cx.moveTo(-5,1);cx.lineTo(-1,4);cx.lineTo(-4,8);cx.moveTo(5,-2);cx.lineTo(2,1);cx.stroke();
+  }else if(type==='bomb'){
+    cx.strokeStyle='#477f2d';cx.lineWidth=3;cx.beginPath();cx.moveTo(-3,-7);cx.quadraticCurveTo(-1,-18,5,-17);cx.moveTo(3,-7);cx.quadraticCurveTo(5,-18,8,-17);cx.stroke();el(-5,2,9,12,'#f44336','#9c1d2b');el(8,1,9,12,'#e53935','#8e1828');el(-7,-2,1.8,2.4,'#fff','#fff');el(6,-3,1.8,2.4,'#fff','#fff');el(-6,-2,0.8,1.2,'#222','#222');el(7,-3,0.8,1.2,'#222','#222');
+  }else if(type==='potato'){
+    stem();el(0,3,14,10,'#c99a63','#775331');el(-5,1,2,2.6,'#fff','#fff');el(4,1,2,2.6,'#fff','#fff');el(-4,2,1,1.5,'#25211d','#25211d');el(5,2,1,1.5,'#25211d','#25211d');cx.strokeStyle='#7d552e';cx.beginPath();cx.moveTo(-9,6);cx.lineTo(-5,8);cx.moveTo(7,-2);cx.lineTo(10,0);cx.stroke();
+  }else if(type==='chomp'){
+    stem();leaf(-7,16,-.4,'#2e8f46');el(0,-4,13,13,'#8bc34a','#386b26');el(1,0,9,8,'#512b38','#351923');cx.fillStyle='#fff';for(let k=-1;k<=1;k++){cx.beginPath();cx.moveTo(k*5-2,-5);cx.lineTo(k*5,-1);cx.lineTo(k*5+2,-5);cx.fill();cx.beginPath();cx.moveTo(k*5-2,5);cx.lineTo(k*5,1);cx.lineTo(k*5+2,5);cx.fill();}el(8,-12,3,3,'#fff','#386b26');el(9,-12,1,1.4,'#222','#222');
+  }else if(type==='magnet'||type==='icesh'){
+    cx.fillStyle=type==='icesh'?'#c7f2ff':'#e8d1a2';cx.strokeStyle=type==='icesh'?'#4ab3d1':'#977744';cx.beginPath();cx.moveTo(-8,17);cx.lineTo(-7,0);cx.quadraticCurveTo(-7,-5,-3,-6);cx.lineTo(4,-6);cx.quadraticCurveTo(8,-5,8,0);cx.lineTo(9,17);cx.closePath();cx.fill();cx.stroke();
+    el(0,-10,15,8,type==='icesh'?'#42b8dc':'#9e73bd',type==='icesh'?'#2484a5':'#654785');el(-5,-11,2,2,'#fff','#fff');el(4,-11,2,2,'#fff','#fff');
+    if(type==='magnet'){cx.strokeStyle='#ed3345';cx.lineWidth=3;cx.beginPath();cx.moveTo(-5,-12);cx.lineTo(-5,-18);cx.lineTo(5,-18);cx.lineTo(5,-12);cx.stroke();cx.fillStyle='#4aa3df';cx.fillRect(-7,-14,4,3);cx.fillRect(3,-14,4,3);}
+  }else if(type==='lily'){
+    el(0,5,16,8,'#66bb6a','#286b35');cx.fillStyle='#326d38';cx.beginPath();cx.moveTo(0,5);cx.lineTo(16,0);cx.lineTo(9,12);cx.closePath();cx.fill();cx.strokeStyle='#8fe389';cx.beginPath();cx.moveTo(0,5);cx.lineTo(-8,2);cx.moveTo(0,5);cx.lineTo(2,12);cx.stroke();
+  }else if(type==='cattail'){
+    stem();cx.strokeStyle='#397c36';cx.lineWidth=2;cx.beginPath();cx.moveTo(-5,18);cx.quadraticCurveTo(-14,7,-6,-3);cx.moveTo(5,18);cx.quadraticCurveTo(14,7,5,-4);cx.stroke();cx.fillStyle='#74421e';cx.strokeStyle='#4b2b18';cx.beginPath();cx.ellipse(0,-13,4,10,.1,0,Math.PI*2);cx.fill();cx.stroke();
+  }else if(type==='jala'){
+    cx.fillStyle='#e53935';cx.strokeStyle='#92221e';cx.beginPath();cx.moveTo(-3,16);cx.quadraticCurveTo(-14,1,-3,-13);cx.quadraticCurveTo(8,-22,11,-9);cx.quadraticCurveTo(14,5,3,15);cx.quadraticCurveTo(0,19,-3,16);cx.fill();cx.stroke();cx.fillStyle='#4e9f32';cx.beginPath();cx.moveTo(-3,-12);cx.lineTo(-8,-19);cx.lineTo(0,-15);cx.lineTo(5,-20);cx.lineTo(4,-11);cx.fill();el(4,-8,1.5,2,'#fff','#fff');
+  }else if(type==='pot'){
+    cx.fillStyle='#b65b32';cx.strokeStyle='#713b25';cx.beginPath();cx.moveTo(-12,-7);cx.lineTo(12,-7);cx.lineTo(9,13);cx.lineTo(-9,13);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#d77a47';cx.fillRect(-14,-10,28,5);cx.strokeRect(-14,-10,28,5);cx.fillStyle='#4a3125';cx.fillRect(-8,13,16,3);
+  }else if(type==='kernel'){
+    stem();el(0,-3,8,14,'#ffd54f','#aa7a19');for(let r=-2;r<=2;r++)for(let c=-1;c<=1;c++)el(c*4,r*4-3,1.1,1.1,'#fff176','#c99b26');leaf(-9,2,-.8);leaf(9,5,.8);
+  }else if(type==='melon'){
+    stem();el(0,-2,14,13,'#4caf50','#21652d');cx.strokeStyle='#a5d66a';cx.lineWidth=2;for(let k=-8;k<=8;k+=8){cx.beginPath();cx.moveTo(k,-12);cx.quadraticCurveTo(k-3,0,k,10);cx.stroke();}face(0,-2,'#f08080',7,7);
+  }else if(type==='cob'){
+    stem();cx.fillStyle='#6d4c41';cx.fillRect(-13,8,28,9);cx.fillStyle='#607d8b';cx.fillRect(2,-6,16,15);cx.fillStyle='#ffd54f';cx.strokeStyle='#a27621';cx.beginPath();cx.ellipse(-3,-1,9,12,-.4,0,Math.PI*2);cx.fill();cx.stroke();for(let k=-6;k<=3;k+=4)el(-3,k,1.2,1.2,'#fff176','#d5a52e');
+  }else{stem();face(0,-3,'#68c94b');}
+  if(state&&state.held){cx.fillStyle='#cfd8dc';cx.strokeStyle='#546e7a';cx.fillRect(11,-17,7,5);cx.strokeRect(11,-17,7,5);}
+  if(fl>0){cx.globalAlpha=Math.min(.55,fl/16);cx.fillStyle='#fff';cx.beginPath();cx.ellipse(0,0,16,20,0,0,Math.PI*2);cx.fill();}
+  cx.restore();
+}
+function drawZombieArt(type,x,y,size,fl){
+  const s=size/34;cx.save();cx.translate(x,y);cx.scale(s,s);cx.lineWidth=1.7;cx.lineJoin='round';cx.lineCap='round';
+  const el=(a,b,rx,ry,fill,stroke='#344047')=>{cx.fillStyle=fill;cx.strokeStyle=stroke;cx.beginPath();cx.ellipse(a,b,rx,ry,0,0,Math.PI*2);cx.fill();cx.stroke();};
+  const suit=type==='dance'?'#65378b':type==='backup'?'#4c82a4':type==='foot'?'#7a202b':type==='giant'?'#59636a':'#6e7779';
+  // Piernas, saco y brazos: la silueta base se mantiene constante entre plataformas.
+  cx.strokeStyle='#4d4540';cx.lineWidth=4;cx.beginPath();cx.moveTo(-5,13);cx.lineTo(-7,21);cx.moveTo(5,13);cx.lineTo(7,21);cx.stroke();
+  el(-8,22,5,2.5,'#3b332f','#241f1d');el(8,22,5,2.5,'#3b332f','#241f1d');
+  cx.fillStyle=suit;cx.strokeStyle='#3c4242';cx.beginPath();cx.moveTo(-8,-1);cx.lineTo(8,-1);cx.lineTo(10,15);cx.lineTo(-10,15);cx.closePath();cx.fill();cx.stroke();
+  cx.strokeStyle='#a2a6a2';cx.lineWidth=4;cx.beginPath();cx.moveTo(-8,2);cx.lineTo(-14,10);cx.moveTo(8,2);cx.lineTo(14,9);cx.stroke();
+  el(0,-10,11,12,'#91a86a','#4c6542');
+  // Cara somnolienta, ojos desparejos y dientes cuadrados.
+  el(-4,-12,3.4,4.2,'#fff','#6d775b');el(4,-11,2.8,3.5,'#fff','#6d775b');el(-3,-11,1.1,1.8,'#202720','#202720');el(5,-10,1,1.5,'#202720','#202720');
+  cx.fillStyle='#352a28';cx.strokeStyle='#332927';cx.beginPath();cx.roundRect(-5,-3,10,5,1);cx.fill();cx.stroke();cx.fillStyle='#e8e2cd';cx.fillRect(-3,-3,3,3);cx.fillRect(1,-2,3,3);
+  cx.strokeStyle='#6d8052';cx.lineWidth=2;cx.beginPath();cx.moveTo(-8,-20);cx.quadraticCurveTo(-5,-25,-1,-21);cx.moveTo(2,-21);cx.quadraticCurveTo(7,-25,10,-20);cx.stroke();
+  if(type==='cone'){cx.fillStyle='#ff7a22';cx.strokeStyle='#9e3d15';cx.beginPath();cx.moveTo(-9,-20);cx.lineTo(0,-35);cx.lineTo(9,-20);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='#ffd180';cx.fillRect(-7,-23,14,3);}
+  if(type==='buck'){cx.fillStyle='#9ea7aa';cx.strokeStyle='#58636a';cx.beginPath();cx.roundRect(-12,-23,24,12,3);cx.fill();cx.stroke();cx.fillStyle='#d8dfe0';cx.fillRect(-10,-20,20,3);}
+  if(type==='foot'){cx.fillStyle='#b52c3d';cx.strokeStyle='#5d1721';cx.beginPath();cx.ellipse(0,-20,14,8,0,Math.PI,Math.PI*2);cx.lineTo(13,-13);cx.lineTo(-13,-13);cx.closePath();cx.fill();cx.stroke();cx.fillRect(-14,-17,4,8);cx.fillRect(10,-17,4,8);}
+  if(type==='dance'||type==='backup'){cx.fillStyle=type==='dance'?'#311746':'#254c69';cx.fillRect(-8,-14,16,5);cx.fillStyle=type==='dance'?'#ffd54f':'#e3b45b';cx.beginPath();cx.moveTo(0,-7);cx.lineTo(-3,5);cx.lineTo(0,3);cx.lineTo(3,5);cx.closePath();cx.fill();}
+  if(type==='duck'||type==='snork'||type==='dolph'){el(0,9,15,6,type==='duck'?'#ffd54f':'#4fc3f7','#207c9a');if(type==='duck'){cx.fillStyle='#ff9800';cx.beginPath();cx.moveTo(9,5);cx.lineTo(17,8);cx.lineTo(9,10);cx.fill();}if(type==='snork'){cx.strokeStyle='#263238';cx.lineWidth=2;cx.strokeRect(4,-15,9,8);cx.beginPath();cx.moveTo(13,-12);cx.lineTo(14,-23);cx.lineTo(6,-23);cx.stroke();}}
+  if(type==='ladder'){cx.strokeStyle='#c9a66b';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(-18,-20);cx.lineTo(-19,19);cx.moveTo(-12,-18);cx.lineTo(-13,20);for(let yy=-13;yy<18;yy+=7){cx.moveTo(-18,yy);cx.lineTo(-13,yy);}cx.stroke();}
+  if(type==='pogo'){cx.fillStyle='#d72638';cx.fillRect(-8,-22,16,5);cx.fillStyle='#80deea';cx.beginPath();cx.arc(-4,-12,2.3,0,Math.PI*2);cx.arc(4,-12,2.3,0,Math.PI*2);cx.fill();}
+  if(type==='bungee'){cx.strokeStyle='#8d6e63';cx.lineWidth=2;cx.beginPath();cx.moveTo(-9,-1);cx.lineTo(8,8);cx.moveTo(9,-1);cx.lineTo(-8,8);cx.stroke();}
+  if(type==='giant'){cx.fillStyle='#b71c1c';cx.beginPath();cx.moveTo(-2,0);cx.lineTo(2,0);cx.lineTo(1,9);cx.lineTo(-1,9);cx.closePath();cx.fill();}
+  if(type==='imp'){cx.fillStyle='#6d4c41';cx.beginPath();cx.moveTo(-7,-17);cx.lineTo(-12,-24);cx.lineTo(-2,-20);cx.moveTo(5,-18);cx.lineTo(12,-25);cx.lineTo(8,-15);cx.fill();}
+  if(fl>0){cx.globalAlpha=Math.min(.55,fl/16);cx.fillStyle='#fff';cx.beginPath();cx.ellipse(0,-3,17,25,0,0,Math.PI*2);cx.fill();}
+  cx.restore();
+}
+function drawBossArt(x,y,scale,fl){
+  cx.save();cx.translate(x,y);cx.scale(scale,scale);cx.lineJoin='round';cx.lineCap='round';
+  const box=(x,y,w,h,r,fill,stroke)=>{cx.fillStyle=fill;cx.strokeStyle=stroke;cx.lineWidth=4;cx.beginPath();cx.roundRect(x,y,w,h,r);cx.fill();cx.stroke();};
+  // Orugas, brazos hidráulicos y blindaje azul verdoso del robot del jefe.
+  box(-61,54,48,22,9,'#37474f','#18252b');box(13,54,48,22,9,'#37474f','#18252b');
+  cx.fillStyle='#607d8b';cx.strokeStyle='#263238';cx.lineWidth=5;cx.beginPath();cx.moveTo(-55,-33);cx.lineTo(-79,-13);cx.lineTo(-73,36);cx.lineTo(-55,42);cx.lineTo(-42,5);cx.fill();cx.stroke();
+  cx.beginPath();cx.moveTo(55,-33);cx.lineTo(79,-13);cx.lineTo(73,36);cx.lineTo(55,42);cx.lineTo(42,5);cx.fill();cx.stroke();
+  box(-55,-46,110,112,18,'#607d8b','#263238');
+  box(-33,-23,66,52,10,'#37474f','#18252b');
+  cx.fillStyle='#ef5350';cx.fillRect(-23,-13,16,9);cx.fillStyle='#ffca28';cx.fillRect(7,-13,16,9);
+  cx.fillStyle='#90a4ae';cx.fillRect(-20,4,40,6);cx.fillStyle='#263238';cx.fillRect(-18,4,36,2);
+  cx.fillStyle='#ffb300';cx.strokeStyle='#6d4c41';cx.lineWidth=3;cx.beginPath();cx.moveTo(-5,-46);cx.lineTo(0,-65);cx.lineTo(5,-46);cx.closePath();cx.fill();cx.stroke();
+  // La cabina muestra al Dr. Zombi al mando, con la misma cara vectorial que los enemigos.
+  box(-29,-105,58,57,12,'#90a4ae','#263238');
+  drawZombieArt('basic',-2,-77,40,fl);
+  cx.fillStyle='#ffca28';cx.fillRect(-72,19,13,8);cx.fillRect(59,19,13,8);
+  if(fl>0){cx.globalAlpha=Math.min(.32,fl/24);cx.fillStyle='#fff';cx.beginPath();cx.roundRect(-83,-111,166,193,24);cx.fill();}
+  cx.restore();
+}
 function shadow(x,y,rx,ry,a){cx.fillStyle='rgba(0,0,0,'+(a||.22)+')';cx.beginPath();cx.ellipse(x,y,rx,ry,0,0,Math.PI*2);cx.fill();}
 /* planta con efectos: sombra en el suelo, balanceo desde la base, pop al plantar y destello al recibir daño */
 function plantIco(t,x,y,p){
@@ -459,14 +556,10 @@ function plantIco(t,x,y,p){
     cx.save();cx.translate(x,y+24);cx.rotate(sway);cx.scale(sc,sc);cx.translate(-x,-(y+24));
   }
   if(t==='potato'&&p&&!p.armed){
-    cx.save();cx.globalAlpha*=.7;drawSpr(d.ico,24,x,y+11,fl);cx.restore();
+    cx.save();cx.globalAlpha*=.7;drawPlantArt(t,x,y+11,24,fl,p);cx.restore();
   }else{
-    drawSpr(d.ico,34,x,y,fl);
-    let acc=d.acc;
-    if(t==='chomp'&&p&&p.chew>0)acc='😋';
-    if(acc)drawSpr(acc,20,x,y-17,fl);
+    drawPlantArt(t,x,y,34,fl,p);
     if(t==='potato'&&p&&p.armed){cx.fillStyle=Math.floor(g.t/10)%2?'#ff1744':'#ffeb3b';cx.beginPath();cx.arc(x,y-20,3.5,0,Math.PI*2);cx.fill();}
-    if(t==='magnet'&&p&&p.held)drawSpr(p.held,18,x+22,y-14,fl);
   }
   if(real)cx.restore();
 }
@@ -478,9 +571,8 @@ function zSprites(z,d0,d,sz,dx,wob,lift,yo,sub){
   z.lhp=z.hp;
   let fl=0;if(z.flash>0){fl=z.flash;z.flash--;}
   if(!sub&&!d0.aq)shadow(z.x+dx,zy+27,Math.max(8,sz*.42-lift*.12),5,.22);
-  drawSpr(d.cico||d.ico,sz,z.x+dx,zy+2+wob-lift+yo,fl);
-  if(d.acc&&!(z.type==='ladder'&&z.laddered)&&!(z.type==='foot'&&z.nohelm))
-    drawSpr(d.acc,Math.round(sz*(d.accSz||.56)),z.x+dx+sz*(d.accDx||0),zy+2+wob-lift+yo+sz*(d.accDy!==undefined?d.accDy:-.52),fl);
+  const type=(z.type==='dolph'&&z.jumped)?'basic':z.type;
+  drawZombieArt(type,z.x+dx,zy+2+wob-lift+yo,sz,fl);
 }
 (function(){
   const b=document.createElement('button');
@@ -626,6 +718,7 @@ const DIFFS=[
   {id:2,n:'Pesadilla',ico:'💀',col:'#F44336',hp:1.9,spd:1.25,cnt:2,ivl:.7,sun:1.45,startSun:.6,boss:1.9,bcd:.65,mowers:false}
 ];
 let DF=DIFFS[0];
+function activeDiff(){return L&&L.puzzle?DIFFS[0]:DF;}
 
 /* ===== NIVELES DE LA CAMPAÑA =====
    rows: carriles activos (0-5) · water: carriles de agua (piscina) · roof: tejado (hay que plantar en macetas y los disparos rectos no llegan arriba)
@@ -707,6 +800,19 @@ const ENDLESS={name:'Modo Infinito',sub:'♾️ Día · 6 carriles · descanso c
   rows:[0,1,2,3,4,5],cols:12,slots:10,startSun:250,sky:420,delay:600,
   endless:true,theme:{a:'#5fa83c',b:'#55993a',tint:null},waves:[]};
 
+/* ===== RETOS DE PUZLE: plantas y soles limitados, oleadas cortas y reglas fijas ===== */
+const PUZZLES=[
+  {name:'Dos filas, dos Guisantes',sub:'🧩 2 carriles · 200 soles',desc:'Cubre ambos carriles con solo dos Guisantes. Detén a los cuatro zombies básicos.',
+   msg:'🧩 Coloca un Guisante en cada carril. Solo tienes 200 soles.',goal:'¡Protegiste las dos filas con una selección mínima!',puzzle:true,rows:[1,4],cols:10,slots:1,plants:['pea'],startSun:200,sky:0,delay:150,spm:1,
+   waves:[{cnt:4,ts:['basic'],ivl:180}]},
+  {name:'Fuego bajo control',sub:'🧩 1 carril · 525 soles',desc:'Tienes tres CríoPeas y una fila. Frena la oleada antes de que llegue a casa.',
+   msg:'🧩 Coloca tus tres CríoPeas en la misma fila para cubrirla.',goal:'¡Mantuviste a raya la oleada usando solo CríoPeas!',puzzle:true,rows:[2],cols:10,slots:1,plants:['snow'],startSun:525,sky:0,delay:150,spm:1,
+   waves:[{cnt:5,ts:['basic'],ivl:145}]},
+  {name:'Una explosión perfecta',sub:'🧩 1 carril · 150 soles',desc:'Solo tienes una Cereza. Espera a que los cuatro zombies se junten y elimina a todos de una vez.',
+   msg:'🧩 Espera a que los cuatro zombies se agrupen y planta la Cereza.',goal:'¡Sincronizaste la Cereza y limpiaste el carril de una explosión!',puzzle:true,rows:[3],cols:10,slots:1,plants:['bomb'],startSun:150,sky:0,delay:150,spm:1,
+   waves:[{cnt:4,ts:['basic'],ivl:35}]}
+];
+
 /* presupuesto de vida: aumenta de forma gradual y baja en cada quinta oleada para dar respiro */
 /* vida "efectiva" de cada tipo, para repartir el presupuesto */
 const EFF={basic:120,cone:340,buck:720,foot:1450,dance:540,pogo:300,ladder:450,bungee:260,giant:1900};
@@ -766,15 +872,16 @@ function genWave(n){
 /* oleada de campaña ajustada al nivel (spm), a la dificultad elegida y a su posición:
    la 1ª oleada es más pequeña y las 2 últimas son bastante más grandes */
 function scaleWave(w,idx,total){
-  const spm=L.spm||1.5;
+  const l=L,spm=L.spm||1.5;
   const fromEnd=total-1-idx;
-  const ramp=idx===0?.6:fromEnd===0?1.45:fromEnd===1?1.25:1;
-  const m=spm*DF.cnt*ramp;
+  const ramp=l.puzzle?1:(idx===0?.6:fromEnd===0?1.45:fromEnd===1?1.25:1);
+  const diff=activeDiff();
+  const m=spm*diff.cnt*ramp;
   const R=v=>Math.round((v||0)*m);
   const aq={};
   for(const k in (w.aq||{}))aq[k]=R(w.aq[k]);
   return{...w,cnt:Math.max(2,Math.round(w.cnt*m)),dn:R(w.dn),fb:R(w.fb),gg:R(w.gg),bg:R(w.bg),ld:R(w.ld),pg:R(w.pg),aq:aq,
-         ivl:Math.max(14,Math.round(w.ivl*DF.ivl/(spm*1.15)))};
+          ivl:Math.max(14,Math.round(w.ivl*diff.ivl/(spm*1.15)))};
 }
 
 /* zombies "principales" que aparecen en un nivel (sin contar a los bailarines de respaldo) */
@@ -798,6 +905,7 @@ function levelZombies(l){
 const mowerHint=()=>DF.mowers?'🚜 Cada carril tiene un cortacésped de emergencia':'💀 Pesadilla: ¡no hay cortacéspedes!';
 const toolHint='🧤 El Guante mueve plantas · 🔨 El Mazo aplasta a un zombie (2000 de daño, recarga 20 s)';
 function baseHint(){
+  if(L.puzzle)return L.desc+' · La dificultad y los recursos están fijados para este reto.';
   if(L.belt)return '🎞️ Toca o arrastra una planta de la cinta al jardín · 🍄 El Hongo de hielo apaga las bolas de fuego · 🌶️ El Jalapeño derrite las bolas de hielo · 🍒 Las Cerezas en las 2 últimas columnas dañan mucho al robot · 🚗 Cuando marque una zona roja de 3×3 tienes unos 3 segundos: saca tus plantas con el Guante 🧤 · 🪂 Mata a los zombis colgados antes de que se lleven una planta · 🔨 El Mazo (2000 de daño) también golpea al robot';
   if(L.endless)return '☀️ Recolecta soles (cada uno vale '+SUN_VAL+') · ♾️ La dificultad sube gradualmente; cada quinta oleada es de respiro y no trae Gigantes · '+toolHint+' · '+mowerHint();
   if(L.roof)return '🪴 En el tejado planta primero una Maceta y luego otra planta encima · ⛰️ Los guisantes no llegan a la parte alta: usa Lanzamaíz 🌽 y Melonpulta 🍉 · 🪂 Los zombis colgados roban plantas: ¡mátalos rápido! · '+toolHint+' · '+mowerHint();
@@ -815,7 +923,7 @@ function extraHints(){
 function hintText(){return baseHint()+extraHints()+' · 🟩 casillas verdes = lugar válido · ❤️ barras = vida · ❄️ ralentizado/congelado · 🧈 aturdido';}
 
 /* ================= ESTADO ================= */
-let scr='menu',paused=false,lvl=0,L=LEVELS[0],g=null,pid=0,seedDrag=null,ignoreSeedClickUntil=0;
+let scr='menu',paused=false,lvl=0,L=LEVELS[0],g=null,pid=0,puzzleIdx=-1,seedDrag=null,ignoreSeedClickUntil=0;
 const uid=()=>++pid;
 const ico=d=>d.ico+(d.acc||'');
 const rowOk=r=>L.rows.includes(r);
@@ -825,7 +933,7 @@ const tgt=z=>z.hp>0&&!z.fly&&!z.under&&!z.air;
 const bossAlive=()=>!!(g&&g.boss&&g.boss.hp>0&&!g.boss.dying);
 const setMsg=t=>{$('msg').textContent=t;};
 const starsHTML=n=>'<span style="color:#FFD700">'+'★'.repeat(n)+'</span><span style="color:#444">'+'★'.repeat(3-n)+'</span>';
-let prog={ver:4,unlocked:1,stars:{},bests:[0,0,0],dm:{},challenges:{},diff:0,sfx:true,music:true,auto:false,sel:[],allp:false};
+let prog={ver:4,unlocked:1,stars:{},bests:[0,0,0],dm:{},challenges:{},puzzles:{},diff:0,sfx:true,music:true,auto:false,sel:[],allp:false};
 const SPEEDS=[1,1.5,2,2.5,3];
 let si=0,speed=1;
 
@@ -1090,6 +1198,7 @@ async function loadProg(){
           prog={ver:4,unlocked:Math.min(Math.max(1,unl),LEVELS.length),stars:stars,
                 bests:Array.isArray(p.bests)?p.bests.slice(0,3):[p.best||0,0,0],dm:dm,
                 challenges:Object.assign({},p.challenges||{}),
+                puzzles:Object.assign({},p.puzzles||{}),
                 diff:DIFFS[p.diff]?p.diff:0,sfx:p.sfx!==false,music:p.music!==false,
                 auto:!!p.auto,sel:Array.isArray(p.sel)?p.sel:[],allp:!!p.allp};
           while(prog.bests.length<3)prog.bests.push(0);
@@ -1122,7 +1231,7 @@ function resetProgress(){
     return;
   }
   clearTimeout(resetTO);resetArm=false;b.textContent='🗑️ Reiniciar progreso';
-  prog.unlocked=1;prog.stars={};prog.bests=[0,0,0];prog.dm={};prog.challenges={};prog.allp=false;prog.sel=[];
+  prog.unlocked=1;prog.stars={};prog.bests=[0,0,0];prog.dm={};prog.challenges={};prog.puzzles={};prog.allp=false;prog.sel=[];
   saveProg();renderMenu();
 }
 let unlockTO=null;
@@ -1164,6 +1273,11 @@ function beginLevel(i){
   $('seed-msg').textContent='';
   renderSeeds();
   $('seed-overlay').classList.add('show');
+}
+function beginPuzzle(i){
+  if(!PUZZLES[i])return;
+  puzzleIdx=i;selPicks=PUZZLES[i].plants.slice();
+  startLevel('puzzle:'+i);
 }
 function renderSeeds(){
   const l=seedTarget==='inf'?ENDLESS:LEVELS[seedTarget],av=availPlants(l),own=ownedPlants();
@@ -1230,6 +1344,15 @@ function renderMenu(){
       <div class="lv-side">${side}</div>
     </div>`;
   });
+  PUZZLES.forEach((p,i)=>{
+    const done=!!(prog.puzzles&&prog.puzzles[i]);
+    cards.push(`<div class="lv-card puz" onclick="beginPuzzle(${i})">
+      <div class="lv-num">🧩</div>
+      <div class="lv-info"><div class="lv-name">${i+1}. ${p.name}</div><div class="lv-sub">${p.sub}</div>
+        <div class="lv-desc">${p.desc}</div><div class="lv-icons"><span>🌱 ${p.plants.map(k=>ico(PD[k])).join(' ')}</span><span>☀️ ${p.startSun} soles</span><span>🌊 ${p.waves[0].cnt} enemigos</span></div>
+      </div><div class="lv-side" title="${done?'Completado':'Pendiente'}">${done?'🏅':'🎯'}</div>
+    </div>`);
+  });
   const best=prog.bests[DF.id]||0;
   cards.push(`<div class="lv-card inf" onclick="beginLevel('inf')">
       <div class="lv-num">♾️</div>
@@ -1251,8 +1374,10 @@ function goMenu(){
   renderMenu();
 }
 function startLevel(i){
-  const inf=(i==='inf');
-  lvl=inf?-1:i;L=inf?ENDLESS:LEVELS[i];paused=false;hideModal();
+  const inf=(i==='inf'),isPuzzle=typeof i==='string'&&i.indexOf('puzzle:')===0;
+  const pIndex=isPuzzle?Number(i.slice(7)):-1;
+  puzzleIdx=isPuzzle?pIndex:-1;
+  lvl=inf?-1:isPuzzle?-2:i;L=inf?ENDLESS:isPuzzle?PUZZLES[pIndex]:LEVELS[i];paused=false;hideModal();
   $('pause-overlay').classList.remove('show');updatePauseButton();
   $('seed-overlay').classList.remove('show');
   $('menu').style.display='none';$('game').style.display='flex';
@@ -1266,7 +1391,7 @@ function startLevel(i){
   $('wt').textContent=L.boss?0:(L.endless?'∞':L.waves.length);$('wn').textContent=1;
   updateDiffUI();updateAutoBtn();
   setMsg(L.msg);
-  setTrack(inf?'day':['day','dusk','night','pool','roof','boss'][i]);
+  setTrack(inf||isPuzzle?'day':['day','dusk','night','pool','roof','boss'][i]);
 }
 
 /* ================= MODAL ================= */
@@ -1358,6 +1483,15 @@ document.addEventListener('keydown',e=>{
 
 function win(){
   g.over=true;silence();sfx('win');
+  if(L.puzzle){
+    const i=puzzleIdx,first=!prog.puzzles[i];
+    prog.puzzles[i]=true;saveProg();
+    const btns=[];
+    if(i<PUZZLES.length-1)btns.push({t:'Siguiente reto ▶',fn:()=>beginPuzzle(i+1)});
+    btns.push({t:'🔄 Reintentar',fn:()=>beginPuzzle(i),alt:true},{t:'🏠 Menú',fn:goMenu,alt:true});
+    showModal('🧩 ¡Reto resuelto!',PUZZLES[i].goal,{reward:first?'🏅 ¡Primer logro en este puzle!':'✅ Puedes repetirlo para jugar otra vez.',btns:btns});
+    return;
+  }
   const had=ownedPlants();                       /* plantas que tenías antes de pasar el nivel */
   const total=L.rows.length;
   const left=DF.mowers?total-g.mowersUsed:total,ratio=left/total;
@@ -1409,6 +1543,11 @@ function lose(row){
     const reward=(newRec?'🏆 <b>¡Nuevo récord!</b> ':'🏆 Récord: ')+'<b>'+Math.max(prog.bests[DF.id]||0,done)+'</b> oleadas superadas ('+DF.ico+' '+DF.n+')';
     showModal('💀 ¡Los zombies llegaron a tu casa!','Sobreviviste '+done+' oleada'+(done===1?'':'s')+'. Un zombie entró por el carril '+car+' en la oleada '+g.wave+'.',
       {reward:reward,btns:[{t:'🔄 Reintentar',fn:()=>beginLevel('inf')},{t:'🏠 Menú',fn:goMenu,alt:true}]});
+    return;
+  }
+  if(L.puzzle){
+    showModal('💥 ¡El puzle se complicó!','Un zombie llegó por el carril '+car+'. Revisa tus soles y coloca las plantas en el momento justo.',
+      {btns:[{t:'🔄 Reintentar',fn:()=>beginPuzzle(puzzleIdx)},{t:'🏠 Menú',fn:goMenu,alt:true}]});
     return;
   }
   const sub=L.boss?'Un zombie del Dr. Zombi entró por el carril '+car+'.':'Un zombie entró por el carril '+car+' durante la oleada '+g.wave+'/'+L.waves.length+'.';
@@ -1505,15 +1644,15 @@ function closeDetail(){$('alm-detail').classList.remove('show');}
 
 /* ================= LÓGICA DEL JUEGO ================= */
 function mk(){
-  const bh=L.boss?Math.round(L.boss.hp*DF.boss):0;
-  g={sun:Math.round(L.startSun*DF.startSun),wave:1,grid:Array.from({length:ROWS},()=>Array(COLS).fill(null)),
+  const diff=activeDiff(),bh=L.boss?Math.round(L.boss.hp*diff.boss):0;
+  g={sun:Math.round(L.startSun*diff.startSun),wave:1,grid:Array.from({length:ROWS},()=>Array(COLS).fill(null)),
      pads:Array.from({length:ROWS},()=>Array(COLS).fill(null)),      /* bases de las plantas: nenúfares en el agua, macetas en el tejado */
      plants:L.belt?[]:(selPicks.length?selPicks.slice(0,L.slots):defaultPicks(L)),
      zombies:[],proj:[],suns:[],parts:[],balls:[],cars:[],delayed:[],shake:0,queue:[],sched:[],curW:null,bestAtStart:prog.bests[DF.id]||0,groanT:300,cd:{},
      lastRows:{w:[],l:[]},
-     mowers:DF.mowers?L.rows.map(r=>({row:r,x:-26,on:false,water:isWater(r)})):[],mowersUsed:0,plantTypesUsed:new Set(),sunflowersPlanted:0,malletUses:0,shovelUses:0,
+     mowers:diff.mowers?L.rows.map(r=>({row:r,x:-26,on:false,water:isWater(r)})):[],mowersUsed:0,plantTypesUsed:new Set(),sunflowersPlanted:0,malletUses:0,shovelUses:0,
      sel:null,selIdx:-1,shovel:false,glove:false,mallet:false,malletCd:0,cobSel:null,held:null,heldFrom:null,hc:-1,hr:-1,keyboardCursor:false,dragging:false,active:false,spawned:0,spawnT:0,
-     sunT:Math.max(0,L.sky*DF.sun-150),t:0,cdown:L.delay,over:false,
+     sunT:Math.max(0,L.sky*diff.sun-150),t:0,cdown:L.delay,over:false,
      belt:L.belt?L.belt.start.slice():[],beltT:0,beltNew:false,
      boss:L.boss?{hp:bh,max:bh,phase:1,at:150,wind:0,next:null,row:0,tr:0,tc:0,hurt:0,chill:0,stun:0,dying:false,dieT:0}:null};
   prepareWavePlan();
@@ -1585,10 +1724,10 @@ function pickRow(type){
 }
 /* crea un zombie; x opcional (si no se da, aparece por la derecha / junto al jefe) */
 function spawnZ(type,row,dx,x){
-  const d=ZD[type],hp=Math.round(d.hp*DF.hp);
+  const d=ZD[type],diff=activeDiff(),hp=Math.round(d.hp*diff.hp);
   const z={id:uid(),type:type,row:row,
     x:(x!=null?x:L.cols*CW+(L.boss?20:55))+(dx||0),
-    hp:hp,mhp:hp,sp:d.sp*DF.spd,hw:d.hw||20,frz:0,stun:0,sty:'',at:0,dancing:0,sumCd:0,kids:[],fly:null,threw:false,
+    hp:hp,mhp:hp,sp:d.sp*diff.spd,hw:d.hw||20,frz:0,stun:0,sty:'',at:0,dancing:0,sumCd:0,kids:[],fly:null,threw:false,
     under:false,air:false,jump:null,jumped:false,pogo:type==='pogo',laddered:false,nohelm:false,
     bgPh:0,bgT:0,tc:0,loot:null,gone:false};
   g.zombies.push(z);
@@ -1711,16 +1850,16 @@ function stealMetal(p,z){
   let item='';
   if(z.type==='buck'){                       /* sin cubo es un zombie normal */
     item='🪣';
-    const body=Math.round(ZD.basic.hp*DF.hp);
-    z.type='basic';z.sp=ZD.basic.sp*DF.spd;z.mhp=body;z.hp=Math.min(z.hp,body);z.hw=ZD.basic.hw||20;
+    const diff=activeDiff(),body=Math.round(ZD.basic.hp*diff.hp);
+    z.type='basic';z.sp=ZD.basic.sp*diff.spd;z.mhp=body;z.hp=Math.min(z.hp,body);z.hw=ZD.basic.hw||20;
   }else if(z.type==='foot'){                 /* sin casco pierde casi toda su vida (sigue siendo rápido) */
     item='🪖';
-    const body=Math.round(220*DF.hp);
+    const body=Math.round(220*activeDiff().hp);
     z.nohelm=true;z.mhp=body;z.hp=Math.min(z.hp,body);
   }else if(z.type==='ladder'){               /* sin escalera ya no se protege ni puede ponerla */
     item='🪜';z.laddered=true;
   }else if(z.type==='pogo'){                 /* sin palo va a pie */
-    item='🪀';z.pogo=false;z.sp=ZD.basic.sp*DF.spd;
+    item='🪀';z.pogo=false;z.sp=ZD.basic.sp*activeDiff().spd;
   }
   g.parts.push({id:uid(),type:'mag',x0:z.x,y0:z.row*CH+CH/2,x1:p.c*CW+CW/2,y1:p.r*CH+CH/2-14,t:0,mt:30,item:item});
   g.parts.push({id:uid(),x:z.x,y:z.row*CH+CH/2,t:0,mt:16,type:'exp',r:4,c1:'#90caf9',c2:'#e3f2fd'});
@@ -2323,7 +2462,7 @@ function update(dt){
       const f=Math.min(1,z.jump.t/z.jump.T);
       z.x=z.jump.x0+(z.jump.x1-z.jump.x0)*f;
       if(f>=1){
-        z.jump=null;z.jumped=true;z.sp=ZD.basic.sp*DF.spd;   /* sin delfín sigue a pie, más despacio */
+        z.jump=null;z.jumped=true;z.sp=ZD.basic.sp*activeDiff().spd;   /* sin delfín sigue a pie, más despacio */
         g.parts.push({id:uid(),x:z.x,y:z.row*CH+CH/2+16,t:0,mt:18,type:'exp',r:4,c1:'#81d4fa',c2:'#e1f5fe'});
         sfx('splash');
       }
@@ -2357,12 +2496,12 @@ function update(dt){
           continue;
         }else if(z.type==='ladder'&&!z.laddered&&isPlant){
           /* el zombie con escalera la apoya sobre la planta para que pasen los demás */
-          pl.ladder=true;z.laddered=true;z.sp=ZD.basic.sp*DF.spd;
+          pl.ladder=true;z.laddered=true;z.sp=ZD.basic.sp*activeDiff().spd;
           sfx('pop');
           setMsg('🪜 ¡Un zombie puso su escalera sobre '+PD[pl.type].n+'! Los demás pasarán por encima');
           continue;
         }else{
-          if(z.type==='pogo'&&z.pogo){z.pogo=false;z.sp=ZD.basic.sp*DF.spd;sfx('pop');setMsg('🦘 ¡La Nuez le rompió el pogo!');}
+          if(z.type==='pogo'&&z.pogo){z.pogo=false;z.sp=ZD.basic.sp*activeDiff().spd;sfx('pop');setMsg('🦘 ¡La Nuez le rompió el pogo!');}
           eating=true;z.at+=dt;
           if(z.type==='giant'){
             /* el Gigante aplasta cualquier planta de un solo golpe */
@@ -2457,24 +2596,16 @@ function drawStatusBadge(icon,color,x,y,left,max){
 }
 /* dibuja el icono de una planta centrado en (x,y); p (opcional) trae su estado: Papapum enterrada, Carnívora masticando... */
 function plantIcoBasic(t,x,y,p){
-  const d=PD[t];
   if(t==='potato'&&p&&!p.armed){              /* aún enterrada: pequeña y medio escondida */
     cx.save();cx.globalAlpha*=.7;
-    cx.font='24px serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(d.ico,x,y+11);
+    drawPlantArt(t,x,y+11,24,0,p);
     cx.restore();
     return;
   }
-  cx.font='34px serif';cx.textAlign='center';cx.textBaseline='middle';
-  cx.fillText(d.ico,x,y);
-  let acc=d.acc;
-  if(t==='chomp'&&p&&p.chew>0)acc='😋';
-  if(acc){cx.font='20px serif';cx.fillText(acc,x,y-17);}
+  drawPlantArt(t,x,y,34,0,p);
   if(t==='potato'&&p&&p.armed){               /* lucecita de mina armada */
     cx.fillStyle=Math.floor(g.t/10)%2?'#ff1744':'#ffeb3b';
     cx.beginPath();cx.arc(x,y-20,3.5,0,Math.PI*2);cx.fill();
-  }
-  if(t==='magnet'&&p&&p.held){                /* el metal que acaba de arrancar */
-    cx.font='18px serif';cx.fillText(p.held,x+22,y-14);
   }
 }
 /* Mazorcañón: cañón de 2 casillas con su barra de carga */
@@ -2610,8 +2741,8 @@ function drawBungee(z){
   shadow(x,y0+24,8+16*sk,3+4*sk,.1+.2*sk);
   cx.strokeStyle='#8d6e63';cx.lineWidth=3;cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,yy-14);cx.stroke();
   cx.strokeStyle='#d7ccc8';cx.lineWidth=1;cx.beginPath();cx.moveTo(x-.8,0);cx.lineTo(x-.8,yy-14);cx.stroke();
-  cx.save();cx.translate(x,yy);cx.scale(1,-1);drawSpr('🧟',32,0,0,fl);cx.restore();
-  if(z.loot){cx.save();cx.translate(x,yy+32);cx.rotate(Math.sin(rt()*.15)*.15);drawSpr(PD[z.loot].ico,30,0,0,0);cx.restore();}
+  cx.save();cx.translate(x,yy);cx.scale(1,-1);drawZombieArt('bungee',0,0,32,fl);cx.restore();
+  if(z.loot){cx.save();cx.translate(x,yy+32);cx.rotate(Math.sin(rt()*.15)*.15);drawPlantArt(z.loot,0,0,30,0,null);cx.restore();}
   if(z.bgPh===2)hpBar(x-18,y0-36,36,z.hp,z.mhp);
 }
 function drawBungeeBasic(z){
@@ -2628,10 +2759,8 @@ function drawBungeeBasic(z){
   else if(z.bgPh===3)yy=y0-(y0+70)*Math.min(1,z.bgT/24);
   cx.strokeStyle='#bcaaa4';cx.lineWidth=2;
   cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,yy-14);cx.stroke();
-  cx.save();cx.translate(x,yy);cx.scale(1,-1);
-  cx.font='32px serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('🧟',0,0);
-  cx.restore();
-  if(z.loot){cx.font='30px serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(PD[z.loot].ico,x,yy+32);}
+  cx.save();cx.translate(x,yy);cx.scale(1,-1);drawZombieArt('bungee',0,0,32,0);cx.restore();
+  if(z.loot)drawPlantArt(z.loot,x,yy+32,30,0,null);
   if(z.bgPh===2)hpBar(x-18,y0-36,36,z.hp,z.mhp);
 }
 function drawZombie(z){
@@ -2661,13 +2790,7 @@ function drawZombie(z){
     cx.fillStyle='#d32f2f';cx.fillRect(bx-9,bot-2,18,4);
   }
   if(sub){cx.save();cx.globalAlpha*=.45;}
-  cx.font=sz+'px serif';cx.textAlign='center';cx.textBaseline='middle';
-  if(FX)zSprites(z,d0,d,sz,dx,wob,lift,yo,sub);else cx.fillText(d.cico||d.ico,z.x+dx,zy+2+wob-lift+yo);
-  /* accesorio (casco, escalera...): con los efectos activados lo dibuja zSprites; si no, como texto */
-  if(!FX&&d.acc&&!(z.type==='ladder'&&z.laddered)&&!(z.type==='foot'&&z.nohelm)){
-    cx.font=Math.round(sz*(d.accSz||.56))+'px serif';
-    cx.fillText(d.acc,z.x+dx+sz*(d.accDx||0),zy+2+wob-lift+yo+sz*(d.accDy!==undefined?d.accDy:-.52));
-  }
+  if(FX)zSprites(z,d0,d,sz,dx,wob,lift,yo,sub);else drawZombieArt((z.type==='dolph'&&z.jumped)?'basic':z.type,z.x+dx,zy+2+wob-lift+yo,sz,0);
   if(sub){
     cx.restore();
     cx.fillStyle='rgba(255,255,255,.65)';          /* burbujitas del buzo */
@@ -2718,9 +2841,8 @@ function drawBoss(GH){
   else if(b.wind>0){cx.shadowColor=glow;cx.shadowBlur=28*DPR;}
   const br=1+Math.sin(g.t*.06)*.012;
   cx.translate(bx+sx,by+sy);cx.scale(br,br);
-  drawSpr('🤖',175,0,0,fl);
+  drawBossArt(0,0,1,fl);
   cx.shadowBlur=0;
-  drawSpr('🧟',46,-4,-106,fl);
   cx.restore();
   cx.save();cx.textAlign='center';cx.textBaseline='middle';
   if(b.wind>0){cx.font='26px serif';cx.fillText(icon,bx+sx+46,by+sy-120);}
@@ -2739,9 +2861,8 @@ function drawBossBasic(GH){
   if(b.dying||b.hurt>0){cx.shadowColor='#ff1744';cx.shadowBlur=26;}
   else if(b.chill>0){cx.shadowColor='#4fc3f7';cx.shadowBlur=24;}
   else if(b.wind>0){cx.shadowColor=glow;cx.shadowBlur=28;}
-  cx.font='175px serif';cx.fillText('🤖',bx+sx,by+sy);
+  drawBossArt(bx+sx,by+sy,1,0);
   cx.shadowBlur=0;
-  cx.font='46px serif';cx.fillText('🧟',bx+sx-4,by+sy-106);
   if(b.wind>0){cx.font='26px serif';cx.fillText(icon,bx+sx+46,by+sy-120);}
   if(b.stun>0){cx.font='30px serif';cx.fillText('❄️',bx+sx+46,by+sy-120);}
   cx.restore();
