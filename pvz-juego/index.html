@@ -4913,6 +4913,7 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
       hideModal();
       ['seed-overlay','vsm','opts','help','zshop'].forEach(function(id){var e=q(id);if(e)e.classList.remove('show');});
       Home.hide();
+      var title=document.querySelector('h1');if(title)title.style.display='none';
       q('menu').style.display='none';q('game').style.display='flex';q('game').classList.add('vs-mode');
       lvl=-2;L=VSL;paused=false;scr='game';selPicks=deck.slice();
       mk();
@@ -4986,10 +4987,10 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
     +'.vsr{display:flex;gap:6px;margin:6px 0}.vsr button{flex:1;padding:7px;border-radius:9px;border:2px solid #6e4e24;background:#5a3f22;color:#f6e7c8;font-weight:700;cursor:pointer}.vsr button.on{background:#7cc04a;color:#183a0a;border-color:#3d6f1e}'
     +'#slab.vs-slab{gap:2.4%!important;bottom:18%!important;padding:9% 6% 6%!important}'
     +'#slab.vs-slab .stone{padding:2.2% 4%!important;font-size:clamp(12px,2.1cqw,23px)!important}'
-    +'#game.vs-mode{width:min(calc(100vw - 20px),1180px)}'
+    +'#game.vs-mode{width:min(calc(100vw - 20px),1800px)}'
     +'#game.vs-mode #vs-zbar .vzc{width:56px;height:68px}'
-    +'#game.vs-mode #vs-pw .vpw{min-width:72px;padding:4px 6px}'
-    +'@media(max-width:640px){#slab.vs-slab{top:33%!important;bottom:14%!important;gap:1.2%!important;padding:10% 5% 5%!important}.vs-slab .stone{padding:1% 4%!important;font-size:15px!important}#game.vs-mode{width:min(calc(100vw - 20px),1180px)}#game.vs-mode #vs-zbar .vzc{width:44px;height:56px}#game.vs-mode #vs-pw .vpw{min-width:62px}}';
+    +'#game.vs-mode .vs-pw-group .vpw{min-width:72px;padding:4px 6px}'
+    +'@media(max-width:640px){#slab.vs-slab{top:33%!important;bottom:14%!important;gap:1.2%!important;padding:10% 5% 5%!important}.vs-slab .stone{padding:1% 4%!important;font-size:15px!important}#game.vs-mode{width:min(calc(100vw - 20px),1800px)}#game.vs-mode #vs-zbar .vzc{width:44px;height:56px}#game.vs-mode .vs-pw-group .vpw{min-width:62px}}';
     document.head.appendChild(st);
     document.body.insertAdjacentHTML('beforeend','<div class="vso" id="vsm"><div class="vsp"><button class="vsx" id="vsm-x">✕</button><h2>⚔️ Modo VS</h2>'
     +'<p>Plantas contra zombies, como en la versión de consola. Los zombies ganan si <b>rompen suficientes dianas 🎯</b> de la izquierda (un zombi que llega a la casa golpea la diana de su carril). Las plantas ganan si aguantan el tiempo de la ronda.</p>'
@@ -5143,20 +5144,26 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
       refreshPower();
     };
     var buildPower=function(){
-      var old=q('vs-pw');if(old)old.remove();
+      ['vs-pw-plants','vs-pw-zombies'].forEach(function(id){var old=q(id);if(old)old.remove();});
       if(!SET.pw)return;
-      var ids=Object.keys(PW).filter(function(id){var s=PW[id].side;return V.mode==='two'||(V.mode==='plants'&&s==='p')||(V.mode==='zombies'&&s==='z');});
-      if(!ids.length)return;
-      var bar=document.createElement('div');bar.id='vs-pw';
-      ids.forEach(function(id){
-        var p=PW[id],el=document.createElement('div');
-        el.className='vpw '+(p.side==='p'?'vpp':'vpz');el.id='vw-'+id;el.title=p.n+' · '+p.tip;
-        el.innerHTML='<div class="vpi">'+p.ico+'</div><div class="vpn">'+p.n+'</div><div class="vps">Listo</div>'+((p.key&&V.keysZ)?'<div class="vk">'+p.key+'</div>':'')+'<div class="cdov"></div>';
-        el.onclick=function(){activate(id);};
-        bar.appendChild(el);
+      var groups=[
+        {side:'p',id:'vs-pw-plants',target:(V.mode==='plants'||V.mode==='two')?q('pbar'):null},
+        {side:'z',id:'vs-pw-zombies',target:(V.mode==='zombies'||V.mode==='two')?q('vs-zbar'):null}
+      ];
+      groups.forEach(function(group){
+        if(!group.target)return;
+        var ids=Object.keys(PW).filter(function(id){return PW[id].side===group.side;});
+        if(!ids.length)return;
+        var bar=document.createElement('div');bar.id=group.id;bar.className='vs-pw-group';
+        ids.forEach(function(id){
+          var p=PW[id],el=document.createElement('div');
+          el.className='vpw '+(p.side==='p'?'vpp':'vpz');el.id='vw-'+id;el.title=p.n+' · '+p.tip;
+          el.innerHTML='<div class="vpi">'+p.ico+'</div><div class="vpn">'+p.n+'</div><div class="vps">Listo</div>'+((p.key&&V.keysZ)?'<div class="vk">'+p.key+'</div>':'')+'<div class="cdov"></div>';
+          el.onclick=function(){activate(id);};
+          bar.appendChild(el);
+        });
+        group.target.appendChild(bar);
       });
-      var bb=q('bossbar');
-      if(bb&&bb.parentNode)bb.parentNode.insertBefore(bar,bb);else cx.canvas.parentNode.insertBefore(bar,cx.canvas);
     };
     var refreshPower=function(){
       Object.keys(PW).forEach(function(id){
@@ -5363,7 +5370,7 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
     restore=function(){
       var was=V.on;
       _rs();
-      if(was){var e=q('vs-pw');if(e)e.remove();V.arm=null;}
+      if(was){['vs-pw-plants','vs-pw-zombies'].forEach(function(id){var e=q(id);if(e)e.remove();});V.arm=null;}
     };
     var _tk=tick;
     tick=function(dt){
@@ -5387,7 +5394,8 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
     put=function(r,c,t){if(V.fog[r]>0)return false;return _put(r,c,t);};   /* la IA no puede plantar en un carril con niebla */
 
     var st2=document.createElement('style');
-    st2.textContent='#vs-pw{display:flex;gap:6px;margin-bottom:7px;flex-wrap:wrap;justify-content:center;width:100%}'
+    st2.textContent='.vs-pw-group{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;margin-left:4px;padding-left:8px;border-left:1px solid #48515a}'
+    +'#pbar>.vs-pw-group{border-left-color:#7cc04a}#vs-zbar>.vs-pw-group{border-left-color:#b388ff}'
     +'.vpw{position:relative;min-width:88px;padding:5px 9px;border-radius:9px;border:2px solid #555;display:flex;flex-direction:column;align-items:center;cursor:pointer;user-select:none;overflow:hidden;color:#fff;font-size:11px;line-height:1.25}'
     +'.vpw.vpp{background:linear-gradient(#2f6b2f,#1c4020);border-color:#7cc04a}.vpw.vpz{background:linear-gradient(#5b3a7a,#33204a);border-color:#b388ff}'
     +'.vpw.sel{box-shadow:0 0 10px #ffd54f;border-color:#ffd54f}.vpw:not(.vrdy){opacity:.78}'
@@ -5693,7 +5701,7 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
       {k:'size',t:'Tamaño de las cartas',o:[[0.8,'Pequeño'],[1,'Normal'],[1.2,'Grande'],[1.4,'Muy grande']]},
       {k:'fit',t:'Jardín',o:[[0,'Tamaño original'],[1,'Ajustar a la pantalla']]},
       {k:'hints',t:'Textos de abajo (ayuda y datos)',o:[[1,'Mostrar'],[0,'Ocultar']]},
-      {k:'opp',t:'En el VS: cartas de los zombies',o:[[1,'En el lado opuesto'],[0,'Junto a las semillas']]}
+      {k:'opp',t:'En el VS: cartas y poderes de zombies',o:[[1,'En el lado opuesto'],[0,'Junto a las semillas']]}
     ];
     var side=function(p){return p==='left'||p==='right';};
     var OPP={top:'bottom',bottom:'top',left:'right',right:'left'};
@@ -5751,7 +5759,7 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
         aw=row.clientWidth-used-8*n;
       }
       var ratio=(cvEl.height&&cvEl.width)?cvEl.height/cvEl.width:450/945;
-      var w=Math.max(220,Math.min(1180,aw,availH/ratio));
+      var w=Math.max(220,Math.min(1800,aw,availH/ratio));
       cvEl.style.setProperty('width',Math.round(w)+'px','important');
       cvEl.style.setProperty('height','auto','important');
       cvEl.style.setProperty('max-width','none','important');
@@ -5763,9 +5771,9 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
       if(!pb||!cvEl.parentNode)return;
       if(obs)obs.disconnect();
       try{
-        var zb=q('vs-zbar'),pw=q('vs-pw'),bb=q('bossbar');
+        var zb=q('vs-zbar'),bb=q('bossbar');
         var pPos=LAY.seed,zPos=LAY.opp?OPP[pPos]:pPos;
-        var needRow=side(pPos)||((zb||pw)&&side(zPos));
+        var needRow=side(pPos)||(zb&&side(zPos));
         var row=q('board-row');
         if(needRow&&!row){
           row=document.createElement('div');row.id='board-row';
@@ -5778,7 +5786,7 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
         var B=row||cvEl,host=B.parentNode;
         var tops=[],bots=[],lefts=[],rights=[];
         var put=function(n,pos){if(n)(pos==='top'?tops:(pos==='bottom'?bots:(pos==='left'?lefts:rights))).push(n);};
-        put(pb,pPos);put(zb,zPos);put(pw,zPos);
+        put(pb,pPos);put(zb,zPos);
         var anchor=(bb&&bb.parentNode===host)?bb:B;
         seq(tops,host,anchor);
         var ref=B.nextSibling;
@@ -5792,7 +5800,7 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
             seq(nodes,col,null);
           }else if(col&&col.parentNode)col.parentNode.removeChild(col);
         });
-        [[pb,pPos],[zb,zPos],[pw,zPos]].forEach(function(e){if(e[0])e[0].classList.toggle('lay-vert',side(e[1]));});
+        [[pb,pPos],[zb,zPos]].forEach(function(e){if(e[0])e[0].classList.toggle('lay-vert',side(e[1]));});
         game.style.setProperty('--cardz',String(LAY.size));
          game.classList.toggle('lay-fit',!!LAY.fit);
         game.classList.toggle('lay-nohints',!LAY.hints);
@@ -5842,12 +5850,13 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
 
     var st=document.createElement('style');
     st.textContent='#board-row{display:flex;flex-direction:row;align-items:flex-start;justify-content:center;gap:8px;width:100%}'
-    +'#game.lay-fit{width:min(calc(100vw - 20px),1180px)!important}'
+    +'#game.lay-fit{width:min(calc(100vw - 20px),1800px)!important}'
     +'#game.vs-mode #wave-preview{display:none!important}'
-    +'#board-row>canvas{flex:1 1 0;min-width:0;width:auto!important;height:auto!important;max-width:1180px}'
+    +'#board-row>canvas{flex:1 1 0;min-width:0;width:auto!important;height:auto!important;max-width:1800px}'
     +'.lay-col{display:flex;flex-direction:column;gap:8px;flex:0 0 auto;align-items:center}'
     +'.lay-vert:not([style*="display: none"]){display:grid!important;grid-template-columns:repeat(2,auto);gap:6px!important;width:auto!important;max-width:none!important;margin:0!important;justify-content:start;align-content:start}'
-    +'#pbar,#vs-zbar,#vs-pw{zoom:var(--cardz,1)}'
+    +'.lay-vert .vs-pw-group{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,auto);gap:6px;margin:0;padding:6px 0 0;border-left:0;border-top:1px solid #48515a}'
+    +'#pbar,#vs-zbar{zoom:var(--cardz,1)}'
     +'#game.lay-nohints #hints,#game.lay-nohints #zstats{display:none!important}'
     +'#vs-info{display:block;width:100%;white-space:normal;text-align:center;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:6px 10px;margin:0 0 7px;font-size:12px}'
     +'.lay-sec{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18)}'
