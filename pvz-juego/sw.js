@@ -1,8 +1,9 @@
-const CACHE_NAME = 'pvz-juego-shell-v1';
+const CACHE_NAME = 'pvz-juego-shell-v2';
 const APP_ROOT = new URL('./', self.registration.scope).href;
 const SHELL = [
   APP_ROOT,
   new URL('index.html', APP_ROOT).href,
+  new URL('custom-match.js', APP_ROOT).href,
   new URL('manifest.webmanifest', APP_ROOT).href,
   new URL('icon-192.png', APP_ROOT).href,
   new URL('icon-512.png', APP_ROOT).href
@@ -49,3 +50,4 @@ self.addEventListener('fetch', event => {
     return fetch(request);
   })());
 });
+
