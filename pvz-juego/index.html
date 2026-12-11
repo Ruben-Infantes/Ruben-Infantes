@@ -1296,9 +1296,12 @@ function availPlants(l){const s=ownedPlants();(l.lend||[]).forEach(p=>s.add(p));
 const plantOk=(p,l)=>!(l.forbidPlants&&l.forbidPlants.includes(p))&&!(PD[p].water&&!l.water)&&!(PD[p].roof&&!l.roof);
 function defaultPicks(l){const av=availPlants(l);return PTYPS.filter(p=>av.has(p)&&plantOk(p,l)).slice(0,l.slots||10);}
 let seedTarget=null,selPicks=[];
+/* Ajustes de la partida personalizada. Se mantienen fuera del progreso de campaña. */
+let customMatchLevel=null,customMatchDiff=0,customMatchPrevDF=null,customMatchActive=false;
 function specialItem(kind,index){return(kind==='challenge'?EXTRA_CHALLENGES:kind==='map'?EXTRA_MAPS:[])[index]||null;}
 function selectionLevel(target){
   if(target==='inf')return ENDLESS;
+  if(target==='custom')return customMatchLevel;
   if(typeof target==='string'&&target.indexOf('special:')===0){const p=target.split(':');const x=specialItem(p[1],Number(p[2]));return x&&x.level;}
   return LEVELS[target];
 }
@@ -1398,7 +1401,11 @@ function seedBack(){$('seed-overlay').classList.remove('show');goMenu();}
 /* ================= MENÚ ================= */
 function renderMenu(){
   const tutorialDone=!!prog.tutorialDone;
-  const cards=[`<div class="lv-card tutorial" onclick="beginTutorial()">
+  const cards=[`<div class="lv-card custom-match" onclick="openCustomMatch()">
+      <div class="lv-num">🛠️</div><div class="lv-info"><div class="lv-name">Partida personalizada</div><div class="lv-sub">🎮 Crea tu propia defensa</div>
+        <div class="lv-desc">Elige escenario, dificultad, duración y qué tipos de zombies aparecerán.</div>
+        <div class="lv-challenge">🌱 Preparas tus semillas antes de empezar</div></div><div class="lv-side">⚙️</div></div>`,
+    `<div class="lv-card tutorial" onclick="beginTutorial()">
       <div class="lv-num">🎓</div><div class="lv-info"><div class="lv-name">Tutorial interactivo</div><div class="lv-sub">🌱 Antes de comenzar la aventura</div>
         <div class="lv-desc">Aprende a elegir plantas, plantarlas, recoger soles y defender tu jardín en una partida guiada.</div>
         <div class="lv-challenge">${tutorialDone?'✅ Tutorial completado · Puedes repetirlo':'▶️ Sigue los pasos a tu ritmo'}</div></div>
@@ -1468,7 +1475,7 @@ function goMenu(){
   renderMenu();
 }
 function startLevel(i){
-  const inf=(i==='inf'),isPuzzle=typeof i==='string'&&i.indexOf('puzzle:')===0,isTutorial=i==='tutorial';
+  const inf=(i==='inf'),isPuzzle=typeof i==='string'&&i.indexOf('puzzle:')===0,isTutorial=i==='tutorial',isCustom=i==='custom';
   const sp=typeof i==='string'&&i.indexOf('special:')===0?i.split(':'):null;
   const nextSpecial=sp?specialItem(sp[1],Number(sp[2])):null;
   const pIndex=isPuzzle?Number(i.slice(7)):-1;
@@ -1476,8 +1483,8 @@ function startLevel(i){
   if(!isTutorial)clearTutorial();
   if(isTutorial){if(!tutorialGuide)tutorialGuide={step:0};if(tutorialSavedAuto===null){tutorialSavedAuto=prog.auto;prog.auto=false;}}
   specialActive=nextSpecial;
-  lvl=inf?-1:isPuzzle?-2:isTutorial?-4:nextSpecial?-3:i;
-  L=inf?ENDLESS:isPuzzle?PUZZLES[pIndex]:isTutorial?TUTORIAL_LEVEL:nextSpecial?nextSpecial.level:LEVELS[i];
+  lvl=inf?-1:isPuzzle?-2:isTutorial?-4:isCustom?-5:nextSpecial?-3:i;
+  L=inf?ENDLESS:isPuzzle?PUZZLES[pIndex]:isTutorial?TUTORIAL_LEVEL:isCustom?customMatchLevel:nextSpecial?nextSpecial.level:LEVELS[i];
   if(nextSpecial){nextSpecial.kind=sp[1];nextSpecial.index=Number(sp[2]);L.extra=true;}
   paused=false;hideModal();
   $('pause-overlay').classList.remove('show');updatePauseButton();
@@ -1493,7 +1500,7 @@ function startLevel(i){
   $('wt').textContent=L.boss?0:(L.endless?'∞':L.waves.length);$('wn').textContent=1;
   updateDiffUI();updateAutoBtn();
   setMsg(L.msg);
-  const track=nextSpecial?(L.water?'pool':L.roof?'roof':L.sky?'day':'night'):isTutorial?'day':inf||isPuzzle?'day':['day','dusk','night','pool','roof','boss'][i];
+  const track=nextSpecial?(L.water?'pool':L.roof?'roof':L.sky?'day':'night'):isTutorial||isCustom?(L.water?'pool':L.roof?'roof':L.sky?'day':'night'):inf||isPuzzle?'day':['day','dusk','night','pool','roof','boss'][i];
   setTrack(track);
   if(isTutorial)tutorialPrompt();
 }
@@ -4696,13 +4703,14 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
     var ZC={imp:{cost:25,cd:2},basic:{cost:50,cd:3},cone:{cost:75,cd:5},ladder:{cost:100,cd:8},pogo:{cost:125,cd:9},buck:{cost:125,cd:8},dance:{cost:150,cd:12},bungee:{cost:150,cd:20},foot:{cost:200,cd:14},giant:{cost:300,cd:30},tomb:{cost:100,cd:20}};
     var VSP={sun:{cost:50,cd:450,hp:150},pea:{cost:100,cd:450,hp:100},snow:{cost:175,cd:450,hp:100},wall:{cost:50,cd:1800,hp:800},bonk:{cost:175,cd:600,hp:100},potato:{cost:25,cd:1800,hp:100},bomb:{cost:150,cd:3000},chomp:{cost:150,cd:450,hp:150},magnet:{cost:100,cd:450,hp:100},kernel:{cost:100,cd:450,hp:100}};
     var deck=['sun','pea','snow','wall','bonk','potato','bomb','chomp','magnet','kernel'].filter(function(k){return PD[k];});
+    var allPlantDeck=deck.slice(),allZombieDeck=[],selectedPlantDeck=deck.slice(),selectedZombieDeck=[];
     var base=LEVELS[1]||LEVELS[0];
     var VSL=Object.assign({},base,{name:'Modo VS',vs:true,rows:[0,1,2,3,4,5],cols:12,slots:10,startSun:100,sky:260,delay:0,msg:'⚔️ ¡Modo VS!',waves:[{cnt:0,ts:['basic'],ivl:100}],belt:false,boss:false,endless:false,reward:[]});
     var dfBase=(typeof DIFFS!=='undefined'&&DIFFS&&DIFFS[0])?DIFFS[0]:DF;
     var VS_DF=Object.assign({},dfBase,{n:'Versus',ico:'⚔️',col:'#ffb74d',hp:1,spd:1,cnt:1,ivl:1,sun:4.6,startSun:1,mowers:false});
     var MSG={plants:'🌻 ¡Protege las dianas 🎯 durante 6 minutos! La IA suelta zombies y vive de sus lápidas 🪦',zombies:'🧟 ¡Rompe 3 dianas 🎯! Elige zombi (1–9, 0 o clic en su carta) y suéltalo a la derecha · R revive una lápida',two:'👥 Plantas: ratón · Zombies: teclado (1–9 y 0, W/S, Espacio, R)'};
     var HINT={plants:'⚔️ VS: los zombies ganan si rompen 3 de las 6 dianas · tú ganas si aguantas 6 min · destruye las lápidas para dejarlos sin cerebros',zombies:'⚔️ VS: 1–9 y 0 eligen zombi · W/S o ↑/↓ cambian de carril · Espacio lo suelta · R revive una lápida (100 🧠)',two:'⚔️ VS 2 jugadores · Plantas: ratón · Zombies: 1–9 y 0, W/S o ↑/↓, Espacio y R (lápida)'};
-    var V={on:false,over:false,mode:'plants',ai:1,aiSel:1,boSel:3,bo:3,round:1,sc:{a:0,b:0},t:0,clk:0,brains:100,zcd:{},pcd:{},sel:'basic',lane:2,thinkZ:6,thinkP:1.5,saved:null,prevDF:null,prevAuto:null,mouseZ:false,keysZ:false,aiZ:false,aiP:false,lastLane:-1,hr:-1,rt:0,dn:{},dfl:{},brk:0,tombs:[],shots:[],fx:[],fuses:[]};
+    var V={on:false,over:false,mode:'plants',ai:1,aiSel:1,boSel:3,bo:3,round:1,sc:{a:0,b:0},roundStats:[],stats:null,plantDeck:[],zombieDeck:[],t:0,clk:0,brains:100,zcd:{},pcd:{},sel:'basic',lane:2,thinkZ:6,thinkP:1.5,saved:null,prevDF:null,prevAuto:null,mouseZ:false,keysZ:false,aiZ:false,aiP:false,lastLane:-1,hr:-1,rt:0,dn:{},dfl:{},brk:0,tombs:[],shots:[],fx:[],fuses:[]};
 
     /* ---------- utilidades ---------- */
     var fmt=function(s){s=Math.floor(s);return Math.floor(s/60)+':'+(s%60<10?'0':'')+(s%60);};
@@ -4720,6 +4728,7 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
       t.hp-=d;t.fl=8;
       if(t.hp<=0){
         var i=V.tombs.indexOf(t);if(i>=0)V.tombs.splice(i,1);
+        if(V.stats)V.stats.tombsDestroyed++;
         V.fx.push({x:t.col*CW+CW/2,y:t.row*CH+CH/2,t:0,mt:40,txt:'💥'});
         S('splat');setMsg('🪦 ¡Cayó una lápida! A los zombies les llegan menos cerebros');
       }
@@ -4769,6 +4778,7 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
         spawnBungee();
       }else spawnZ(id,row,Math.random()*20);
       V.brains-=c.cost;V.zcd[id]=c.cd;S('pop');
+      if(V.stats){V.stats.brainsSpent+=c.cost;if(id==='tomb')V.stats.tombsBuilt++;else V.stats.zombiesSent++;}
       return true;
     };
     var WT={pea:1,snow:1.2,bonk:1.2,kernel:1.1,melon:1.4,gatling:1.6,chomp:.9,wall:.5,potato:.4,magnet:.3,sun:.2};
@@ -4785,7 +4795,7 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
       if(V.tombs.length<TOMB_MAX&&V.brains>=ZC.tomb.cost+60&&!(V.zcd.tomb>0)&&Math.random()<.6){deploy('tomb',-1);return;}
       var add=function(id,w,from){if(tm>=from)pool.push({id:id,w:w});};
       add('basic',6,0);add('imp',2,0);add('cone',4,12);add('pogo',3,30);add('ladder',3,45);add('buck',3,60);add('dance',2,75);add('foot',2,100);add('bungee',2,120);add('giant',1,160);
-      var ok=pool.filter(function(o){return V.brains>=ZC[o.id].cost&&!(V.zcd[o.id]>0);});
+      var ok=pool.filter(function(o){return V.zombieDeck.indexOf(o.id)>=0&&V.brains>=ZC[o.id].cost&&!(V.zcd[o.id]>0);});
       if(!ok.length)return;
       if(tm>60&&Math.random()<.3&&ok.every(function(o){return ZC[o.id].cost<=75;}))return;
       var tot=ok.reduce(function(a,o){return a+o.w;},0),r=Math.random()*tot,pick=ok[0];
@@ -4794,7 +4804,7 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
     };
 
     /* ---------- plantas de la IA ---------- */
-    var afford=function(t){return !!PD[t]&&g.sun>=PD[t].cost&&!(V.pcd[t]>0)&&!(g.cd&&g.cd[t]>0);};
+    var afford=function(t){return !!PD[t]&&V.plantDeck.indexOf(t)>=0&&g.sun>=PD[t].cost&&!(V.pcd[t]>0)&&!(g.cd&&g.cd[t]>0);};
     var put=function(r,c,t){
       try{
         if(c<0||c>=L.cols||!canPlace(r,c,t))return false;
@@ -4864,6 +4874,7 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
       var dmg=0,n=0;
       g.zombies.forEach(function(z){if(z.hp>0&&z.row===row&&z.x<-12){z.hp=0;z.gone=true;dmg+=(DIANA_DMG[z.type]||100);n++;}});
       if(!n)return;
+      if(V.stats)V.stats.zombiesReached+=n;
       if(!(V.dn[row]>0)){setMsg('🎯 Esa diana ya estaba rota');return;}
       V.dn[row]=Math.max(0,V.dn[row]-dmg);V.dfl[row]=14;
       S('gulp');
@@ -4906,6 +4917,10 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
       var aWon=(w===sideA());
       if(aWon)V.sc.a++;else V.sc.b++;
       var needW=V.bo===3?2:1,done=V.sc.a>=needW||V.sc.b>=needW,serieA=done&&V.sc.a>V.sc.b;
+      var planted=0,seenPlants=[];
+      for(var rr=0;rr<ROWS;rr++)for(var cc=0;cc<COLS;cc++){var pl=cell(rr,cc);if(pl&&seenPlants.indexOf(pl)<0){seenPlants.push(pl);planted++;}}
+      var roundSummary={round:V.round,time:V.t,scoreA:V.sc.a,scoreB:V.sc.b,zombiesSent:V.stats?V.stats.zombiesSent:0,zombiesReached:V.stats?V.stats.zombiesReached:0,tombsDestroyed:V.stats?V.stats.tombsDestroyed:0,tombsBuilt:V.stats?V.stats.tombsBuilt:0,brainsSpent:V.stats?V.stats.brainsSpent:0,plants:planted,broken:V.brk};
+      V.roundStats.push(roundSummary);
       S(V.mode==='two'||aWon?'win':'lose');
       var tot=VSL.rows.length;
       var title=w==='p'?'🌻 ¡Ganan las plantas!':'🧟 ¡Ganan los zombies!';
@@ -4913,10 +4928,16 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
       var lines=[];
       if(V.bo===3)lines.push('Ronda '+V.round+' · '+nameA()+' '+V.sc.a+' – '+V.sc.b+' '+nameB());
       if(V.mode!=='two')lines.push(aWon?'🎉 ¡Ganaste la ronda!':'😅 Esta vez ganó la IA.');
+      lines.push('📊 '+fmt(V.t)+' · 🧟 '+roundSummary.zombiesSent+' enviados · 🎯 '+V.brk+'/'+tot+' dianas rotas · 🪦 '+roundSummary.tombsDestroyed+' lápidas destruidas');
+      lines.push('🌱 '+planted+' plantas en el jardín · 🧠 '+roundSummary.brainsSpent+' cerebros gastados · '+roundSummary.zombiesReached+' zombies alcanzaron la casa');
       var rew='';
       if(V.mode!=='two'&&aWon)rew+=give([1,1,2][V.ai])+' ';
       if(done){
         if(V.bo===3)lines.push(V.mode==='two'?('🏆 ¡'+(serieA?'Jugador 1':'Jugador 2')+' ganó la serie!'):(serieA?'🏆 ¡Ganaste la serie!':'🏆 La IA ganó la serie.'));
+        if(V.bo===3&&V.roundStats.length>1){
+          var totalSent=V.roundStats.reduce(function(n,r){return n+r.zombiesSent;},0),totalBroken=V.roundStats.reduce(function(n,r){return n+r.broken;},0),totalTombs=V.roundStats.reduce(function(n,r){return n+r.tombsDestroyed;},0),totalTime=V.roundStats.reduce(function(n,r){return n+r.time;},0);
+          lines.push('📈 Serie completa · '+V.roundStats.length+' rondas · '+fmt(totalTime)+' · 🧟 '+totalSent+' zombies · 🎯 '+totalBroken+' dianas rotas · 🪦 '+totalTombs+' lápidas destruidas');
+        }
         if(V.bo===3&&V.mode!=='two'&&serieA)rew+=give([1,2,3][V.ai])+' ';
         if(V.mode==='two')rew+=give(1)+' ';
       }
@@ -5026,10 +5047,17 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
     };
     var start=function(mode,ai,bo,next){
       restore();
+      if(!next)V.roundStats=[];
+      selectedPlantDeck=selectedPlantDeck.filter(function(k){return allPlantDeck.indexOf(k)>=0;});
+      selectedZombieDeck=selectedZombieDeck.filter(function(k){return allZombieDeck.indexOf(k)>=0;});
+      if(!selectedPlantDeck.length)selectedPlantDeck=allPlantDeck.slice(0,1);
+      if(!selectedZombieDeck.length)selectedZombieDeck=allZombieDeck.slice(0,1);
+      deck=selectedPlantDeck.slice();ZDECK.splice.apply(ZDECK,[0,ZDECK.length].concat(selectedZombieDeck));
+      ZBAR=ZDECK.concat(['tomb']);V.plantDeck=deck.slice();V.zombieDeck=ZDECK.slice();VSL.slots=deck.length;
       var eb=q('vs-end');if(eb)eb.remove();
       V.mode=mode;V.ai=ai;
       if(next)V.round++;else{V.bo=bo||3;V.round=1;V.sc={a:0,b:0};}
-      V.t=0;V.clk=0;V.brains=100;V.zcd={};V.pcd={};V.sel='basic';V.lane=2;V.thinkZ=6;V.thinkP=1.5;V.lastLane=-1;V.over=false;V.hr=-1;V.rt=0;
+      V.t=0;V.clk=0;V.brains=100;V.zcd={};V.pcd={};V.sel=ZDECK[0]||'basic';V.lane=2;V.thinkZ=6;V.thinkP=1.5;V.lastLane=-1;V.over=false;V.hr=-1;V.rt=0;V.stats={zombiesSent:0,zombiesReached:0,tombsDestroyed:0,tombsBuilt:0,brainsSpent:0};
       V.aiZ=mode==='plants';V.aiP=mode==='zombies';V.mouseZ=mode==='zombies';V.keysZ=mode!=='plants';
       V.dn={};V.dfl={};V.brk=0;V.shots=[];V.fx=[];V.fuses=[];V.tombs=[];
       VSL.rows.forEach(function(r){V.dn[r]=DIANA_HP;V.dfl[r]=0;});
@@ -5714,9 +5742,9 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
     /* la IA también suelta los zombies nuevos, cada vez más tarde en la partida */
     var aiNewZ=function(){
       var tm=V.t,pool=[];
-      if(tm>=55)pool.push({id:'catap',w:3});
-      if(tm>=75)pool.push({id:'cart',w:3});
-      if(tm>=95)pool.push({id:'sled',w:2});
+      if(tm>=55&&V.zombieDeck.indexOf('catap')>=0)pool.push({id:'catap',w:3});
+      if(tm>=75&&V.zombieDeck.indexOf('cart')>=0)pool.push({id:'cart',w:3});
+      if(tm>=95&&V.zombieDeck.indexOf('sled')>=0)pool.push({id:'sled',w:2});
       var ok=pool.filter(function(o){return V.brains>=ZC[o.id].cost&&!(V.zcd[o.id]>0);});
       if(!ok.length)return false;
       var tot=ok.reduce(function(a,o){return a+o.w;},0),r=Math.random()*tot,pick=ok[0];
@@ -5740,10 +5768,43 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
       if(!V.on||V.over||paused||scr!=='game'||!V.keysZ)return;
       var tg=e.target&&e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA')return;
       var id=({c:'cart',t:'sled',k:'catap'})[String(e.key).toLowerCase()];
-      if(id){V.sel=id;refreshZ();e.preventDefault();}
+      if(id&&ZDECK.indexOf(id)>=0){V.sel=id;refreshZ();e.preventDefault();}
     });
 
     loadSet();buildSettings();
+    allZombieDeck=ZDECK.slice();selectedZombieDeck=allZombieDeck.slice();
+    var loadDecks=function(){
+      try{
+        var raw=localStorage.getItem('pvz-vs-decks-v1');if(!raw)return;
+        var saved=JSON.parse(raw);
+        if(saved&&Array.isArray(saved.plants)){var p=saved.plants.filter(function(k){return allPlantDeck.indexOf(k)>=0;});if(p.length)selectedPlantDeck=p;}
+        if(saved&&Array.isArray(saved.zombies)){var z=saved.zombies.filter(function(k){return allZombieDeck.indexOf(k)>=0;});if(z.length)selectedZombieDeck=z;}
+      }catch(e){}
+    };
+    var saveDecks=function(){try{localStorage.setItem('pvz-vs-decks-v1',JSON.stringify({plants:selectedPlantDeck,zombies:selectedZombieDeck}));}catch(e){}};
+    var drawDecks=function(){
+      var box=q('vsm-decks');if(!box)return;
+      var group=function(label,type,all,picked){
+        var html='<div class="vs-deck-title">'+label+' <small>'+picked.length+' elegidas</small></div><div class="vs-deck-grid">';
+        all.forEach(function(id){var on=picked.indexOf(id)>=0,d=type==='plants'?PD[id]:ZD[id],name=type==='plants'?(d.short||d.n):(d.short||ZN[id]||d.n);
+          html+='<button type="button" class="vs-deck-card'+(on?' on':'')+'" data-deck-side="'+type+'" data-deck-id="'+id+'" aria-pressed="'+on+'" title="'+name+'">'+(type==='plants'?icoF(d):icoF(d))+' <span>'+name+'</span></button>';
+        });
+        return html+'</div>';
+      };
+      box.innerHTML='<p><b>🃏 Mazos para la próxima partida</b></p>'+group('🌱 Plantas','plants',allPlantDeck,selectedPlantDeck)+group('🧟 Zombies','zombies',allZombieDeck,selectedZombieDeck)+'<p class="vsh" id="vsm-deck-note">Elige las cartas que estarán disponibles. Debe quedar al menos una carta en cada mazo.</p>';
+      Array.prototype.forEach.call(box.querySelectorAll('.vs-deck-card'),function(b){b.onclick=function(){
+        var pool=b.getAttribute('data-deck-side')==='plants'?selectedPlantDeck:selectedZombieDeck,id=b.getAttribute('data-deck-id'),i=pool.indexOf(id);
+        if(i>=0){if(pool.length<=1){var n=q('vsm-deck-note');if(n)n.textContent='Cada mazo necesita al menos una carta.';return;}pool.splice(i,1);}
+        else pool.push(id);
+        saveDecks();drawDecks();
+      };});
+    };
+    loadDecks();
+    var firstLaunch=vsm.querySelector('.vsb');
+    if(firstLaunch){var deckBox=document.createElement('div');deckBox.id='vsm-decks';firstLaunch.parentNode.insertBefore(deckBox,firstLaunch);drawDecks();}
+    var deckStyle=document.createElement('style');
+    deckStyle.textContent='#vsm-decks{border:1px solid #725733;border-radius:10px;padding:8px;margin:10px 0;background:#382a1b}.vs-deck-title{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin:6px 0;color:#f6e7c8}.vs-deck-title small{font-size:11px;color:#e0c994}.vs-deck-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:5px}.vs-deck-card{min-width:0;border:1px solid #745a37;border-radius:8px;background:#302317;color:#e8dbc1;padding:5px 3px;font-size:18px;cursor:pointer;overflow:hidden}.vs-deck-card span{display:block;font-size:10px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.vs-deck-card.on{border-color:#83c65a;background:#304528;box-shadow:inset 0 0 0 1px #83c65a}.vs-deck-card:hover{filter:brightness(1.15)}';
+    document.head.appendChild(deckStyle);
 
     /* fila nueva en los ajustes: límite de plantas (y una nota sobre los zombies nuevos) */
     (function(){
@@ -6050,6 +6111,106 @@ requestAnimationFrame(ts=>{lt=ts;requestAnimationFrame(loop);});
 </script>
 <script>
 (()=>{
+  const $=id=>document.getElementById(id);
+  const choices=()=>Object.keys(ZD).filter(k=>k!=='boss'&&k!=='backup'&&!['cart','sled','catap'].includes(k));
+  const defaults={scenario:'day',diff:'0',waves:'5',zombies:['basic','cone','buck','dance']};
+  let settings=Object.assign({},defaults);
+  let selectedZombies=new Set(defaults.zombies);
+  let returnToMenuOnCancel=false;
+  try{
+    const saved=JSON.parse(localStorage.getItem('pvz-custom-match-v1')||'null');
+    if(saved&&typeof saved==='object'){
+      if(['day','night','pool','roof'].includes(saved.scenario))settings.scenario=saved.scenario;
+      if(['0','1','2'].includes(String(saved.diff)))settings.diff=String(saved.diff);
+      if(['3','5','8'].includes(String(saved.waves)))settings.waves=String(saved.waves);
+      if(Array.isArray(saved.zombies))selectedZombies=new Set(saved.zombies.filter(k=>choices().includes(k)));
+    }
+  }catch(e){}
+  const css=document.createElement('style');
+  css.textContent='.lv-card.custom-match{border-color:#65a86d;background:linear-gradient(135deg,#17281d,#161b22)}.lv-card.custom-match:hover{border-color:#9be39c;box-shadow:0 4px 16px rgba(76,175,80,.25)}'
+    +'#custom-match-overlay{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.78)}#custom-match-overlay.show{display:flex}'
+    +'.cm-panel{position:relative;width:min(760px,96vw);max-height:92vh;overflow:auto;border:2px solid #528b56;border-radius:16px;padding:20px;background:linear-gradient(145deg,#18251d,#10151b);color:#e6edf3;box-shadow:0 16px 50px #000b}'
+    +'.cm-panel h2{margin:0 36px 6px 0;color:#8ee887}.cm-panel p{margin:6px 0 14px;color:#aeb8c2;font-size:13px;line-height:1.45}.cm-close{position:absolute;right:12px;top:10px;border:0;background:none;color:#c9d1d9;font-size:24px;cursor:pointer}'
+    +'.cm-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}.cm-field{display:flex;flex-direction:column;gap:5px;color:#c9d1d9;font-size:12px;font-weight:700}.cm-field select{width:100%;padding:9px;border:1px solid #3c4a42;border-radius:8px;background:#151b21;color:#fff;font:inherit}'
+    +'.cm-zombies{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;margin:8px 0}.cm-zombie{display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid #303a42;border-radius:8px;background:#141a20;color:#dce5ea;font-size:12px;cursor:pointer}.cm-zombie input{accent-color:#65c466}.cm-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.cm-actions button{padding:10px 15px;border:1px solid #507b4c;border-radius:9px;background:#28432b;color:#efffee;font-weight:800;cursor:pointer}.cm-actions .cm-secondary{background:#202831;border-color:#39434c}.cm-error{min-height:18px;color:#ff9e80!important;font-weight:700}'
+    +'@media(max-width:560px){.cm-fields{grid-template-columns:1fr}.cm-panel{padding:16px}.cm-actions{flex-direction:column}.cm-actions button{width:100%}}';
+  document.head.appendChild(css);
+  document.body.insertAdjacentHTML('beforeend','<div id="custom-match-overlay" role="dialog" aria-modal="true" aria-labelledby="cm-title"><div class="cm-panel"><button type="button" class="cm-close" id="cm-close" aria-label="Cerrar">✕</button><h2 id="cm-title">🛠️ Partida personalizada</h2><p>Arma una partida a tu gusto. La duración define la cantidad de oleadas; la dificultad se aplica solo a esta partida y no cambia tu ajuste de campaña.</p><div class="cm-fields"><label class="cm-field">🗺️ Escenario<select id="cm-scenario"><option value="day">Día · jardín</option><option value="night">Noche · sin sol del cielo</option><option value="pool">Piscina · dos carriles de agua</option><option value="roof">Tejado · necesita macetas</option></select></label><label class="cm-field">🎚️ Dificultad<select id="cm-diff"><option value="0">😀 Normal</option><option value="1">🔥 Difícil</option><option value="2">💀 Pesadilla</option></select></label><label class="cm-field">⏱️ Duración<select id="cm-waves"><option value="3">Breve · 3 oleadas</option><option value="5">Media · 5 oleadas</option><option value="8">Larga · 8 oleadas</option></select></label></div><b>🧟 Tipos de zombies</b><div id="cm-zombies" class="cm-zombies"></div><p id="cm-error" class="cm-error" aria-live="polite"></p><div class="cm-actions"><button type="button" id="cm-cancel" class="cm-secondary">Cancelar</button><button type="button" id="cm-start">Elegir semillas ▶</button></div></div></div>');
+  const panel=$('custom-match-overlay');
+  const save=()=>{try{localStorage.setItem('pvz-custom-match-v1',JSON.stringify({scenario:settings.scenario,diff:settings.diff,waves:settings.waves,zombies:Array.from(selectedZombies)}));}catch(e){}};
+  const renderZombieChoices=()=>{
+    const pool=$('cm-scenario').value==='pool';
+    const available=choices().filter(k=>pool||!ZD[k].aq);
+    if(!available.some(k=>selectedZombies.has(k)))['basic','cone'].forEach(k=>{if(available.includes(k))selectedZombies.add(k);});
+    $('cm-zombies').innerHTML=available.map(k=>'<label class="cm-zombie"><input type="checkbox" value="'+k+'" '+(selectedZombies.has(k)?'checked':'')+'><span>'+ico(ZD[k])+' '+ZD[k].n+'</span></label>').join('');
+  };
+  const open=(fromResult)=>{
+    returnToMenuOnCancel=!!fromResult;
+    if(returnToMenuOnCancel)hideModal();
+    $('cm-scenario').value=settings.scenario;$('cm-diff').value=settings.diff;$('cm-waves').value=settings.waves;
+    renderZombieChoices();$('cm-error').textContent='';panel.classList.add('show');
+  };
+  const close=()=>panel.classList.remove('show');
+  const cancel=()=>{close();if(returnToMenuOnCancel){returnToMenuOnCancel=false;goMenu();}};
+  const begin=()=>{
+    settings={scenario:$('cm-scenario').value,diff:$('cm-diff').value,waves:$('cm-waves').value};
+    selectedZombies=new Set(Array.from($('cm-zombies').querySelectorAll('input:checked')).map(b=>b.value));
+    const valid=Array.from(selectedZombies).filter(k=>choices().includes(k)&&(!ZD[k].aq||settings.scenario==='pool'));
+    if(!valid.length){$('cm-error').textContent='Selecciona al menos un tipo de zombie disponible para este escenario.';return;}
+    const layouts={
+      day:{name:'Jardín personalizado · Día',msg:'☀️ Partida personalizada de día. Planta girasoles y prepara tus defensas.',rows:[0,1,2,3,4,5],cols:12,slots:10,startSun:225,sky:400,delay:360,spm:1.3,theme:{a:'#5fa83c',b:'#55993a',tint:null}},
+      night:{name:'Jardín personalizado · Noche',msg:'🌙 Noche personalizada. No cae sol del cielo: administra tus recursos.',rows:[0,1,2,3,4,5],cols:12,slots:10,startSun:350,sky:0,delay:360,spm:1.35,theme:{a:'#3a7a52',b:'#316e49',tint:'rgba(10,15,70,.4)'}},
+      pool:{name:'Jardín personalizado · Piscina',msg:'🏊 La piscina tiene dos carriles de agua. Lleva Nenúfares para plantar allí.',rows:[0,1,2,3,4,5],water:[2,3],cols:12,slots:10,lend:['lily'],startSun:300,sky:380,delay:360,spm:1.3,theme:{a:'#4c9b63',b:'#377d5c',tint:null}},
+      roof:{name:'Jardín personalizado · Tejado',msg:'🏠 En el tejado necesitas Macetas. Te prestamos Macetas y Lanzamaíz.',rows:[0,1,2,3,4,5],roof:true,cols:12,slots:10,lend:['pot','kernel'],startSun:350,sky:380,delay:360,spm:1.35,theme:{a:'#81513a',b:'#754831',tint:'rgba(20,15,65,.28)'}}
+    };
+    const layout=layouts[settings.scenario],count=Number(settings.waves),types=valid.slice();
+    const waves=Array.from({length:count},(_,i)=>({cnt:5+i*2,ts:types.slice(),ivl:Math.max(105,250-i*18)}));
+    customMatchLevel=Object.assign({},layout,{customMatch:true,waves:waves,desc:'Partida creada por ti · '+count+' oleadas · '+valid.map(k=>ZD[k].n).join(', '),sub:'🛠️ Personalizada · '+count+' oleadas',reward:[]});
+    customMatchDiff=Number(settings.diff);save();close();
+    const l=customMatchLevel,av=availPlants(l),pk=[];
+    if(l.water&&av.has('lily'))pk.push('lily');
+    if(l.roof)['pot','kernel'].forEach(p=>{if(av.has(p))pk.push(p);});
+    (prog.sel||[]).forEach(p=>{if(pk.length<l.slots&&PD[p]&&av.has(p)&&plantOk(p,l)&&!pk.includes(p))pk.push(p);});
+    PTYPS.forEach(p=>{if(pk.length<l.slots&&av.has(p)&&plantOk(p,l)&&!pk.includes(p))pk.push(p);});
+    seedTarget='custom';selPicks=pk;$('seed-msg').textContent='';renderSeeds();$('seed-overlay').classList.add('show');
+  };
+  window.openCustomMatch=open;window.beginCustomMatch=open;
+  $('cm-close').onclick=cancel;$('cm-cancel').onclick=cancel;$('cm-start').onclick=begin;
+  panel.addEventListener('click',e=>{if(e.target===panel)cancel();});
+  $('cm-scenario').addEventListener('change',()=>{settings.scenario=$('cm-scenario').value;renderZombieChoices();});
+  panel.addEventListener('change',e=>{if(e.target.matches('#cm-zombies input'))selectedZombies.has(e.target.value)?selectedZombies.delete(e.target.value):selectedZombies.add(e.target.value);});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('show'))cancel();});
+  const _startLevel=startLevel;
+  startLevel=function(i){
+    if(i==='custom'){
+      if(customMatchPrevDF===null)customMatchPrevDF=DF;
+      DF=DIFFS[customMatchDiff]||DIFFS[0];
+      _startLevel(i);customMatchActive=true;lvl=-5;
+      setTrack(customMatchLevel.water?'pool':customMatchLevel.roof?'roof':customMatchLevel.sky?'day':'night');
+      updateDiffUI();return;
+    }
+    if(customMatchPrevDF!==null){DF=customMatchPrevDF;customMatchPrevDF=null;customMatchActive=false;}
+    _startLevel(i);
+  };
+  const _goMenu=goMenu;
+  goMenu=function(){if(customMatchPrevDF!==null){DF=customMatchPrevDF;customMatchPrevDF=null;customMatchActive=false;} _goMenu();updateDiffUI();};
+  const _win=win;
+  win=function(){
+    if(!customMatchActive||!L.customMatch){_win();return;}
+    g.over=true;silence();sfx('win');
+    showModal('🏆 ¡Partida personalizada superada!',L.name+' · '+L.waves.length+' oleadas completadas.',{reward:'Llegaste al final con '+g.sun+' soles y '+g.mowersUsed+' cortacéspedes usados. Puedes repetir o cambiar la configuración.',btns:[{t:'🔄 Repetir partida',fn:()=>startLevel('custom')},{t:'🛠️ Nueva configuración',fn:()=>open(true),alt:true},{t:'🏠 Menú',fn:goMenu,alt:true}]});
+  };
+  const _lose=lose;
+  lose=function(row){
+    if(!customMatchActive||!L.customMatch){_lose(row);return;}
+    g.over=true;silence();sfx('lose');
+    const lane=L.rows.indexOf(row)+1;
+    showModal('💀 ¡El jardín cayó!','Un zombie llegó por el carril '+lane+'. Alcanzaste la oleada '+g.wave+' de '+L.waves.length+'.',{reward:'Escenario: '+L.name+' · Soles restantes: '+g.sun+'. Ajusta las semillas o prueba una dificultad distinta.',btns:[{t:'🔄 Repetir partida',fn:()=>startLevel('custom')},{t:'🛠️ Nueva configuración',fn:()=>open(true),alt:true},{t:'🏠 Menú',fn:goMenu,alt:true}]});
+  };
+})();
+</script>
+<script>
+(()=>{
   const installBtn=document.getElementById('pwa-install-button');
   const homeBtn=document.getElementById('pot-install');
   const status=document.getElementById('pwa-status');
@@ -6096,10 +6257,4 @@ requestAnimationFrame(ts=>{lt=ts;requestAnimationFrame(loop);});
   };
   installBtn.addEventListener('click',install);
   homeBtn.addEventListener('click',install);
-  if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
-    navigator.serviceWorker.register('./sw.js').then(()=>{
-      if(!deferredPrompt&&!standalone())setStatus('Listo para instalar; también podrás jugar sin conexión después de abrirlo una vez.');
-    }).catch(()=>setStatus('No se pudo preparar el modo sin conexión. Aún puedes usarlo desde el navegador.'));
-  }
-})();
-</script></body></html>
+  if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname
