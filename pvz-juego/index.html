@@ -61,6 +61,8 @@ h1{color:#4CAF50;font-size:18px;margin-bottom:8px;text-shadow:0 0 8px #4CAF5066}
 .lv-card.puz .lv-sub{color:#d1a8ff}
 .lv-desc{color:#8b949e;font-size:11px;line-height:1.4}
 .lv-challenge{color:#ffcf70;font-size:10px;line-height:1.35;margin-top:4px}
+.lv-section{color:#e6edf3;font-size:16px;font-weight:800;padding:12px 4px 2px;border-top:1px solid #30363d;margin-top:6px}
+.lv-section small{display:block;color:#8b949e;font-size:11px;font-weight:400;margin-top:3px}
 .lv-icons{color:#8b949e;font-size:11px;margin-top:6px;display:flex;gap:6px 14px;flex-wrap:wrap}
 .lv-side{font-size:20px;text-align:center;min-width:72px;letter-spacing:2px}
 .lv-dm{font-size:10px;letter-spacing:0;font-weight:bold;margin-top:2px}
@@ -818,6 +820,34 @@ const PUZZLES=[
    waves:[{cnt:4,ts:['basic'],ivl:35}]}
 ];
 
+/* Retos y escenarios extra: son partidas independientes de la campaña. */
+const EXTRA_CHALLENGES=[
+  {key:'challenge-night',title:'Noche sin Girasoles',sub:'🎯 Reto · 🌙 Sin sol del cielo',desc:'Sobrevive a tres oleadas nocturnas sin llevar Girasoles. Administra bien los soles iniciales.',rule:'🌙 No cae sol del cielo · 🚫 Girasoles prohibidos',goal:'Gana sin plantar ningún Girasol.',
+   level:{name:'Noche sin Girasoles',msg:'🎯 No cae sol del cielo y no puedes llevar Girasoles. ¡Ahorra!',rows:[0,1,2,3,4,5],cols:11,slots:7,forbidPlants:['sun'],startSun:300,sky:0,delay:360,spm:1.25,theme:{a:'#3a7a52',b:'#316e49',tint:'rgba(10,15,70,.42)'},waves:[{cnt:6,ts:['basic','cone'],ivl:230},{cnt:8,ts:['basic','cone'],ivl:190,dn:1},{cnt:10,ts:['cone','buck','basic'],ivl:155,dn:1}]},
+   check:s=>!s.plantTypesUsed.has('sun')},
+  {key:'challenge-three-types',title:'Jardín de tres semillas',sub:'🎯 Reto · 🌱 Máximo 3 tipos',desc:'Elige tus defensas con cuidado: solo puedes plantar tres tipos de plantas distintos en toda la partida.',rule:'🌱 Máximo 3 tipos de plantas colocados',goal:'Gana usando como máximo tres tipos de plantas.',
+   level:{name:'Jardín de tres semillas',msg:'🎯 Solo puedes colocar tres tipos distintos de plantas.',rows:[0,1,2,3,4,5],cols:12,slots:8,maxTypes:3,startSun:250,sky:300,delay:360,spm:1.3,theme:{a:'#5fa83c',b:'#55993a',tint:null},waves:[{cnt:6,ts:['basic','cone'],ivl:220},{cnt:9,ts:['basic','cone','buck'],ivl:175,dn:1},{cnt:11,ts:['cone','buck','basic'],ivl:145,dn:1}]},
+   check:s=>s.plantTypesUsed.size<=3},
+  {key:'challenge-no-mowers',title:'Sin cortacéspedes',sub:'🎯 Reto · 🚜 Sin segunda oportunidad',desc:'Defiende todas las filas sin ayuda de los cortacéspedes. Un zombie que llegue a casa termina la partida.',rule:'🚫 No hay cortacéspedes ni lanchas',goal:'Completa las tres oleadas sin perder ninguna fila.',
+   level:{name:'Sin cortacéspedes',msg:'🎯 No hay cortacéspedes: protege cada carril.',rows:[0,1,2,3,4,5],cols:12,slots:8,noMowers:true,startSun:300,sky:360,delay:360,spm:1.3,theme:{a:'#5fa83c',b:'#55993a',tint:null},waves:[{cnt:6,ts:['basic','cone'],ivl:220},{cnt:8,ts:['basic','cone','buck'],ivl:185,dn:1},{cnt:10,ts:['cone','buck','basic'],ivl:150,dn:1}]},
+   check:s=>s.mowersUsed===0}
+];
+const EXTRA_MAPS=[
+  {key:'map-moon-pool',title:'Piscina bajo la luna',sub:'🗺️ Escenario · 🌙 Piscina nocturna',desc:'Combina la oscuridad con los carriles acuáticos: elige Nenúfares y reserva soles para cubrir tierra y agua.',rule:'🌊 Dos carriles de agua · 🌙 Sin sol del cielo',
+   level:{name:'Piscina bajo la luna',msg:'🌙 La piscina está a oscuras. Lleva Nenúfares para defender el agua.',rows:[0,1,2,3,4,5],water:[2,3],cols:12,slots:8,lend:['lily'],startSun:350,sky:0,delay:420,spm:1.3,theme:{a:'#3d754f',b:'#356b47',tint:'rgba(10,15,70,.38)'},waves:[{cnt:7,ts:['basic','cone'],ivl:220,aq:{duck:1,snork:1}},{cnt:9,ts:['cone','basic'],ivl:185,dn:1,aq:{duck:1,snork:1,dolph:1}},{cnt:12,ts:['cone','buck','basic'],ivl:155,gg:1,aq:{duck:2,snork:2,dolph:2}}]}},
+  {key:'map-night-roof',title:'Tejado a medianoche',sub:'🗺️ Escenario · 🏠 Tejado nocturno',desc:'La pendiente y la oscuridad complican la defensa. Usa Macetas y Lanzamaíz, que se prestan para esta partida.',rule:'🏠 Tejado inclinado · 🌙 Sin sol del cielo',
+   level:{name:'Tejado a medianoche',msg:'🌙 Planta primero Macetas y aprovecha el Lanzamaíz prestado.',rows:[0,1,2,3,4,5],roof:true,cols:12,slots:8,lend:['pot','kernel'],startSun:400,sky:0,delay:420,spm:1.3,theme:{a:'#81513a',b:'#754831',tint:'rgba(20,15,65,.42)'},waves:[{cnt:7,ts:['basic','cone'],ivl:220,bg:1,pg:1},{cnt:9,ts:['cone','basic','buck'],ivl:185,ld:1,pg:1,dn:1},{cnt:12,ts:['cone','buck','basic'],ivl:155,bg:2,ld:2,pg:2,gg:1}]}}
+];
+const TUTORIAL_LEVEL={tutorial:true,name:'Tutorial de defensa',msg:'🎓 Sigue los pasos y practica a tu ritmo.',rows:[2],cols:10,slots:2,plants:['sun','pea'],startSun:200,sky:90,delay:900,spm:1,theme:{a:'#5fa83c',b:'#55993a',tint:null},waves:[{cnt:3,ts:['basic'],ivl:280}]};
+const TUTORIAL_STEPS=[
+  {action:'select',target:'sun',title:'Paso 1 de 6 · Elige una planta',text:'Pulsa la carta del Girasol 🌻. Las cartas muestran el costo en soles y su tiempo de recarga.'},
+  {action:'plant',target:'sun',title:'Paso 2 de 6 · Planta en el jardín',text:'Haz clic en una casilla verde para colocar el Girasol. Las zonas verdes marcan dónde cabe la planta seleccionada.'},
+  {action:'sun',title:'Paso 3 de 6 · Recoge soles',text:'Espera a que aparezca un sol y tócalo en el jardín. También puedes pulsar Espacio para recoger todos los soles.'},
+  {action:'select',target:'pea',title:'Paso 4 de 6 · Prepara la defensa',text:'Elige el Guisante 🌿 para defender el carril.'},
+  {action:'plant',target:'pea',title:'Paso 5 de 6 · Coloca el Guisante',text:'Pon el Guisante en una casilla del carril. Dispara automáticamente a los zombies que se acerquen por esa fila.'},
+  {action:'ready',title:'Paso 6 de 6 · ¡A defender!',text:'Ya sabes elegir semillas, colocarlas y recoger soles. Defiende el carril; puedes pausar con P.'}
+];
+
 /* presupuesto de vida: aumenta de forma gradual y baja en cada quinta oleada para dar respiro */
 /* vida "efectiva" de cada tipo, para repartir el presupuesto */
 const EFF={basic:120,cone:340,buck:720,foot:1450,dance:540,pogo:300,ladder:450,bungee:260,giant:1900};
@@ -928,7 +958,7 @@ function extraHints(){
 function hintText(){return baseHint()+extraHints()+' · 🟩 casillas verdes = lugar válido · ❤️ barras = vida · ❄️ ralentizado/congelado · 🧈 aturdido';}
 
 /* ================= ESTADO ================= */
-let scr='menu',paused=false,lvl=0,L=LEVELS[0],g=null,pid=0,puzzleIdx=-1,seedDrag=null,ignoreSeedClickUntil=0;
+let scr='menu',paused=false,lvl=0,L=LEVELS[0],g=null,pid=0,puzzleIdx=-1,seedDrag=null,ignoreSeedClickUntil=0,specialActive=null,tutorialGuide=null,tutorialSavedAuto=null;
 const uid=()=>++pid;
 const ico=d=>d.ico+(d.acc||'');
 const rowOk=r=>L.rows.includes(r);
@@ -938,7 +968,7 @@ const tgt=z=>z.hp>0&&!z.fly&&!z.under&&!z.air;
 const bossAlive=()=>!!(g&&g.boss&&g.boss.hp>0&&!g.boss.dying);
 const setMsg=t=>{$('msg').textContent=t;};
 const starsHTML=n=>'<span style="color:#FFD700">'+'★'.repeat(n)+'</span><span style="color:#444">'+'★'.repeat(3-n)+'</span>';
-let prog={ver:4,unlocked:1,stars:{},bests:[0,0,0],dm:{},challenges:{},puzzles:{},diff:0,sfx:true,music:true,auto:false,sel:[],allp:false};
+let prog={ver:4,unlocked:1,stars:{},bests:[0,0,0],dm:{},challenges:{},puzzles:{},extras:{},tutorialDone:false,diff:0,sfx:true,music:true,auto:false,sel:[],allp:false};
 const SPEEDS=[1,1.5,2,2.5,3];
 let si=0,speed=1;
 
@@ -1204,6 +1234,7 @@ async function loadProg(){
                 bests:Array.isArray(p.bests)?p.bests.slice(0,3):[p.best||0,0,0],dm:dm,
                 challenges:Object.assign({},p.challenges||{}),
                 puzzles:Object.assign({},p.puzzles||{}),
+                extras:Object.assign({},p.extras||{}),tutorialDone:!!p.tutorialDone,
                 diff:DIFFS[p.diff]?p.diff:0,sfx:p.sfx!==false,music:p.music!==false,
                 auto:!!p.auto,sel:Array.isArray(p.sel)?p.sel:[],allp:!!p.allp};
           while(prog.bests.length<3)prog.bests.push(0);
@@ -1236,7 +1267,7 @@ function resetProgress(){
     return;
   }
   clearTimeout(resetTO);resetArm=false;b.textContent='🗑️ Reiniciar progreso';
-  prog.unlocked=1;prog.stars={};prog.bests=[0,0,0];prog.dm={};prog.challenges={};prog.puzzles={};prog.allp=false;prog.sel=[];
+  prog.unlocked=1;prog.stars={};prog.bests=[0,0,0];prog.dm={};prog.challenges={};prog.puzzles={};prog.extras={};prog.tutorialDone=false;prog.allp=false;prog.sel=[];
   saveProg();renderMenu();
 }
 let unlockTO=null;
@@ -1260,9 +1291,15 @@ function ownedPlants(){
 /* plantas que puedes llevar a un nivel: las tuyas más las que te presta ese nivel */
 function availPlants(l){const s=ownedPlants();(l.lend||[]).forEach(p=>s.add(p));return s;}
 /* las plantas acuáticas solo sirven en la piscina y las macetas solo en el tejado */
-const plantOk=(p,l)=>!(PD[p].water&&!l.water)&&!(PD[p].roof&&!l.roof);
+const plantOk=(p,l)=>!(l.forbidPlants&&l.forbidPlants.includes(p))&&!(PD[p].water&&!l.water)&&!(PD[p].roof&&!l.roof);
 function defaultPicks(l){const av=availPlants(l);return PTYPS.filter(p=>av.has(p)&&plantOk(p,l)).slice(0,l.slots||10);}
 let seedTarget=null,selPicks=[];
+function specialItem(kind,index){return(kind==='challenge'?EXTRA_CHALLENGES:kind==='map'?EXTRA_MAPS:[])[index]||null;}
+function selectionLevel(target){
+  if(target==='inf')return ENDLESS;
+  if(typeof target==='string'&&target.indexOf('special:')===0){const p=target.split(':');const x=specialItem(p[1],Number(p[2]));return x&&x.level;}
+  return LEVELS[target];
+}
 function beginLevel(i){
   const l=(i==='inf')?ENDLESS:LEVELS[i];
   if(l.belt){startLevel(i);return;}          /* en el nivel de la cinta no se eligen plantas */
@@ -1279,13 +1316,41 @@ function beginLevel(i){
   renderSeeds();
   $('seed-overlay').classList.add('show');
 }
+function beginSpecial(kind,index){
+  const item=specialItem(kind,index);if(!item)return;
+  const l=item.level,av=availPlants(l),pk=[];
+  if(l.water&&av.has('lily'))pk.push('lily');
+  if(l.roof)['pot','kernel'].forEach(p=>{if(av.has(p))pk.push(p);});
+  (prog.sel||[]).forEach(p=>{if(pk.length<l.slots&&PD[p]&&av.has(p)&&plantOk(p,l)&&!pk.includes(p))pk.push(p);});
+  PTYPS.forEach(p=>{if(pk.length<l.slots&&av.has(p)&&plantOk(p,l)&&!pk.includes(p))pk.push(p);});
+  seedTarget='special:'+kind+':'+index;selPicks=pk;$('seed-msg').textContent='';renderSeeds();$('seed-overlay').classList.add('show');
+}
 function beginPuzzle(i){
   if(!PUZZLES[i])return;
   puzzleIdx=i;selPicks=PUZZLES[i].plants.slice();
   startLevel('puzzle:'+i);
 }
+function clearTutorial(){
+  tutorialGuide=null;
+  if(tutorialSavedAuto!==null){prog.auto=tutorialSavedAuto;tutorialSavedAuto=null;updateAutoBtn();}
+}
+function tutorialPrompt(){
+  if(!tutorialGuide||!L.tutorial)return;
+  const s=TUTORIAL_STEPS[tutorialGuide.step];if(!s)return;
+  paused=true;$('pause-overlay').classList.remove('show');updatePauseButton();
+  showModal('🎓 '+s.title,s.text,{reward:'Puedes practicar con calma. La partida se pausa mientras lees.',btns:[{t:s.action==='plant'&&s.target==='pea'?'¡A defender!':'Continuar ▶',fn:()=>{paused=false;updatePauseButton();}}]});
+}
+function tutorialAction(action,target){
+  if(!tutorialGuide||!L.tutorial||paused)return;
+  const s=TUTORIAL_STEPS[tutorialGuide.step];
+  if(!s||s.action!==action||(s.target&&s.target!==target))return;
+  tutorialGuide.step++;tutorialPrompt();
+}
+function beginTutorial(){
+  selPicks=TUTORIAL_LEVEL.plants.slice();tutorialGuide={step:0};startLevel('tutorial');
+}
 function renderSeeds(){
-  const l=seedTarget==='inf'?ENDLESS:LEVELS[seedTarget],av=availPlants(l),own=ownedPlants();
+  const l=selectionLevel(seedTarget),av=availPlants(l),own=ownedPlants();
   $('seed-sub').innerHTML=l.name+' · Zombies: '+levelZombies(l).map(z=>ZD[z].ico).join(' ')+'<br><b>Elegidas: '+selPicks.length+'/'+l.slots+'</b> · Haz clic para elegir o quitar plantas';
   let sl='';
   for(let k=0;k<l.slots;k++){
@@ -1295,6 +1360,7 @@ function renderSeeds(){
   $('seed-slots').innerHTML=sl;
   $('seed-grid').innerHTML=PTYPS.map(p=>{
     const d=PD[p];
+    if(l.forbidPlants&&l.forbidPlants.includes(p))return `<div class="seed-card locked"><div class="si">🚫</div><div class="sn">${d.n}</div><div class="sd">Prohibida por las reglas de este reto</div></div>`;
     if(!av.has(p))return `<div class="seed-card locked"><div class="si">🔒</div><div class="sn">${d.n}</div><div class="sd">Pasa el Nivel ${unlockLevelOf(p)} para desbloquearla</div></div>`;
     if(!plantOk(p,l))return `<div class="seed-card locked"><div class="si">${d.roof?'🏠':'🌊'}</div><div class="sn">${d.n}</div><div class="sd">${d.roof?'Solo se usa en el tejado':'Solo se usa en niveles con piscina'}</div></div>`;
     const loan=(l.lend&&l.lend.includes(p)&&!own.has(p));
@@ -1310,7 +1376,8 @@ function renderSeeds(){
   if(!cur||cur.indexOf('⚠️')>=0)$('seed-msg').textContent=warn;
 }
 function seedToggle(p){
-  const l=seedTarget==='inf'?ENDLESS:LEVELS[seedTarget];
+  const l=selectionLevel(seedTarget);
+  if(!l||!plantOk(p,l))return;
   const k=selPicks.indexOf(p);
   if(k>=0)selPicks.splice(k,1);
   else if(selPicks.length<l.slots)selPicks.push(p);
@@ -1369,9 +1436,24 @@ function renderMenu(){
       </div>
       <div class="lv-side"><span style="font-size:11px;color:#80deea;letter-spacing:0">🏆 Récord<br>${DF.ico} ${DF.n}<br><b style="font-size:20px;color:#fff">${best}</b><br>oleadas</span></div>
     </div>`);
+  cards.push('<div class="lv-section">🎯 Retos especiales<small>Reglas distintas para poner a prueba tu estrategia.</small></div>');
+  EXTRA_CHALLENGES.forEach((x,i)=>{
+    const done=!!(prog.extras&&prog.extras[x.key]);
+    cards.push(`<div class="lv-card puz" onclick="beginSpecial('challenge',${i})">
+      <div class="lv-num">${done?'🏅':'🎯'}</div><div class="lv-info"><div class="lv-name">${x.title}</div><div class="lv-sub">${x.sub}</div><div class="lv-desc">${x.desc}</div><div class="lv-challenge">${x.rule}${done?' · ✅ Completado':''}</div></div>
+      <div class="lv-side">${done?'🏅':'▶️'}</div></div>`);
+  });
+  cards.push('<div class="lv-section">🗺️ Escenarios nuevos<small>Combina las reglas del agua y el tejado con la noche.</small></div>');
+  EXTRA_MAPS.forEach((x,i)=>{
+    const done=!!(prog.extras&&prog.extras[x.key]);
+    cards.push(`<div class="lv-card ${i===0?'pool':'roof'}" onclick="beginSpecial('map',${i})">
+      <div class="lv-num">${done?'🏅':(i===0?'🌙':'🏠')}</div><div class="lv-info"><div class="lv-name">${x.title}</div><div class="lv-sub">${x.sub}</div><div class="lv-desc">${x.desc}</div><div class="lv-challenge">${x.rule}${done?' · ✅ Completado':''}</div></div>
+      <div class="lv-side">${done?'🏅':'▶️'}</div></div>`);
+  });
   $('levels').innerHTML=cards.join('');
 }
 function goMenu(){
+  clearTutorial();
   hideModal();$('seed-overlay').classList.remove('show');scr='menu';paused=false;
   $('pause-overlay').classList.remove('show');updatePauseButton();
   $('game').style.display='none';$('menu').style.display='flex';
@@ -1379,16 +1461,24 @@ function goMenu(){
   renderMenu();
 }
 function startLevel(i){
-  const inf=(i==='inf'),isPuzzle=typeof i==='string'&&i.indexOf('puzzle:')===0;
+  const inf=(i==='inf'),isPuzzle=typeof i==='string'&&i.indexOf('puzzle:')===0,isTutorial=i==='tutorial';
+  const sp=typeof i==='string'&&i.indexOf('special:')===0?i.split(':'):null;
+  const nextSpecial=sp?specialItem(sp[1],Number(sp[2])):null;
   const pIndex=isPuzzle?Number(i.slice(7)):-1;
   puzzleIdx=isPuzzle?pIndex:-1;
-  lvl=inf?-1:isPuzzle?-2:i;L=inf?ENDLESS:isPuzzle?PUZZLES[pIndex]:LEVELS[i];paused=false;hideModal();
+  if(!isTutorial)clearTutorial();
+  if(isTutorial){if(!tutorialGuide)tutorialGuide={step:0};if(tutorialSavedAuto===null){tutorialSavedAuto=prog.auto;prog.auto=false;}}
+  specialActive=nextSpecial;
+  lvl=inf?-1:isPuzzle?-2:isTutorial?-4:nextSpecial?-3:i;
+  L=inf?ENDLESS:isPuzzle?PUZZLES[pIndex]:isTutorial?TUTORIAL_LEVEL:nextSpecial?nextSpecial.level:LEVELS[i];
+  if(nextSpecial){nextSpecial.kind=sp[1];nextSpecial.index=Number(sp[2]);L.extra=true;}
+  paused=false;hideModal();
   $('pause-overlay').classList.remove('show');updatePauseButton();
   $('seed-overlay').classList.remove('show');
   $('menu').style.display='none';$('game').style.display='flex';
   scr='game';mk();buildBar();
   $('sunbox').style.display=L.belt?'none':'flex';
-  $('auto-btn').style.display=L.belt?'none':'';
+  $('auto-btn').style.display=(L.belt||L.tutorial)?'none':'';
   $('wavebox').style.display=L.boss?'none':'block';
   $('bossflag').style.display=L.boss?'block':'none';
   $('bossbar').style.display=L.boss?'block':'none';
@@ -1396,7 +1486,9 @@ function startLevel(i){
   $('wt').textContent=L.boss?0:(L.endless?'∞':L.waves.length);$('wn').textContent=1;
   updateDiffUI();updateAutoBtn();
   setMsg(L.msg);
-  setTrack(inf||isPuzzle?'day':['day','dusk','night','pool','roof','boss'][i]);
+  const track=nextSpecial?(L.water?'pool':L.roof?'roof':L.sky?'day':'night'):isTutorial?'day':inf||isPuzzle?'day':['day','dusk','night','pool','roof','boss'][i];
+  setTrack(track);
+  if(isTutorial)tutorialPrompt();
 }
 
 /* ================= MODAL ================= */
@@ -1451,6 +1543,7 @@ function keyboardCollectSuns(){
   g.sun+=amount;
   suns.forEach(s=>g.parts.push({id:uid(),type:'txt',x:s.x,y:s.y,t:0,mt:40,txt:'+'+SUN_VAL}));
   sfx('sun');setMsg('☀️ Recogiste '+suns.length+' sol'+(suns.length===1?'':'es')+' · +'+amount);
+  if(L.tutorial)tutorialAction('sun');
 }
 document.addEventListener('keydown',e=>{
   if(scr!=='game'||!g||g.over||e.repeat)return;
@@ -1488,6 +1581,21 @@ document.addEventListener('keydown',e=>{
 
 function win(){
   g.over=true;silence();sfx('win');
+  if(L.tutorial){
+    prog.tutorialDone=true;saveProg();clearTutorial();
+    showModal('🎓 ¡Tutorial completado!','Ya practicaste cómo elegir semillas, colocarlas y recoger soles.',{reward:'Puedes repetir el tutorial cuando quieras desde Ayuda.',btns:[{t:'🏠 Menú',fn:goMenu}]});
+    return;
+  }
+  if(L.extra&&specialActive){
+    const passed=!specialActive.check||specialActive.check(g),first=!prog.extras[specialActive.key];
+    if(!passed){const kind=specialActive.kind,index=specialActive.index,goal=specialActive.goal;showModal('🌱 ¡Jardín defendido!','Ganaste la partida, pero faltó cumplir esta regla: '+goal,{btns:[{t:'🔄 Reintentar',fn:()=>beginSpecial(kind,index)},{t:'🏠 Menú',fn:goMenu,alt:true}]});return;}
+    if(first){prog.extras[specialActive.key]=true;saveProg();if(window.Zen)window.Zen.challengeReward(40);}
+    const kind=specialActive.kind,index=specialActive.index,goal=specialActive.goal||'¡Escenario completado!';
+    const reward=first?'🏅 ¡Completado por primera vez! +40 monedas para el Jardín Zen.':'✅ Puedes volver a jugar este escenario.';
+    const title=kind==='map'?(first?'🗺️ ¡Escenario superado!':'🌿 ¡Partida completada!'):(first?'🏆 ¡Reto superado!':'🌿 ¡Partida completada!');
+    showModal(title,goal,{reward:reward,btns:[{t:'🔄 Repetir',fn:()=>beginSpecial(kind,index)},{t:'🏠 Menú',fn:goMenu,alt:true}]});
+    return;
+  }
   if(L.puzzle){
     const i=puzzleIdx,first=!prog.puzzles[i];
     prog.puzzles[i]=true;saveProg();
@@ -1543,6 +1651,8 @@ function win(){
 function lose(row){
   g.over=true;silence();sfx('lose');
   const car=L.rows.indexOf(row)+1;
+  if(L.tutorial){clearTutorial();showModal('💀 ¡Volvamos a intentarlo!','Un zombie llegó por el carril '+car+'. Coloca el Guisante antes de que empiece la oleada.',{btns:[{t:'🔄 Repetir tutorial',fn:beginTutorial},{t:'🏠 Menú',fn:goMenu,alt:true}]});return;}
+  if(L.extra&&specialActive){const kind=specialActive.kind,index=specialActive.index;showModal('💀 ¡El jardín cayó!','Un zombie llegó por el carril '+car+'. Revisa la regla especial y prueba otra estrategia.',{btns:[{t:'🔄 Reintentar',fn:()=>beginSpecial(kind,index)},{t:'🏠 Menú',fn:goMenu,alt:true}]});return;}
   if(L.endless){
     const done=g.wave-1,newRec=done>g.bestAtStart;
     const reward=(newRec?'🏆 <b>¡Nuevo récord!</b> ':'🏆 Récord: ')+'<b>'+Math.max(prog.bests[DF.id]||0,done)+'</b> oleadas superadas ('+DF.ico+' '+DF.n+')';
@@ -1655,7 +1765,7 @@ function mk(){
      plants:L.belt?[]:(selPicks.length?selPicks.slice(0,L.slots):defaultPicks(L)),
      zombies:[],proj:[],suns:[],parts:[],balls:[],cars:[],delayed:[],shake:0,queue:[],sched:[],curW:null,bestAtStart:prog.bests[DF.id]||0,groanT:300,cd:{},
      lastRows:{w:[],l:[]},
-     mowers:diff.mowers?L.rows.map(r=>({row:r,x:-26,on:false,water:isWater(r)})):[],mowersUsed:0,plantTypesUsed:new Set(),sunflowersPlanted:0,malletUses:0,shovelUses:0,
+     mowers:diff.mowers&&!L.noMowers?L.rows.map(r=>({row:r,x:-26,on:false,water:isWater(r)})):[],mowersUsed:0,plantTypesUsed:new Set(),sunflowersPlanted:0,malletUses:0,shovelUses:0,
      sel:null,selIdx:-1,shovel:false,glove:false,mallet:false,malletCd:0,cobSel:null,held:null,heldFrom:null,hc:-1,hr:-1,keyboardCursor:false,dragging:false,active:false,spawned:0,spawnT:0,
      sunT:Math.max(0,L.sky*diff.sun-150),t:0,cdown:L.delay,over:false,
      belt:L.belt?L.belt.start.slice():[],beltT:0,beltNew:false,
@@ -1682,6 +1792,7 @@ function cobAnchor(r,c){
    el Mazorcañón va encima de 2 Lanzamaíz */
 function canPlace(r,c,t){
   if(!rowOk(r)||c<0||c>=L.cols)return false;
+  if(L.maxTypes&&!g.plantTypesUsed.has(t)&&g.plantTypesUsed.size>=L.maxTypes)return false;
   const d=PD[t],water=isWater(r),roof=!!L.roof;
   if(t==='cob')return cobAnchor(r,c)>=0;
   if(t==='lily')return water&&!g.pads[r][c]&&!g.grid[r][c];
@@ -3259,7 +3370,7 @@ cv.addEventListener('click',e=>{
     }
     return true;
   });
-  if(got){sfx('sun');return;}
+  if(got){sfx('sun');if(L.tutorial)tutorialAction('sun');return;}
   const col=Math.floor(mx/CW),row=Math.floor(my/CH);
   if(col<0||col>=COLS||row<0||row>=ROWS)return;
 
@@ -3326,10 +3437,14 @@ cv.addEventListener('click',e=>{
     return;
   }
   if(g.sel){
-    if(!canPlace(row,col,g.sel))return;
+    if(!canPlace(row,col,g.sel)){
+      if(L.maxTypes&&!g.plantTypesUsed.has(g.sel)&&g.plantTypesUsed.size>=L.maxTypes)setMsg('🎯 Ya usaste los '+L.maxTypes+' tipos permitidos en este reto.');
+      return;
+    }
     if(!L.belt&&(g.sun<PD[g.sel].cost||(g.cd[g.sel]||0)>0))return;
     const t=g.sel;
     placePlant(row,col,t);
+    if(L.tutorial)tutorialAction('plant',t);
     if(L.belt&&g.selIdx>=0){g.belt.splice(g.selIdx,1);g.sel=null;g.selIdx=-1;renderBelt();}
     else if(!L.belt&&PD[t].cd){g.sel=null;document.querySelectorAll('.pc').forEach(c=>c.classList.remove('sel'));}
     return;
@@ -3356,7 +3471,7 @@ document.addEventListener('pointermove',e=>{
     d.active=true;ignoreSeedClickUntil=Date.now()+700;
     if(!L.belt&&(g.sun<PD[d.type].cost||(g.cd[d.type]||0)>0)){setMsg('Esa planta no está lista todavía');return;}
     setTool(null);document.querySelectorAll('.pc').forEach(c=>c.classList.remove('sel'));
-    g.sel=d.type;g.selIdx=d.index;
+    g.sel=d.type;g.selIdx=d.index;if(L.tutorial)tutorialAction('select',d.type);
     if(L.belt)renderBelt();else $('pb-'+d.type)?.classList.add('sel');
   }
   const p=mpos(e);g.hc=Math.floor(p.x/CW);g.hr=Math.floor(p.y/CH);g.keyboardCursor=false;
@@ -3394,7 +3509,7 @@ function buildBar(){
         const was=g.sel===t;
         setTool(null);                                   /* suelta la pala, el guante o el mazo (y cancela el apuntado) */
         document.querySelectorAll('.pc').forEach(c=>c.classList.remove('sel'));
-        if(was)g.sel=null;else{g.sel=t;el.classList.add('sel');}
+        if(was)g.sel=null;else{g.sel=t;el.classList.add('sel');if(L.tutorial)tutorialAction('select',t);}
       };
       bar.appendChild(el);
     });
@@ -3448,6 +3563,7 @@ const HOME_HTML=`<div id="home"><div id="stage"><canvas id="hcv"></canvas>
 </div></div>`;
 const OVER_HTML=`<div class="ov" id="opts"><div class="pnl"><div class="pnl-h"><span>Opciones</span><button class="pnl-x" id="opts-x">✕</button></div><div class="pnl-b" id="opts-body"></div></div></div>
 <div class="ov" id="help"><div class="pnl"><div class="pnl-h"><span>Cómo jugar</span><button class="pnl-x" id="help-x">✕</button></div><div class="pnl-b">
+<button class="tb-btn" id="tutorial-start">🎓 Empezar tutorial interactivo</button>
 <p>☀️ <b>Recoge los soles</b> (cada uno vale 50) y úsalos para plantar.</p>
 <p>🌱 Elige una carta y toca o haz clic en una casilla; también puedes arrastrarla al jardín. Cada planta tarda un poco en recargarse.</p>
 <p>🧟 No dejes que los zombies lleguen a tu casa: cada carril tiene un cortacésped de emergencia (menos en Pesadilla).</p>
@@ -3876,6 +3992,7 @@ const Home=(function(){
   const opts=$('opts'),help=$('help');
   $('pot-opt').onclick=()=>opts.classList.add('show');
   $('pot-help').onclick=()=>help.classList.add('show');
+  $('tutorial-start').onclick=()=>{help.classList.remove('show');Home.hide();beginTutorial();};
   $('opts-x').onclick=()=>opts.classList.remove('show');
   $('help-x').onclick=()=>help.classList.remove('show');
   [opts,help].forEach(o=>{o.onclick=e=>{if(e.target===o)o.classList.remove('show');};});
