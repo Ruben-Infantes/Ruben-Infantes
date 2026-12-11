@@ -39,6 +39,8 @@ h1{color:#4CAF50;font-size:18px;margin-bottom:8px;text-shadow:0 0 8px #4CAF5066}
 .lv-card.inf:hover{border-color:#26c6da;box-shadow:0 4px 16px rgba(38,198,218,.25)}
 .lv-card.puz{border-color:#8764b8;background:linear-gradient(135deg,#161b22,#211832)}
 .lv-card.puz:hover{border-color:#c89aff;box-shadow:0 4px 16px rgba(200,154,255,.22)}
+.lv-card.tutorial{border-color:#4CAF50;background:linear-gradient(135deg,#14251b,#161b22)}
+.lv-card.tutorial:hover{border-color:#8ee887;box-shadow:0 4px 16px rgba(76,175,80,.25)}
 .lv-card.locked{opacity:.45;cursor:not-allowed}
 .lv-card.locked:hover{border-color:#30363d;transform:none;box-shadow:none}
 .lv-card.boss.locked:hover{border-color:#7e3b9e}
@@ -1395,7 +1397,12 @@ function seedBack(){$('seed-overlay').classList.remove('show');goMenu();}
 
 /* ================= MENÚ ================= */
 function renderMenu(){
-  const cards=LEVELS.map((l,i)=>{
+  const tutorialDone=!!prog.tutorialDone;
+  const cards=[`<div class="lv-card tutorial" onclick="beginTutorial()">
+      <div class="lv-num">🎓</div><div class="lv-info"><div class="lv-name">Tutorial interactivo</div><div class="lv-sub">🌱 Antes de comenzar la aventura</div>
+        <div class="lv-desc">Aprende a elegir plantas, plantarlas, recoger soles y defender tu jardín en una partida guiada.</div>
+        <div class="lv-challenge">${tutorialDone?'✅ Tutorial completado · Puedes repetirlo':'▶️ Sigue los pasos a tu ritmo'}</div></div>
+      <div class="lv-side">${tutorialDone?'🏅':'▶️'}</div></div>`,...LEVELS.map((l,i)=>{
     const locked=i+1>prog.unlocked,s=prog.stars[i+1]||0,dm=prog.dm[i+1]||0;
     const challenge=CHALLENGES[i],challengeDone=!!(prog.challenges&&prog.challenges[i+1]);
     const challengeHtml=challenge?'<div class="lv-challenge">🎯 Reto opcional: '+challenge.desc+(challengeDone?' · 🏅 Completado':'')+'</div>':'';
@@ -1415,7 +1422,7 @@ function renderMenu(){
       </div>
       <div class="lv-side">${side}</div>
     </div>`;
-  });
+  })];
   PUZZLES.forEach((p,i)=>{
     const done=!!(prog.puzzles&&prog.puzzles[i]);
     cards.push(`<div class="lv-card puz" onclick="beginPuzzle(${i})">
@@ -2990,7 +2997,9 @@ function carRect(tr,tc){
 }
 function render(){
   const T=L.theme,GW=COLS*CW,GH=ROWS*CH,NC=L.cols;
-  cx.clearRect(0,0,cv.width,cv.height);
+  /* Restablece el lienzo lógico antes de dibujar: conserva las seis filas aunque cambie el ajuste de pantalla. */
+  cx.setTransform(DPR,0,0,DPR,0,0);
+  cx.clearRect(0,0,LW,LH);
 
   /* margen izquierdo (casa) */
   cx.fillStyle='#232a33';cx.fillRect(0,0,OX,GH);
@@ -3000,6 +3009,7 @@ function render(){
   cx.save();cx.translate(OX+sk,sk*.6);
 
   /* césped, agua y tejas */
+  cx.fillStyle=T.a||'#5fa83c';cx.fillRect(0,0,NC*CW,GH);
   for(let r=0;r<ROWS;r++)for(let c=0;c<NC;c++){
     cx.fillStyle=isWater(r)?(((r+c)%2)?'#2b86c0':'#2f90c9'):(rowOk(r)?(((r+c)%2)?T.b:T.a):'#3a2f24');
     cx.fillRect(c*CW,r*CH,CW,CH);
@@ -5851,7 +5861,7 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
 
     /* "ajustar a la pantalla": el jardín se hace tan grande como entre sin pasarse del alto ni del ancho */
     var applyFit=function(){
-      var props=['width','height','max-width','flex'];
+      var props=['width','height','max-width','flex','aspect-ratio'];
       var undo=function(){
         if(!fitSaved)return;
         props.forEach(function(p){var s=fitSaved[p];if(s&&s[0])cvEl.style.setProperty(p,s[0],s[1]);else cvEl.style.removeProperty(p);});
@@ -5876,9 +5886,10 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
         aw=row.clientWidth-used-8*n;
       }
       var ratio=(cvEl.height&&cvEl.width)?cvEl.height/cvEl.width:450/945;
-      var w=Math.max(220,Math.min(1800,aw,availH/ratio));
+      var w=Math.max(220,Math.min(1800,aw,availH/ratio)),h=Math.round(w*ratio);
       cvEl.style.setProperty('width',Math.round(w)+'px','important');
-      cvEl.style.setProperty('height','auto','important');
+      cvEl.style.setProperty('height',h+'px','important');
+      cvEl.style.setProperty('aspect-ratio',cvEl.width+' / '+cvEl.height,'important');
       cvEl.style.setProperty('max-width','none','important');
       cvEl.style.setProperty('flex','0 0 auto','important');
     };
@@ -5969,7 +5980,7 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
     st.textContent='#board-row{display:flex;flex-direction:row;align-items:flex-start;justify-content:center;gap:8px;width:100%}'
     +'#game.lay-fit{width:min(calc(100vw - 20px),1800px)!important}'
     +'#game.vs-mode #wave-preview{display:none!important}'
-    +'#board-row>canvas{flex:1 1 0;min-width:0;width:auto!important;height:auto!important;max-width:1800px}'
+    +'#board-row>canvas{flex:1 1 0;min-width:0;width:auto!important;height:auto!important;aspect-ratio:945/450;max-width:1800px}'
     +'.lay-col{display:flex;flex-direction:column;gap:8px;flex:0 0 auto;align-items:center}'
     +'.lay-vert:not([style*="display: none"]){display:grid!important;grid-template-columns:repeat(2,auto);gap:6px!important;width:auto!important;max-width:none!important;margin:0!important;justify-content:start;align-content:start}'
     +'.lay-vert .vs-pw-group{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,auto);gap:6px;margin:0;padding:6px 0 0;border-left:0;border-top:1px solid #48515a}'
