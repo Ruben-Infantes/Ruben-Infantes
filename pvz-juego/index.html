@@ -4838,7 +4838,8 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
     var buildInfo=function(){
       var old=q('vs-info');if(old)old.remove();
       var e=document.createElement('div');e.id='vs-info';
-      var sb=q('sunbox');(sb&&sb.parentNode?sb.parentNode:q('game')).appendChild(e);
+      var game=q('game'),top=q('topbar');
+      if(top&&top.parentNode===game)game.insertBefore(e,top.nextSibling);else game.appendChild(e);
     };
     var drawOverlay=function(){
       if(!g)return;
@@ -4985,10 +4986,10 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
     +'.vsr{display:flex;gap:6px;margin:6px 0}.vsr button{flex:1;padding:7px;border-radius:9px;border:2px solid #6e4e24;background:#5a3f22;color:#f6e7c8;font-weight:700;cursor:pointer}.vsr button.on{background:#7cc04a;color:#183a0a;border-color:#3d6f1e}'
     +'#slab.vs-slab{gap:2.4%!important;bottom:18%!important;padding:9% 6% 6%!important}'
     +'#slab.vs-slab .stone{padding:2.2% 4%!important;font-size:clamp(12px,2.1cqw,23px)!important}'
-    +'#game.vs-mode{width:min(calc(100vw - 20px),max(280px,calc(210vh - 924px)))}'
+    +'#game.vs-mode{width:min(calc(100vw - 20px),1180px)}'
     +'#game.vs-mode #vs-zbar .vzc{width:56px;height:68px}'
     +'#game.vs-mode #vs-pw .vpw{min-width:72px;padding:4px 6px}'
-    +'@media(max-width:640px){#slab.vs-slab{top:33%!important;bottom:14%!important;gap:1.2%!important;padding:10% 5% 5%!important}.vs-slab .stone{padding:1% 4%!important;font-size:15px!important}#game.vs-mode{width:min(calc(100vw - 20px),max(280px,calc(185vh - 774px)))}#game.vs-mode #vs-zbar .vzc{width:44px;height:56px}#game.vs-mode #vs-pw .vpw{min-width:62px}}';
+    +'@media(max-width:640px){#slab.vs-slab{top:33%!important;bottom:14%!important;gap:1.2%!important;padding:10% 5% 5%!important}.vs-slab .stone{padding:1% 4%!important;font-size:15px!important}#game.vs-mode{width:min(calc(100vw - 20px),1180px)}#game.vs-mode #vs-zbar .vzc{width:44px;height:56px}#game.vs-mode #vs-pw .vpw{min-width:62px}}';
     document.head.appendChild(st);
     document.body.insertAdjacentHTML('beforeend','<div class="vso" id="vsm"><div class="vsp"><button class="vsx" id="vsm-x">✕</button><h2>⚔️ Modo VS</h2>'
     +'<p>Plantas contra zombies, como en la versión de consola. Los zombies ganan si <b>rompen suficientes dianas 🎯</b> de la izquierda (un zombi que llega a la casa golpea la diana de su carril). Las plantas ganan si aguantan el tiempo de la ronda.</p>'
@@ -5677,6 +5678,224 @@ try{window.Zen.init();}catch(e){console.error('jardín zen',e);}
     }catch(e){console.error(e);}
   }
   try{initVS2();}catch(e){console.error('Modo VS',e);}
+})();
+(function(){
+  var q=function(id){return document.getElementById(id);};
+  /* ===== AJUSTES DE PANTALLA: dónde van las semillas, tamaño de las cartas, etc. ===== */
+  function initLayout(){
+    var game=q('game');
+    if(!game||!q('pbar')||typeof cx==='undefined'||!cx.canvas){console.error('Ajustes de pantalla: no encontré la pantalla de juego');return;}
+    var cvEl=cx.canvas;
+    var LAY={seed:'top',size:1,fit:1,hints:1,opp:1},DEF=Object.assign({},LAY);
+    var OPTS={seed:['top','bottom','left','right'],size:[0.8,1,1.2,1.4],fit:[0,1],hints:[1,0],opp:[1,0]};
+    var LROWS=[
+      {k:'seed',t:'Semillas (cartas de plantas)',o:[['top','⬆️ Arriba'],['bottom','⬇️ Abajo'],['left','⬅️ Izquierda'],['right','➡️ Derecha']]},
+      {k:'size',t:'Tamaño de las cartas',o:[[0.8,'Pequeño'],[1,'Normal'],[1.2,'Grande'],[1.4,'Muy grande']]},
+      {k:'fit',t:'Jardín',o:[[0,'Tamaño original'],[1,'Ajustar a la pantalla']]},
+      {k:'hints',t:'Textos de abajo (ayuda y datos)',o:[[1,'Mostrar'],[0,'Ocultar']]},
+      {k:'opp',t:'En el VS: cartas de los zombies',o:[[1,'En el lado opuesto'],[0,'Junto a las semillas']]}
+    ];
+    var side=function(p){return p==='left'||p==='right';};
+    var OPP={top:'bottom',bottom:'top',left:'right',right:'left'};
+    var obs=null,pend=0,fitSaved=null;
+
+    var saveLay=function(){
+      try{
+        var raw=JSON.stringify(LAY);
+        if(window.storage){var pr=window.storage.set('pvz-layout',raw);if(pr&&pr.catch)pr.catch(function(){});}
+        else localStorage.setItem('pvz-layout',raw);
+      }catch(e){}
+    };
+    var refreshControls=function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.lay-seg button'),function(b){
+        b.classList.toggle('on',String(LAY[b.getAttribute('data-k')])===b.getAttribute('data-v'));
+      });
+    };
+    var schedule=function(){if(pend)return;pend=requestAnimationFrame(function(){pend=0;applyLay();});};
+    var setLay=function(k,v){LAY[k]=v;saveLay();applyLay();refreshControls();};
+
+    /* coloca un nodo solo si no está ya donde debe (así no se pierden clics en las cartas) */
+    var ensure=function(node,parent,ref){
+      if(!node||!parent)return;
+      ref=ref||null;
+      if(node.parentNode!==parent||node.nextSibling!==ref)parent.insertBefore(node,ref);
+    };
+    var seq=function(list,parent,ref){
+      for(var i=list.length-1;i>=0;i--)ensure(list[i],parent,(i===list.length-1)?ref:list[i+1]);
+    };
+
+    /* "ajustar a la pantalla": el jardín se hace tan grande como entre sin pasarse del alto ni del ancho */
+    var applyFit=function(){
+      var props=['width','height','max-width','flex'];
+      var undo=function(){
+        if(!fitSaved)return;
+        props.forEach(function(p){var s=fitSaved[p];if(s&&s[0])cvEl.style.setProperty(p,s[0],s[1]);else cvEl.style.removeProperty(p);});
+        fitSaved=null;
+      };
+      if(!LAY.fit){undo();return;}
+      if(!game.offsetParent)return;
+      var row=q('board-row'),B=row||cvEl,host=B.parentNode,off=0;
+      if(!fitSaved){fitSaved={};props.forEach(function(p){fitSaved[p]=[cvEl.style.getPropertyValue(p),cvEl.style.getPropertyPriority(p)];});}
+      Array.prototype.forEach.call(host.children,function(ch){
+        if(ch===B)return;
+        var cs=getComputedStyle(ch);
+        if(cs.display==='none'||cs.position==='absolute'||cs.position==='fixed')return;
+        off+=ch.getBoundingClientRect().height+(parseFloat(cs.marginTop)||0)+(parseFloat(cs.marginBottom)||0);
+      });
+      var topV=Math.max(0,host.getBoundingClientRect().top);
+      var availH=window.innerHeight-topV-off-14;
+      var aw=host.clientWidth;
+      if(row){
+        var used=0,n=0;
+        Array.prototype.forEach.call(row.children,function(ch){if(ch!==cvEl){used+=ch.getBoundingClientRect().width;n++;}});
+        aw=row.clientWidth-used-8*n;
+      }
+      var ratio=(cvEl.height&&cvEl.width)?cvEl.height/cvEl.width:450/945;
+      var w=Math.max(220,Math.min(1180,aw,availH/ratio));
+      cvEl.style.setProperty('width',Math.round(w)+'px','important');
+      cvEl.style.setProperty('height','auto','important');
+      cvEl.style.setProperty('max-width','none','important');
+      cvEl.style.setProperty('flex','0 0 auto','important');
+    };
+
+    var applyLay=function(){
+      var pb=q('pbar');
+      if(!pb||!cvEl.parentNode)return;
+      if(obs)obs.disconnect();
+      try{
+        var zb=q('vs-zbar'),pw=q('vs-pw'),bb=q('bossbar');
+        var pPos=LAY.seed,zPos=LAY.opp?OPP[pPos]:pPos;
+        var needRow=side(pPos)||((zb||pw)&&side(zPos));
+        var row=q('board-row');
+        if(needRow&&!row){
+          row=document.createElement('div');row.id='board-row';
+          cvEl.parentNode.insertBefore(row,cvEl);row.appendChild(cvEl);
+        }else if(!needRow&&row){
+          ensure(cvEl,row.parentNode,row);
+          row.parentNode.removeChild(row);
+          row=null;
+        }
+        var B=row||cvEl,host=B.parentNode;
+        var tops=[],bots=[],lefts=[],rights=[];
+        var put=function(n,pos){if(n)(pos==='top'?tops:(pos==='bottom'?bots:(pos==='left'?lefts:rights))).push(n);};
+        put(pb,pPos);put(zb,zPos);put(pw,zPos);
+        var anchor=(bb&&bb.parentNode===host)?bb:B;
+        seq(tops,host,anchor);
+        var ref=B.nextSibling;
+        while(ref&&bots.indexOf(ref)>=0)ref=ref.nextSibling;
+        seq(bots,host,ref);
+        ['left','right'].forEach(function(s){
+          var col=q('lay-col-'+s),nodes=(s==='left'?lefts:rights);
+          if(row&&nodes.length){
+            if(!col){col=document.createElement('div');col.id='lay-col-'+s;col.className='lay-col';}
+            ensure(col,row,s==='left'?cvEl:null);
+            seq(nodes,col,null);
+          }else if(col&&col.parentNode)col.parentNode.removeChild(col);
+        });
+        [[pb,pPos],[zb,zPos],[pw,zPos]].forEach(function(e){if(e[0])e[0].classList.toggle('lay-vert',side(e[1]));});
+        game.style.setProperty('--cardz',String(LAY.size));
+         game.classList.toggle('lay-fit',!!LAY.fit);
+        game.classList.toggle('lay-nohints',!LAY.hints);
+        applyFit();
+      }catch(e){console.error('Ajustes de pantalla',e);}
+      finally{
+        if(obs)obs.observe(game,{childList:true,attributes:true,attributeFilter:['style']});
+      }
+    };
+
+    var loadLay=function(){
+      var apply=function(o){Object.keys(DEF).forEach(function(k){if(o&&OPTS[k].indexOf(o[k])>=0)LAY[k]=o[k];});applyLay();refreshControls();};
+      try{
+        if(window.storage){
+          var pr=window.storage.get('pvz-layout');
+          if(pr&&pr.then)pr.then(function(r){try{apply(JSON.parse(r.value));}catch(e){}}).catch(function(){});
+        }else{
+          var raw=localStorage.getItem('pvz-layout');
+          if(raw)apply(JSON.parse(raw));
+        }
+      }catch(e){}
+    };
+
+    /* controles (se usan en Opciones y en el panel rápido de la partida) */
+    var buildControls=function(host){
+      host.innerHTML='';
+      LROWS.forEach(function(r){
+        var wrap=document.createElement('div');wrap.className='lay-row';
+        var t=document.createElement('div');t.className='lay-t';t.textContent=r.t;wrap.appendChild(t);
+        var seg=document.createElement('div');seg.className='lay-seg';
+        r.o.forEach(function(o){
+          var b=document.createElement('button');
+          b.textContent=o[1];b.setAttribute('data-k',r.k);b.setAttribute('data-v',String(o[0]));
+          b.onclick=function(){setLay(r.k,o[0]);};
+          seg.appendChild(b);
+        });
+        wrap.appendChild(seg);host.appendChild(wrap);
+      });
+      var rs=document.createElement('button');rs.className='lay-reset';rs.textContent='↺ Restablecer pantalla';
+      rs.onclick=function(){Object.keys(DEF).forEach(function(k){LAY[k]=DEF[k];});saveLay();applyLay();refreshControls();};
+      host.appendChild(rs);
+      var tip=document.createElement('p');tip.className='lay-tip';
+      tip.textContent='Con Izquierda o Derecha las cartas van en dos columnas y el jardín se achica un poco: en pantallas angostas (celular) conviene Arriba o Abajo.';
+      host.appendChild(tip);
+      refreshControls();
+    };
+
+    var st=document.createElement('style');
+    st.textContent='#board-row{display:flex;flex-direction:row;align-items:flex-start;justify-content:center;gap:8px;width:100%}'
+    +'#game.lay-fit{width:min(calc(100vw - 20px),1180px)!important}'
+    +'#game.vs-mode #wave-preview{display:none!important}'
+    +'#board-row>canvas{flex:1 1 0;min-width:0;width:auto!important;height:auto!important;max-width:1180px}'
+    +'.lay-col{display:flex;flex-direction:column;gap:8px;flex:0 0 auto;align-items:center}'
+    +'.lay-vert:not([style*="display: none"]){display:grid!important;grid-template-columns:repeat(2,auto);gap:6px!important;width:auto!important;max-width:none!important;margin:0!important;justify-content:start;align-content:start}'
+    +'#pbar,#vs-zbar,#vs-pw{zoom:var(--cardz,1)}'
+    +'#game.lay-nohints #hints,#game.lay-nohints #zstats{display:none!important}'
+    +'#vs-info{display:block;width:100%;white-space:normal;text-align:center;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:6px 10px;margin:0 0 7px;font-size:12px}'
+    +'.lay-sec{margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.18)}'
+    +'.lay-h{font-weight:800;font-size:15px;margin-bottom:6px}.lay-row{margin:7px 0}.lay-t{font-size:12px;opacity:.9;margin-bottom:3px}'
+    +'.lay-seg{display:flex;gap:5px;flex-wrap:wrap}'
+    +'.lay-seg button{flex:1 1 auto;padding:6px 8px;border-radius:9px;border:2px solid #6e4e24;background:#5a3f22;color:#f6e7c8;font-weight:700;font-size:12px;cursor:pointer}'
+    +'.lay-seg button.on{background:#7cc04a;color:#183a0a;border-color:#3d6f1e}'
+    +'.lay-reset{margin-top:6px;padding:7px 10px;border-radius:9px;border:2px solid #6e4e24;background:#3d2a17;color:#f6e7c8;font-weight:700;cursor:pointer}'
+    +'.lay-tip{font-size:11px;opacity:.8;margin:6px 0 0}'
+    +'.lay-o{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:80;padding:12px}.lay-o.show{display:flex}'
+    +'.lay-p{background:linear-gradient(#4a3320,#2f1f12);border:3px solid #8a6a3c;border-radius:14px;padding:14px 16px;width:min(520px,96vw);max-height:92vh;overflow:auto;color:#f6e7c8;box-shadow:0 10px 40px #000a}'
+    +'.lay-p h2{margin:0 0 6px;font-size:20px}.lay-x{float:right;background:none;border:0;color:#f6e7c8;font-size:20px;cursor:pointer}'
+    +'.lay-btn{margin-left:6px;background:#5a3f22;color:#f6e7c8;border:2px solid #6e4e24;border-radius:8px;padding:2px 8px;font-size:15px;cursor:pointer}';
+    document.head.appendChild(st);
+
+    /* panel rápido (se abre con el botón 🖥️ de la barra de arriba durante la partida) */
+    document.body.insertAdjacentHTML('beforeend','<div class="lay-o" id="lay-pnl"><div class="lay-p"><button class="lay-x" id="lay-x">✕</button><h2>🖥️ Pantalla</h2><p class="lay-tip" style="margin:0 0 6px">Elige dónde van las semillas y cómo se ve el jardín. Se guarda solo.</p><div id="lay-box"></div></div></div>');
+    var pnl=q('lay-pnl');
+    q('lay-x').onclick=function(){pnl.classList.remove('show');};
+    pnl.onclick=function(e){if(e.target===pnl)pnl.classList.remove('show');};
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&pnl.classList.contains('show'))pnl.classList.remove('show');});
+    buildControls(q('lay-box'));
+    var sb=q('sunbox'),tb=sb&&sb.parentNode;
+    if(tb){
+      var btn=document.createElement('button');btn.id='lay-btn';btn.className='lay-btn';btn.textContent='🖥️';btn.title='Ajustes de pantalla';
+      btn.onclick=function(){pnl.classList.add('show');};
+      tb.appendChild(btn);
+    }
+
+    /* sección "Pantalla" dentro de Opciones */
+    var o=q('opts');
+    if(o&&!q('lay-opt')){
+      var body=o.querySelector('.pnl-b')||o.querySelector('.pnl')||o.firstElementChild||o;
+      var sec=document.createElement('div');sec.id='lay-opt';sec.className='lay-sec';
+      var h=document.createElement('div');h.className='lay-h';h.textContent='🖥️ Pantalla';
+      var bx=document.createElement('div');
+      sec.appendChild(h);sec.appendChild(bx);body.appendChild(sec);
+      buildControls(bx);
+    }
+
+    obs=new MutationObserver(function(){schedule();});
+    window.addEventListener('resize',schedule);
+    window.addEventListener('orientationchange',schedule);
+    setInterval(function(){if(LAY.fit&&game.offsetParent)schedule();},1200);
+    applyLay();
+    loadLay();
+  }
+  try{initLayout();}catch(e){console.error('Ajustes de pantalla',e);}
 })();
 const _goMenu=goMenu;goMenu=function(){_goMenu();Home.show('home');};
 const _startLevel=startLevel;startLevel=function(i){Home.hide();_startLevel(i);};
