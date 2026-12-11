@@ -1582,7 +1582,7 @@ document.addEventListener('keydown',e=>{
 function win(){
   g.over=true;silence();sfx('win');
   if(L.tutorial){
-    prog.tutorialDone=true;saveProg();clearTutorial();
+    clearTutorial();prog.tutorialDone=true;saveProg();
     showModal('🎓 ¡Tutorial completado!','Ya practicaste cómo elegir semillas, colocarlas y recoger soles.',{reward:'Puedes repetir el tutorial cuando quieras desde Ayuda.',btns:[{t:'🏠 Menú',fn:goMenu}]});
     return;
   }
